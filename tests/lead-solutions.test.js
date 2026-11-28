@@ -99,6 +99,54 @@ test('a tag the server has stamped is no longer pending in the browser', async (
   assert.equal(stillPending.solution, 'Website');
 });
 
+test('a browser that did not make the edit takes the server\'s newer offer', async () => {
+  const { mergeLeadLists } = await import('../src/lib/lead-key.mjs');
+
+  const phone = '+1 416 555 0177';
+  const local = {
+    id: 'adopt-1',
+    phone,
+    solution: 'Website',
+    solutionAt: '2026-11-28T20:00:00.000Z',
+    solutionBy: 'Sarah'
+  };
+  const remote = {
+    ...local,
+    solution: 'Mobile App',
+    solutionAt: '2026-11-28T21:00:00.000Z',
+    solutionBy: 'David'
+  };
+
+  const [merged] = mergeLeadLists([local], [remote]);
+  assert.equal(merged.solution, 'Mobile App', 'the stored tag wins over the one this browser fetched');
+  assert.equal(merged.solutionAt, '2026-11-28T21:00:00.000Z', "the store's stamp travels with it");
+  assert.equal(merged.solutionBy, 'David');
+});
+
+test('an untag stored elsewhere clears the tag in a browser that did not make it', async () => {
+  const { mergeLeadLists } = await import('../src/lib/lead-key.mjs');
+
+  const phone = '+1 416 555 0166';
+  const local = { id: 'adopt-2', phone, solution: 'Website', solutionAt: '2026-11-28T20:00:00.000Z' };
+  const remote = { ...local, solution: '', solutionAt: '2026-11-28T21:00:00.000Z', solutionBy: 'David' };
+
+  const [merged] = mergeLeadLists([local], [remote]);
+  assert.equal(merged.solution, '', 'the lead is untagged everywhere');
+  assert.equal(merged.solutionAt, '2026-11-28T21:00:00.000Z');
+});
+
+test('an older stored copy does not undo the tag this browser already shows', async () => {
+  const { mergeLeadLists } = await import('../src/lib/lead-key.mjs');
+
+  const phone = '+1 416 555 0155';
+  const local = { id: 'adopt-3', phone, solution: 'Mobile App', solutionAt: '2026-11-28T22:00:00.000Z' };
+  const remote = { ...local, solution: 'Website', solutionAt: '2026-11-28T20:00:00.000Z' };
+
+  const [merged] = mergeLeadLists([local], [remote]);
+  assert.equal(merged.solution, 'Mobile App', 'only a newer stamp replaces the tag');
+  assert.equal(merged.solutionAt, '2026-11-28T22:00:00.000Z');
+});
+
 test('a sweep tags only what it adds, and assumes nothing by default', async () => {
   const { SOLUTION_OPTIONS, tagSweptLeads } = await solutions();
 

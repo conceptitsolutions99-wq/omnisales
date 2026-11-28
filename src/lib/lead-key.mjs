@@ -52,17 +52,34 @@ export const mergeLeadLists = (local, remote) => {
       statusAt: latest(existing.statusAt, lead.statusAt),
       contactedAt: latest(existing.contactedAt, lead.contactedAt),
       contactedBy: localNewerContact ? existing.contactedBy : lead.contactedBy,
+      solutionAt: latest(existing.solutionAt, lead.solutionAt),
       updatedAt: latest(existing.updatedAt, lead.updatedAt)
     };
 
-    // An offer tag is stamped by the store, not by this browser. Once the server's copy carries
-    // the tag that was waiting here, the edit has been saved: the request is spent and the
-    // server's stamp is the one to keep, so a later push cannot re-save the same old tag as if it
-    // were a new edit and undo someone else's change of offer.
-    if (existing.solutionEdited && lead.solutionAt && (lead.solution || '') === (existing.solution || '')) {
+    // An offer tag is stamped by the store, not by this browser, and the newest stamp wins: a
+    // browser that did not make the edit adopts the stored tag instead of showing the one it
+    // fetched earlier.
+    const localStamp = String(existing.solutionAt || '');
+    const remoteStamp = String(lead.solutionAt || '');
+    const serverIsNewer = remoteStamp !== '' && remoteStamp > localStamp;
+    const pendingHere = Boolean(existing.solutionEdited);
+
+    if (serverIsNewer && pendingHere && (lead.solution || '') === (existing.solution || '')) {
+      // The tag this browser was waiting to save has been stored: the request is spent and the
+      // server's stamp is kept, so a later push cannot re-save the old tag as if it were a new edit
+      // and undo someone else's change of offer.
       delete merged.solutionEdited;
-      merged.solutionAt = lead.solutionAt;
+      merged.solutionAt = remoteStamp;
       merged.solutionBy = lead.solutionBy || existing.solutionBy || '';
+    } else if (serverIsNewer && !pendingHere) {
+      merged.solution = lead.solution || '';
+      merged.solutionAt = remoteStamp;
+      merged.solutionBy = lead.solutionBy || '';
+    } else if (pendingHere) {
+      // An edit is about to be pushed, so it stays: dropping it would undo a click the agent just
+      // made. Its stamp is not the one the server gave to a different tag.
+      merged.solutionAt = existing.solutionAt || '';
+      merged.solutionBy = existing.solutionBy || '';
     }
 
     byKey.set(key, merged);
