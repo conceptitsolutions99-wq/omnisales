@@ -36,6 +36,10 @@ export const LEAD_MARKETS = [
   }
 ];
 
+// The countries the team sells into, in the order the filters and the lead form offer them. A
+// market is added once, above, and every country picker follows it.
+export const LEAD_COUNTRIES = LEAD_MARKETS.map((market) => market.country);
+
 // The areas one country covers, in the order the sweep visits them. The lead form offers these as
 // suggestions for its region field, so an area typed by an agent is one the sweep can search too.
 export const areasFor = (country) => {

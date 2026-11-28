@@ -24,6 +24,18 @@ test('each country offers the areas the sweep searches', async () => {
   assert.deepEqual(areasFor('Nowhere'), []);
 });
 
+// The country filter and the lead form take their options from the markets, so a country is added
+// in one place and cannot be offered by a picker the sweep does not search.
+test('the country pickers offer exactly the markets the sweep covers', async () => {
+  const { LEAD_COUNTRIES, LEAD_MARKETS } = await markets();
+
+  assert.deepEqual(LEAD_COUNTRIES, LEAD_MARKETS.map((market) => market.country));
+  assert.deepEqual(LEAD_COUNTRIES, ['Canada', 'USA', 'Egypt']);
+  // Every country a picker offers is one the sweep can actually search
+  assert.ok(LEAD_COUNTRIES.every((country) => LEAD_MARKETS.some((market) => market.country === country)));
+  assert.equal(LEAD_COUNTRIES.includes('All'), false, 'the mixed-search choice is not a market');
+});
+
 test('every market is represented before a second row from any of them', async () => {
   const { mixLeads } = await markets();
   const canada = [{ id: 'c1', phone: '+14165550001' }, { id: 'c2', phone: '+14165550002' }];

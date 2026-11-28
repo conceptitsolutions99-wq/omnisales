@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { searchLeadsAcrossMarkets } from '../lib/leads';
-import { LEAD_MARKETS, areasFor, mixLeads, planAreaSearch, planEmptyMarketNextArea } from '../lib/lead-markets.mjs';
+import { LEAD_COUNTRIES, areasFor, mixLeads, planAreaSearch, planEmptyMarketNextArea } from '../lib/lead-markets.mjs';
 import { isWhatsAppLead, leadChannels } from '../lib/contact-channels';
 import { leadKey } from '../lib/lead-key.mjs';
 import { strictInstitutionReason } from '../lib/lead-filters.mjs';
@@ -254,7 +254,7 @@ export default function LeadsGenerator({
     // A new sweep decides afresh which leads it added
     setSweepNewCount(0);
     setSweepNewIds(new Set());
-    const countries = countryFilter === 'All' ? LEAD_MARKETS.map(market => market.country) : [countryFilter];
+    const countries = countryFilter === 'All' ? LEAD_COUNTRIES : [countryFilter];
     const mixed = countries.length > 1;
     const categoryLabel = CATEGORY_OPTIONS.find(option => option.value === fetchCategory)?.label || 'businesses';
 
@@ -1094,9 +1094,9 @@ export default function LeadsGenerator({
               className="w-full py-2.5 px-3 glass-input rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 dark:text-white"
             >
               <option value="All">All Countries (mixed search)</option>
-              <option value="Canada">Canada</option>
-              <option value="USA">USA</option>
-              <option value="Egypt">Egypt</option>
+              {LEAD_COUNTRIES.map((country) => (
+                <option key={country} value={country}>{country}</option>
+              ))}
             </select>
           </div>
 
@@ -1681,9 +1681,9 @@ export default function LeadsGenerator({
                     }}
                     className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
                   >
-                    <option value="Canada">Canada</option>
-                    <option value="USA">USA</option>
-                    <option value="Egypt">Egypt</option>
+                    {LEAD_COUNTRIES.map((country) => (
+                      <option key={country} value={country}>{country}</option>
+                    ))}
                   </select>
                 </div>
                 <div>
