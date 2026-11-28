@@ -184,6 +184,32 @@ export default function AdminDashboard({
     });
   };
 
+  // The three dialogs are portalled to the body and cover the page, so the page behind them must
+  // not scroll — the same rule the dialler's dialogs follow. Escape closes the one on top: the
+  // handover panel is opened from the other two, so it is the top of the stack.
+  const anyDialogOpen = Boolean(editingUser) || isAddUserModalOpen || Boolean(handover);
+
+  useEffect(() => {
+    if (!anyDialogOpen) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [anyDialogOpen]);
+
+  useEffect(() => {
+    if (!anyDialogOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      if (handover) setHandover(null);
+      else if (isAddUserModalOpen) closeAddUser();
+      else if (editingUser) setEditingUser(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [anyDialogOpen, handover, isAddUserModalOpen, editingUser, closeAddUser]);
+
   return (
     <div className="space-y-6">
       {/* Header */}
