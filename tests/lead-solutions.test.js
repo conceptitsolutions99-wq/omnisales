@@ -99,6 +99,29 @@ test('a tag the server has stamped is no longer pending in the browser', async (
   assert.equal(stillPending.solution, 'Website');
 });
 
+test('a sweep tags only what it adds, and assumes nothing by default', async () => {
+  const { SOLUTION_OPTIONS, tagSweptLeads } = await solutions();
+
+  const swept = [{ id: 'sweep-1' }, { id: 'sweep-2' }];
+
+  // The picker starts on no offer: the sweep leaves every row exactly as it came
+  assert.equal(tagSweptLeads(swept), swept, 'untagged is a no-op, not a guess or a clear');
+  assert.equal(tagSweptLeads(swept, ''), swept);
+  assert.equal(tagSweptLeads(swept, 'All'), swept, 'anything that is not an offer is a no-op');
+
+  // A chosen offer tags the sweep's own leads, and only those
+  const tagged = tagSweptLeads(swept, 'Mobile App', 'Sarah');
+  assert.deepEqual(tagged.map((lead) => lead.solution), ['Mobile App', 'Mobile App']);
+  assert.ok(tagged.every((lead) => lead.solutionEdited === true), 'the store still stamps the edit');
+  assert.equal(tagged[0].solutionBy, 'Sarah');
+  assert.equal(swept[0].solution, undefined, 'the rows handed in are not changed');
+  assert.equal(tagSweptLeads([], 'Website').length, 0, 'a sweep that found nothing tags nothing');
+
+  for (const option of SOLUTION_OPTIONS) {
+    assert.equal(tagSweptLeads(swept, option)[0].solution, option);
+  }
+});
+
 test('a blank or padded solution counts as untagged', async () => {
   const { matchesSolution, solutionOf } = await solutions();
 

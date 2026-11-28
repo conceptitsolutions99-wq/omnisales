@@ -8,7 +8,7 @@ import { strictInstitutionReason } from '../lib/lead-filters.mjs';
 import { deleteSharedLeads, restoreSharedLeads } from '../lib/leads-api';
 import { leadPhoneFor, manualPhoneFor } from '../lib/manual-phone.mjs';
 import { KNOWN_DIAL_CODES, dialCodeLabel } from '../lib/dial-codes.mjs';
-import { SOLUTION_OPTIONS, UNTAGGED_FILTER, matchesSolution, solutionOf, tagSolution } from '../lib/lead-solutions.mjs';
+import { SOLUTION_OPTIONS, UNTAGGED_FILTER, matchesSolution, solutionOf, tagSolution, tagSweptLeads } from '../lib/lead-solutions.mjs';
 import {
   clampPage,
   isPageSelected,
@@ -106,6 +106,9 @@ export default function LeadsGenerator({
   const [sweepNewCount, setSweepNewCount] = useState(0);
   const [sweepNewIds, setSweepNewIds] = useState(() => new Set());
   const [fetchCategory, setFetchCategory] = useState('offices');
+  // The offer a sweep gives the leads it adds. Untagged by default: a sweep must not assume an
+  // offer the agent never chose, and the untagged leads have a view of their own to work through
+  const [sweepSolution, setSweepSolution] = useState('');
   // Picking a country can pre-select the category that country's listings are richest in, but
   // only until the agent chooses a category themselves
   const [categoryChosenByAgent, setCategoryChosenByAgent] = useState(false);
@@ -356,14 +359,21 @@ export default function LeadsGenerator({
       const fresh = fetched.filter(lead => !existingKeys.has(leadKey(lead)));
       const skipped = fetched.length - fresh.length + (data.skippedKnown || 0);
 
+      // The sweep can tag what it adds, so the chosen offer is applied to these rows once here
+      // rather than row by row; the shared store stamps each edit and the team sees it. With no
+      // offer chosen the sweep leaves the rows untagged instead of assuming one.
+      const sweepOffer = SOLUTION_OPTIONS.includes(sweepSolution) ? sweepSolution : '';
+      const added = tagSweptLeads(fresh, sweepOffer, currentUser?.name || '');
+
       if (fresh.length > 0) {
-        setLeads(prev => [...fresh, ...prev]);
+        setLeads(prev => [...added, ...prev]);
         setSweepNewCount(fresh.length);
         // Marked in the table, so the rows the jump lands on are obvious rather than a guess
         setSweepNewIds(new Set(fresh.map(lead => String(lead.id))));
         // A fresh list is mostly phone-only until each business's own site is read, so it is read
         // straight away instead of waiting for the agent to press the button afterwards
-        enrichMany(fresh).then(result => {
+        // The rows handed in carry the sweep's tag, so reading their websites cannot drop it
+        enrichMany(added).then(result => {
           if (result.checked === 0) return;
           setEmailLookupMessage(
             `Read ${result.checked} website${result.checked === 1 ? '' : 's'}: added ${result.emails} email${result.emails === 1 ? '' : 's'}, ` +
@@ -396,6 +406,7 @@ export default function LeadsGenerator({
               (mixed ? `across ${spread}` : `in ${countries[0]}`) +
               ` (searched ${searched}).` +
               (skipped ? ` ${skipped} already in your list were skipped.` : '') +
+              (sweepOffer ? ` Tagged the new leads ${sweepOffer}.` : '') +
               (failedMarkets.length
                 ? ` Could not search ${failedMarkets.map(market => `${market.city} (${market.error})`).join(', ')}.`
                 : '') +
@@ -891,6 +902,18 @@ export default function LeadsGenerator({
           >
             {CATEGORY_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+          <select
+            value={sweepSolution}
+            onChange={(event) => setSweepSolution(event.target.value)}
+            title="Offers to tag the leads this sweep adds; nothing is tagged until you choose one"
+            aria-label="IT solution for the leads this sweep adds"
+            className="py-2.5 px-3 glass-input rounded-xl text-sm"
+          >
+            <option value="">Tag new leads: no offer</option>
+            {SOLUTION_OPTIONS.map((option) => (
+              <option key={option} value={option}>{option}</option>
             ))}
           </select>
           <button

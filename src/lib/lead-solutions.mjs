@@ -38,6 +38,12 @@ export const tagSolution = (lead, solution, by = '') => ({
   solutionBy: by
 });
 
+// A sweep can tag the leads it adds, so a morning's list is not tagged row by row. The picker
+// starts on no offer and that is a no-op rather than a clear: a sweep must not assume, or quietly
+// untag, an offer the agent never chose.
+export const tagSweptLeads = (leads = [], solution, by = '') =>
+  SOLUTION_OPTIONS.includes(solution) ? leads.map((lead) => tagSolution(lead, solution, by)) : leads;
+
 // A lead swept from the map arrives with no interest recorded. The offer filters name one offer,
 // so they list only the leads tagged with it: mixing the untagged businesses into every offer made
 // the filter show the same list three times. The untagged leads keep a view of their own, where
