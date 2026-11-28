@@ -52,8 +52,11 @@ export default function Navbar({ activeTab, setActiveTab, currentUser, onLogout,
       {/* Floating top bar: obsidian, white type and gold accents in either theme */}
       <div className="sticky top-0 z-40 pt-3 sm:pt-4 px-3 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1400px]">
-          <header className="goldbar px-3 sm:px-4">
-            <div className="flex items-center justify-between gap-3 h-16">
+          <header className="goldbar px-3 sm:px-4 py-2">
+            {/* Identity and controls share the top line and the seven tabs sit under them. Seven
+                labelled tabs plus eight controls cannot share the bar's 1400px with the brand, and
+                squeezing them is what left the active pill on top of the wordmark */}
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 min-h-14">
 
               {/* Identity */}
               <div className="flex items-center gap-3 min-w-0">
@@ -66,9 +69,11 @@ export default function Navbar({ activeTab, setActiveTab, currentUser, onLogout,
                   />
                   <span className="goldbar-live absolute right-0.5 bottom-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#0a0a0b]" />
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 overflow-hidden">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-[15px] tracking-tight whitespace-nowrap">Concept IT Solutions</span>
+                    {/* Truncated, never left to run under the tabs: a nowrap span used to paint past
+                        its box and the gold pill sat on top of the wordmark */}
+                    <span className="min-w-0 truncate font-bold text-[15px] tracking-tight">Concept IT Solutions</span>
                     <span className="goldbar-pill hidden sm:inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full">
                       <Sparkles className="w-2.5 h-2.5" /> IT Pro
                     </span>
@@ -80,28 +85,8 @@ export default function Navbar({ activeTab, setActiveTab, currentUser, onLogout,
                 </div>
               </div>
 
-              {/* Desktop segmented navigation */}
-              <nav className="goldbar-nav hidden lg:flex items-center gap-1 p-1">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = activeTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => setActiveTab(item.id)}
-                      className={`relative flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-semibold transition-all duration-300 ${
-                        isActive ? 'goldbar-link-active' : 'goldbar-link'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-
               {/* Controls */}
-              <div className="flex items-center gap-2">
+              <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1 sm:gap-2">
                 <button
                   onClick={onOpenReplies}
                   className="goldbar-action relative w-9 h-9 flex items-center justify-center"
@@ -151,7 +136,7 @@ export default function Navbar({ activeTab, setActiveTab, currentUser, onLogout,
 
                 <button
                   onClick={onOpenPalette}
-                  className="goldbar-action flex items-center gap-2 h-9 px-2.5 xl:px-3"
+                  className="goldbar-action hidden sm:flex items-center gap-2 h-9 px-2.5 xl:px-3"
                   title="Search (Ctrl/Cmd + K)"
                 >
                   <Search className="w-4 h-4 shrink-0" />
@@ -163,7 +148,7 @@ export default function Navbar({ activeTab, setActiveTab, currentUser, onLogout,
 
                 <button
                   onClick={onOpenSetup}
-                  className="goldbar-action w-9 h-9 flex items-center justify-center shrink-0"
+                  className="goldbar-action hidden sm:flex w-9 h-9 items-center justify-center shrink-0"
                   title="Setup status"
                 >
                   <Settings className="w-4 h-4" />
@@ -179,7 +164,7 @@ export default function Navbar({ activeTab, setActiveTab, currentUser, onLogout,
 
                 <button
                   onClick={onOpenProfile}
-                  className="goldbar-divider hidden sm:flex items-center gap-2.5 pl-2.5 border-l text-left rounded-xl hover:opacity-90 transition-opacity"
+                  className="goldbar-divider hidden lg:flex items-center gap-2.5 pl-2.5 border-l text-left rounded-xl hover:opacity-90 transition-opacity"
                   title="Edit my name and outreach title"
                 >
                   <div className="text-right leading-tight">
@@ -195,7 +180,7 @@ export default function Navbar({ activeTab, setActiveTab, currentUser, onLogout,
 
                 <button
                   onClick={onOpenProfile}
-                  className="goldbar-action sm:hidden w-9 h-9 flex items-center justify-center"
+                  className="goldbar-action lg:hidden w-9 h-9 flex items-center justify-center"
                   title="Edit my name and outreach title"
                 >
                   <UserRound className="w-4 h-4" />
@@ -211,6 +196,28 @@ export default function Navbar({ activeTab, setActiveTab, currentUser, onLogout,
               </div>
 
             </div>
+
+            {/* Desktop segmented navigation, its own line so every label fits */}
+            <nav className="goldbar-nav mt-2 hidden lg:flex w-fit items-center gap-1 p-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    title={item.label}
+                    aria-label={item.label}
+                    className={`relative flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-semibold transition-all duration-300 ${
+                      isActive ? 'goldbar-link-active' : 'goldbar-link'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
           </header>
         </div>
       </div>
