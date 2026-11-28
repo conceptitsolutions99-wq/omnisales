@@ -17,6 +17,8 @@ const kv = require('../lib/kv-store');
 const replies = require('../lib/replies-store');
 const proofs = require('../lib/whatsapp-proof-store');
 const activity = require('../lib/activity-store');
+const signinFailures = require('../lib/signin-failures');
+const userStore = require('../lib/user-store');
 
 const actor = { name: 'Sarah', email: 'sarah@example.com' };
 const stamp = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -150,6 +152,45 @@ test('two opt-outs recorded at once both stick', async () => {
 
   assert.ok(await suppression.findSuppressed(first), 'the first opt-out is on file');
   assert.ok(await suppression.findSuppressed(second), 'the second opt-out is on file');
+});
+
+// A password run has to be counted, not overwritten. Two attempts arriving together must leave a
+// count of two; a lost one keeps the run under the alert threshold and nobody is told.
+test('two wrong passwords at the same moment are both counted', async () => {
+  const address = `run-${stamp()}@example.com`;
+  const at = Date.now();
+
+  await withPrivateReads(() =>
+    Promise.all([
+      signinFailures.recordFailure(address, { at }),
+      signinFailures.recordFailure(address, { at })
+    ])
+  );
+
+  const stored = await kv.read('omnisales:signin-failures', {});
+  assert.equal(stored[address]?.count, 2, 'the two attempts are counted together');
+
+  await signinFailures.clearFailures(address);
+});
+
+// A profile is one entry in a map both people write whole, so an unlocked read-modify-write would
+// keep the last save and quietly lose the other person's chosen name.
+test('two profiles saved at the same moment both stick', async () => {
+  const first = `profile-a-${stamp()}@example.com`;
+  const second = `profile-b-${stamp()}@example.com`;
+
+  await withPrivateReads(() =>
+    Promise.all([
+      userStore.saveProfile(first, { name: 'Sarah Stone', title: 'Account Executive' }),
+      userStore.saveProfile(second, { name: 'Michael Reed', title: 'Sales Lead' })
+    ])
+  );
+
+  assert.equal((await userStore.findProfile(first))?.name, 'Sarah Stone', 'the first profile survived');
+  assert.equal((await userStore.findProfile(second))?.name, 'Michael Reed', 'the second profile survived');
+
+  await userStore.clearProfile(first);
+  await userStore.clearProfile(second);
 });
 
 test('two activity deletes at once keep both sets of tombstones', async () => {
