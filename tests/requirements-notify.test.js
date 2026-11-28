@@ -89,6 +89,25 @@ test('a dedicated notification address wins over the admin address', async () =>
   );
 });
 
+// The note is addressed to the admin and the agent who shared the form, never to the address the
+// customer typed, so a malformed one can neither redirect the note nor stop it going out.
+test('a malformed customer email cannot become a recipient', async () => {
+  await withEnv('REQUIREMENTS_NOTIFY_EMAIL', undefined, () =>
+    withEnv('ADMIN_EMAIL', 'owner@example.com', () => {
+      const submitted = {
+        ...request,
+        details: { ...request.details, email: 'not an address' },
+        agentEmail: 'seif@example.com'
+      };
+
+      assert.deepEqual(notify.recipients(submitted), ['owner@example.com', 'seif@example.com']);
+      const notice = notify.buildSubmissionNotice({ request: submitted, origin: 'https://app.example' });
+      assert.match(notice.subject, /Aitken Legal/);
+      assert.match(notice.text, /Budget: 50,000 EGP/);
+    })
+  );
+});
+
 test('no configured recipient means nothing is sent', async () => {
   await withEnv('REQUIREMENTS_NOTIFY_EMAIL', undefined, () =>
     withEnv('ADMIN_EMAIL', undefined, async () => {

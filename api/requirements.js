@@ -42,6 +42,16 @@ module.exports = async (req, res) => {
       details.phone = checked.phone;
     }
 
+    // The address is what staff copy to reply, so a value the browser would have refused is refused
+    // here too, and stored trimmed
+    const typedEmail = String(details.email ?? '').trim();
+    if (typedEmail) {
+      const emailRules = await import('../src/lib/email-address.mjs');
+      const checked = emailRules.emailFor(typedEmail);
+      if (!checked.ok) return res.status(400).json({ error: checked.error });
+      details.email = checked.email;
+    }
+
     const saved = await store.saveAnswers(clean(body.token, 64), {
       details,
       answers: body.answers,

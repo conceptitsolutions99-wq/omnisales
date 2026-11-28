@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Check, Send, AlertTriangle } from 'lucide-react';
 import { REQUIREMENT_DETAILS } from '../data/requirementForms';
 import { publicPhoneFor } from '../lib/manual-phone.mjs';
+import { emailFor } from '../lib/email-address.mjs';
 
 const emptyDetails = () => REQUIREMENT_DETAILS.reduce((acc, field) => ({ ...acc, [field.id]: '' }), {});
 
@@ -12,6 +13,7 @@ export default function RequirementFormView({ form, leadName, company, submittin
   const [notes, setNotes] = useState('');
   const [localError, setLocalError] = useState('');
   const [phoneError, setPhoneError] = useState('');
+  const [emailError, setEmailError] = useState('');
 
   const toggle = (sectionId, option) =>
     setAnswers((current) => {
@@ -44,6 +46,19 @@ export default function RequirementFormView({ form, leadName, company, submittin
         return;
       }
       savedDetails = { ...details, phone: checked.phone };
+    }
+
+    // The same rule the endpoint applies, so a hand-typed "me at company" is caught here first
+    // with the message under the field rather than only after a round trip
+    setEmailError('');
+    const typedEmail = String(details.email || '').trim();
+    if (typedEmail) {
+      const checked = emailFor(typedEmail);
+      if (!checked.ok) {
+        setEmailError(checked.error);
+        return;
+      }
+      savedDetails = { ...savedDetails, email: checked.email };
     }
 
     // "Other" notes travel as one extra answer per section, so nothing the customer typed is lost
@@ -93,16 +108,23 @@ export default function RequirementFormView({ form, leadName, company, submittin
                   onChange={(event) => {
                     setDetails({ ...details, [field.id]: event.target.value });
                     if (field.id === 'phone') setPhoneError('');
+                    if (field.id === 'email') setEmailError('');
                   }}
                   placeholder={field.placeholder}
-                  aria-invalid={field.id === 'phone' && Boolean(phoneError)}
+                  aria-invalid={
+                    (field.id === 'phone' && Boolean(phoneError)) || (field.id === 'email' && Boolean(emailError))
+                  }
                   className={`w-full p-2.5 glass-input rounded-xl text-sm dark:text-white ${
-                    field.id === 'phone' && phoneError ? 'border border-rose-400/60' : ''
+                    (field.id === 'phone' && phoneError) || (field.id === 'email' && emailError)
+                      ? 'border border-rose-400/60'
+                      : ''
                   }`}
                 />
               )}
-              {field.id === 'phone' && phoneError && (
-                <span className="block text-[11px] font-medium text-rose-300 mt-1">{phoneError}</span>
+              {((field.id === 'phone' && phoneError) || (field.id === 'email' && emailError)) && (
+                <span className="block text-[11px] font-medium text-rose-300 mt-1">
+                  {field.id === 'phone' ? phoneError : emailError}
+                </span>
               )}
             </label>
           ))}

@@ -85,6 +85,40 @@ test('a posted number is stored the way WhatsApp opens it', async () => {
   await store.deleteRequests([token]);
 });
 
+test('a hand-crafted post with a malformed email is refused and saves nothing', async () => {
+  const token = await openForm();
+  const { res, result } = response();
+
+  await handler(
+    request({ token, details: { fullName: 'Aitken Legal', email: 'you at company.com' }, answers: {} }),
+    res
+  );
+
+  assert.equal(result.status, 400, 'the address is refused at the door');
+  assert.match(result.body.error, /email address/i);
+
+  const stored = await store.getRequest(token);
+  assert.equal(Boolean(stored.submittedAt), false, 'nothing was saved for the customer');
+
+  await store.deleteRequests([token]);
+});
+
+test('a posted email is stored trimmed', async () => {
+  const token = await openForm();
+  const { res, result } = response();
+
+  await handler(
+    request({ token, details: { fullName: 'Aitken Legal', email: '  buyer@example.com ' }, answers: {} }),
+    res
+  );
+
+  assert.equal(result.status, 200);
+  const stored = await store.getRequest(token);
+  assert.equal(stored.details.email, 'buyer@example.com');
+
+  await store.deleteRequests([token]);
+});
+
 test('a form with no phone still saves as before', async () => {
   const token = await openForm();
   const { res, result } = response();
