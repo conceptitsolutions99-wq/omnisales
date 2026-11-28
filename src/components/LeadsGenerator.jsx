@@ -599,6 +599,31 @@ export default function LeadsGenerator({
     }
   };
 
+  // Tagging a fresh sweep one row at a time is slow, so the offer can be set for every selected
+  // lead at once. It is the same edit as a row's own list — marked here and stamped by the shared
+  // store — so it reaches the team and the newest edit still wins.
+  const handleTagSelected = (solution) => {
+    if (selectedLeads.length === 0) return;
+
+    const targets = new Set(selectedLeads.map(lead => String(lead.id)));
+    setLeads(prev =>
+      prev.map(item =>
+        targets.has(String(item.id)) ? tagSolution(item, solution, currentUser?.name || '') : item
+      )
+    );
+    // The rows may leave the view (under "No offer tagged yet"), so a selection nobody can see is
+    // cleared rather than left behind for the delete button
+    const count = selectedLeads.length;
+    setSelectedLeadIds([]);
+
+    setFetchMessage(
+      SOLUTION_OPTIONS.includes(solution)
+        ? `Tagged ${count} lead${count === 1 ? '' : 's'} as ${solution} for the team.`
+        : `Cleared the offer on ${count} lead${count === 1 ? '' : 's'} for the team.`
+    );
+    setTimeout(() => setFetchMessage(''), 8000);
+  };
+
   // A lead the team has already touched keeps its history, so the bulk cleanup never removes one
   const workedLeadIds = new Set((callLogs || []).map(log => String(log.leadId ?? '')).filter(Boolean));
   const isWorkedLead = (lead) => {
@@ -892,6 +917,22 @@ export default function LeadsGenerator({
             <Plus className="w-4 h-4" />
             <span>Add Lead Manually</span>
           </button>
+          <select
+            value=""
+            onChange={(event) => {
+              if (event.target.value) handleTagSelected(event.target.value);
+            }}
+            disabled={selectedLeads.length === 0}
+            title="Set the offer for every selected lead, for the whole team"
+            aria-label="Set the IT solution for the selected leads"
+            className="py-2.5 px-3 glass-input rounded-xl text-sm disabled:opacity-40"
+          >
+            <option value="">Tag selected ({selectedLeads.length})…</option>
+            {SOLUTION_OPTIONS.map((option) => (
+              <option key={option} value={option}>{option}</option>
+            ))}
+            <option value="No offer">No offer</option>
+          </select>
           {isAdmin && (
             <button
               onClick={handleDeleteSelected}
