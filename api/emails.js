@@ -334,7 +334,8 @@ module.exports = async (req, res) => {
   }
 
   // Reputation guard: the mailbox is shared, so its ceiling belongs to the team, not to whoever
-  // is at the keyboard. The slot is taken before any side effect and given back if SMTP fails.
+  // is at the keyboard. The slot is taken before any side effect and given back if anything fails
+  // before the message leaves, so a send that never happened cannot spend the team's allowance.
   const slot = await sendPacing.reserve();
   if (!slot.ok) {
     return res.status(429).json({
@@ -363,43 +364,46 @@ module.exports = async (req, res) => {
     error: null
   };
 
-  // Email clients strip real form controls, so the requirements form travels as a link that
-  // carries its own token; the customer's answers come back into the app.
-  // One email can carry several forms: the customer ticks what they need for each project type,
-  // and each form gets its own link. A type this lead was already sent keeps the link it has,
-  // so a second email cannot fill the Requirements panel with duplicates.
-  const formTypes = requirementsEmail.cleanTypes(requirements);
-  const formLinks = [];
-  let messageBody = body;
-
-  for (const type of formTypes) {
-    try {
-      const { request } = await requirementsStore.createOrReuseRequest({
-        type,
-        leadId: entry.leadId ?? null,
-        leadEmail: entry.to,
-        leadName: entry.leadName,
-        company: entry.company,
-        agent: entry.sentBy,
-        agentEmail: session.email
-      });
-      formLinks.push({
-        type,
-        label: requirementsStore.labelFor(type),
-        url: `${origin}/#/requirements/${request.token}`
-      });
-    } catch (err) {
-      console.error(`Could not create the ${type} requirements link:`, err.message);
-    }
-  }
-
-  messageBody = `${body}${requirementsEmail.requirementsSection(formLinks)}`;
-
-  const unsubscribeUrl = unsubscribeUrlFor(entry.to);
-  messageBody = deliverability.withFooter(messageBody, { unsubscribeUrl });
-  const replyTo = deliverability.replyTo(session.email, SENDER.address);
-
+  // Everything after the reservation shares one failure path. Composing the message sits inside
+  // it because a throw there — a form link, the unsubscribe footer — has to hand the slot back
+  // too; outside it, that throw held the reservation and quietly cost the team a send.
   try {
+    // Email clients strip real form controls, so the requirements form travels as a link that
+    // carries its own token; the customer's answers come back into the app.
+    // One email can carry several forms: the customer ticks what they need for each project type,
+    // and each form gets its own link. A type this lead was already sent keeps the link it has,
+    // so a second email cannot fill the Requirements panel with duplicates.
+    const formTypes = requirementsEmail.cleanTypes(requirements);
+    const formLinks = [];
+    let messageBody = body;
+
+    for (const type of formTypes) {
+      try {
+        const { request } = await requirementsStore.createOrReuseRequest({
+          type,
+          leadId: entry.leadId ?? null,
+          leadEmail: entry.to,
+          leadName: entry.leadName,
+          company: entry.company,
+          agent: entry.sentBy,
+          agentEmail: session.email
+        });
+        formLinks.push({
+          type,
+          label: requirementsStore.labelFor(type),
+          url: `${origin}/#/requirements/${request.token}`
+        });
+      } catch (err) {
+        console.error(`Could not create the ${type} requirements link:`, err.message);
+      }
+    }
+
+    messageBody = `${body}${requirementsEmail.requirementsSection(formLinks)}`;
+
+    const unsubscribeUrl = unsubscribeUrlFor(entry.to);
+    messageBody = deliverability.withFooter(messageBody, { unsubscribeUrl });
+    const replyTo = deliverability.replyTo(session.email, SENDER.address);
+
     const info = await transporter.sendMail({
       from: SENDER.from,
       to: entry.to,
@@ -444,7 +448,8 @@ module.exports = async (req, res) => {
       rateLimit: await sendPacing.status()
     });
   } catch (err) {
-    // A message SMTP refused never reached the mailbox, so its slot goes back
+    // A message SMTP refused never reached the mailbox, so its slot goes back — and so does
+    // one that failed while being composed, since neither of them reached the recipient
     if (entry.status !== 'sent') await sendPacing.release(slot.stamp);
     entry.status = 'failed';
     entry.error = err.message || 'Sending failed.';
