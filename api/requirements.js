@@ -29,8 +29,21 @@ module.exports = async (req, res) => {
   // member opening a customer's link is still the customer of that form.
   if (req.method === 'POST' && req.body?.token) {
     const body = req.body;
+
+    // The form checks the number in the browser, but a POST written by hand never runs that code:
+    // the same rule is applied here, so a bare "+20" is refused with a 400 instead of being
+    // stored as the customer's number, and what is saved is the international form WhatsApp opens.
+    const details = body.details && typeof body.details === 'object' ? { ...body.details } : {};
+    const typedPhone = String(details.phone ?? '').trim();
+    if (typedPhone) {
+      const phoneRules = await import('../src/lib/manual-phone.mjs');
+      const checked = phoneRules.publicPhoneFor(typedPhone);
+      if (!checked.ok) return res.status(400).json({ error: checked.error });
+      details.phone = checked.phone;
+    }
+
     const saved = await store.saveAnswers(clean(body.token, 64), {
-      details: body.details,
+      details,
       answers: body.answers,
       notes: body.notes
     });
