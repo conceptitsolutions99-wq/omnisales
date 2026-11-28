@@ -99,20 +99,20 @@ export default function WhatsAppProofModal({ open, lead, currentUser, onClose, o
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xl p-4">
-      <div className="w-full max-w-xl glass-strong overflow-hidden">
-        <div className="flex items-start justify-between gap-3 p-5 border-b border-[var(--glass-border)] bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
+      <div className="w-full max-w-xl goldpanel overflow-hidden">
+        <div className="goldhead flex items-start justify-between gap-3 p-5">
           <div>
             <h3 className="text-lg font-bold flex items-center gap-2">
               <ShieldCheck className="w-4 h-4" /> WhatsApp proof — {lead?.name || 'customer'}
             </h3>
-            <p className="text-xs text-emerald-50 mt-0.5">
+            <p className="goldhead-sub text-xs mt-0.5">
               {lead?.company || 'No company on file'} · {lead?.displayPhone || lead?.phone || 'No number'}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-lg bg-black/10 hover:bg-black/20 text-black flex items-center justify-center transition-colors"
             title="Close without logging"
           >
             <X className="w-4 h-4" />
@@ -213,7 +213,7 @@ export default function WhatsAppProofModal({ open, lead, currentUser, onClose, o
             <button
               type="submit"
               disabled={busy || images.length === 0}
-              className="px-5 py-2.5 bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-50 text-white font-semibold rounded-xl shadow-lg shadow-emerald-600/30 transition-all flex items-center gap-2 text-sm"
+              className="px-5 py-2.5 goldbtn font-semibold rounded-xl transition-all flex items-center gap-2 text-sm"
             >
               <ShieldCheck className={`w-4 h-4 ${busy ? 'animate-pulse' : ''}`} />
               <span>{busy ? 'Saving…' : 'Save proof & log contact'}</span>

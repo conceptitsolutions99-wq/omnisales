@@ -398,10 +398,10 @@ export default function AdminDashboard({
       {editingUser &&
         createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xl p-4">
-          <div className="w-full max-w-md glass-strong overflow-hidden">
-            <div className="p-6 border-b border-[var(--glass-border)] bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+          <div className="w-full max-w-md goldpanel overflow-hidden">
+            <div className="goldhead p-6">
               <h3 className="text-lg font-bold">Edit Employee Profile</h3>
-              <p className="text-xs text-blue-100 mt-0.5">Update full name or username (email) for {editingUser.name}</p>
+              <p className="goldhead-sub text-xs mt-0.5">Update full name or username (email) for {editingUser.name}</p>
             </div>
 
             <form onSubmit={handleEditUserSubmit} className="p-6 space-y-4">
@@ -437,7 +437,7 @@ export default function AdminDashboard({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium shadow-md"
+                  className="px-5 py-2 goldbtn rounded-xl text-sm font-semibold"
                 >
                   Save Changes
                 </button>
@@ -453,10 +453,10 @@ export default function AdminDashboard({
       {isAddUserModalOpen &&
         createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xl p-4">
-          <div className="w-full max-w-md glass-strong overflow-hidden">
-            <div className="p-6 border-b border-[var(--glass-border)] bg-gradient-to-r from-rose-600 to-red-600 text-white">
+          <div className="w-full max-w-md goldpanel overflow-hidden">
+            <div className="goldhead p-6">
               <h3 className="text-lg font-bold">Create New Staff Account</h3>
-              <p className="text-xs text-rose-100 mt-0.5">Add a staff record. Sign-in accounts are managed on the server.</p>
+              <p className="goldhead-sub text-xs mt-0.5">Add a staff record. Sign-in accounts are managed on the server.</p>
             </div>
 
             <form onSubmit={handleAddUser} className="p-6 space-y-4">
@@ -529,7 +529,7 @@ export default function AdminDashboard({
                 <button
                   type="submit"
                   disabled={creating}
-                  className="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-medium shadow-md disabled:opacity-70 inline-flex items-center gap-2"
+                  className="px-5 py-2 goldbtn rounded-xl text-sm font-semibold inline-flex items-center gap-2"
                 >
                   {creating && <Loader2 className="w-4 h-4 animate-spin" />}
                   {creating ? 'Creating…' : 'Create Account'}
@@ -546,10 +546,10 @@ export default function AdminDashboard({
       {handover &&
         createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xl p-4">
-          <div className="w-full max-w-md glass-strong overflow-hidden">
-            <div className="p-6 border-b border-[var(--glass-border)] bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
+          <div className="w-full max-w-md goldpanel overflow-hidden">
+            <div className="goldhead p-6">
               <h3 className="text-lg font-bold">Temporary password ready</h3>
-              <p className="text-xs text-emerald-50 mt-0.5">
+              <p className="goldhead-sub text-xs mt-0.5">
                 Give this to {handover.name}. It is shown once and must be replaced at first sign-in.
               </p>
             </div>
@@ -588,7 +588,7 @@ export default function AdminDashboard({
               <div className="flex justify-end pt-2 border-t border-[var(--glass-border)]">
                 <button
                   onClick={() => setHandover(null)}
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium shadow-md"
+                  className="px-5 py-2 goldbtn rounded-xl text-sm font-semibold"
                 >
                   Done
                 </button>

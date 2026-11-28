@@ -418,6 +418,56 @@ select.glass-input option {
   );
 }
 
+/* Dialog chrome: the same obsidian and gold as the top bar, so a dialog reads as part of the app
+   instead of a blue, red or purple island. The variables are redefined for everything inside, so
+   the labels, muted text and inputs turn dark-theme without a class on each form field. */
+.goldpanel {
+  --text-primary: #f4f4f5;
+  --text-secondary: rgba(244, 244, 245, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-border-strong: rgba(212, 175, 55, 0.28);
+  --glass-bg-soft: linear-gradient(160deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+  --input-bg: rgba(9, 9, 11, 0.72);
+  --input-border: rgba(255, 255, 255, 0.12);
+  --page-bg: #0a0a0b;
+
+  color: #f4f4f5;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  background:
+    radial-gradient(125% 160% at 0% 0%, rgba(212, 175, 55, 0.12) 0%, rgba(212, 175, 55, 0) 52%),
+    linear-gradient(160deg, #101011 0%, #060607 58%, #0d0b08 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 46px 90px -40px rgba(0, 0, 0, 0.95);
+}
+.goldhead {
+  border-bottom: 1px solid rgba(212, 175, 55, 0.55);
+  background: linear-gradient(120deg, #fbeec2 0%, #f0d488 22%, #d4af37 56%, #a5832a 100%);
+  color: #0a0a0b;
+}
+.goldhead-sub {
+  color: rgba(10, 10, 11, 0.68);
+}
+.goldbtn {
+  color: #0a0a0b;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  background: linear-gradient(135deg, #fbeec2 0%, #f0d488 26%, #d4af37 58%, #a5832a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 10px 24px -14px rgba(212, 175, 55, 0.9);
+  transition: filter 0.22s ease, box-shadow 0.22s ease;
+}
+.goldbtn:hover:not(:disabled) {
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 14px 28px -14px rgba(212, 175, 55, 1);
+}
+.goldbtn:disabled {
+  opacity: 0.6;
+  filter: none;
+}
 .goldbar-nav {
   border-radius: 0.9rem;
   border: 1px solid rgba(255, 255, 255, 0.08);

@@ -1250,10 +1250,10 @@ export default function Dialler({
       {showOutcomeModal &&
         createPortal(
         <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/60 p-4">
-          <div className="my-auto w-full max-w-md glass-strong overflow-hidden">
-            <div className="p-6 border-b border-[var(--glass-border)] bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
+          <div className="my-auto w-full max-w-md goldpanel overflow-hidden">
+            <div className="goldhead p-6">
               <h3 className="text-lg font-bold">Call Completed</h3>
-              <p className="text-xs text-emerald-100 mt-0.5">Select outcome and add notes for {activeLead?.name} ({activeLead?.company})</p>
+              <p className="goldhead-sub text-xs mt-0.5">Select outcome and add notes for {activeLead?.name} ({activeLead?.company})</p>
             </div>
 
             <form onSubmit={handleSaveCallOutcome} className="p-6 space-y-4">
@@ -1301,7 +1301,7 @@ export default function Dialler({
               <div className="flex justify-end space-x-3 pt-2">
                 <button
                   type="submit"
-                  className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center space-x-2"
+                  className="w-full py-3 goldbtn font-semibold rounded-xl transition-all flex items-center justify-center space-x-2"
                 >
                   <Send className="w-4 h-4" />
                   <span>Save Call Log & Update Lead</span>
@@ -1317,16 +1317,16 @@ export default function Dialler({
       {showEmailCompose &&
         createPortal(
         <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/60 p-4">
-          <div className="my-auto w-full max-w-xl glass-strong overflow-hidden">
-            <div className="p-6 border-b border-[var(--glass-border)] bg-gradient-to-r from-indigo-600 to-violet-600 text-white">
+          <div className="my-auto w-full max-w-xl goldpanel overflow-hidden">
+            <div className="goldhead p-6">
               <h3 className="text-lg font-bold flex items-center gap-2">
                 <Mail className="w-4 h-4" /> Email {activeLead?.name}
               </h3>
-              <p className="text-xs text-indigo-100 mt-0.5">
+              <p className="goldhead-sub text-xs mt-0.5">
                 {activeLead?.company} · {activeLead?.country} · {solutionOf(activeLead) || 'no offer tagged'}
               </p>
               {activeLead?.owner && (
-                <p className="text-[11px] text-indigo-100/80 mt-1">
+                <p className="goldhead-sub text-[11px] opacity-75 mt-1">
                   Owned by {activeLead.owner}
                   {activeLead.ownedAt ? ` since ${new Date(activeLead.ownedAt).toLocaleDateString()}` : ''}
                 </p>
@@ -1613,7 +1613,7 @@ export default function Dialler({
                           : `The mailbox sends one message every ${sendPacing?.minGapSeconds || 30}s`
                       : undefined
                   }
-                  className="px-5 py-2.5 bg-gradient-to-br from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 disabled:opacity-50 text-white font-semibold rounded-xl shadow-lg shadow-indigo-600/30 transition-all flex items-center space-x-2 text-sm"
+                  className="px-5 py-2.5 goldbtn font-semibold rounded-xl transition-all flex items-center space-x-2 text-sm"
                 >
                   <Send className={`w-4 h-4 ${emailSending ? 'animate-pulse' : ''}`} />
                   <span>{emailSending ? 'Sending…' : 'Send email'}</span>

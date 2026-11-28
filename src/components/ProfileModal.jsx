@@ -29,15 +29,15 @@ export default function ProfileModal({ user, onClose, onSaved }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xl p-4">
-      <div className="w-full max-w-md glass-strong overflow-hidden">
-        <div className="p-5 border-b border-[var(--glass-border)] bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-start justify-between">
+      <div className="w-full max-w-md goldpanel overflow-hidden">
+        <div className="goldhead p-5 flex items-start justify-between">
           <div>
             <h3 className="text-base font-bold flex items-center gap-2">
               <UserRound className="w-4 h-4" /> My profile
             </h3>
-            <p className="text-xs text-indigo-100 mt-0.5">{user.email} · {user.role}</p>
+            <p className="goldhead-sub text-xs mt-0.5">{user.email} · {user.role}</p>
           </div>
-          <button type="button" onClick={onClose} className="text-indigo-100 hover:text-white" title="Close">
+          <button type="button" onClick={onClose} className="text-black/45 hover:text-black" title="Close">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -95,7 +95,7 @@ export default function ProfileModal({ user, onClose, onSaved }) {
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-600/30 disabled:opacity-60"
+              className="px-4 py-2 rounded-xl text-sm font-semibold goldbtn"
             >
               {saving ? 'Saving…' : 'Save profile'}
             </button>
