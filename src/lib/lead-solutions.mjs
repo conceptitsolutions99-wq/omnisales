@@ -28,11 +28,13 @@ export const offerFor = (lead) => {
 
 // Tagging from the list is an edit, not a discovery, so it carries a timestamp: the shared store
 // lets the newest edit win and a browser that has not synced yet cannot untag the lead with its
-// stale copy.
+// stale copy. The browser only marks that the offer changed; the store stamps it with its own
+// clock, because a machine running ahead would otherwise hold a future time that every later edit
+// — and so every later change of offer — would lose against.
 export const tagSolution = (lead, solution, by = '') => ({
   ...lead,
   solution: SOLUTION_OPTIONS.includes(solution) ? solution : '',
-  solutionAt: new Date().toISOString(),
+  solutionEdited: true,
   solutionBy: by
 });
 

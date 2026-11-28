@@ -142,27 +142,41 @@ test('two agents claiming the same lead at once leave one owner', async () => {
   await store.deleteLeads([entry], actor);
 });
 
-test('an offer tagged in the list survives the next push, and the newest edit wins', async () => {
+test('an offer edit is stamped by the store, and the newest edit wins', async () => {
   const entry = { ...lead(401), solution: '' };
   await store.upsertLeads([entry], actor);
   const stored = async () => (await store.listLeads()).find((row) => row.id === entry.id);
 
-  // A lead swept from the map has no offer; tagging it in the list is an edit with a timestamp
-  await store.upsertLeads([{ ...entry, solution: 'Website', solutionAt: '2026-11-27T10:00:00.000Z' }], actor);
-  assert.equal((await stored()).solution, 'Website', 'the tag is kept');
+  // A lead swept from the map has no offer; tagging it in the list is an edit. The browser's own
+  // stamp is ignored, because a machine running years ahead would pin the lead to a future time
+  // that no later edit could beat and the offer could never be changed again.
+  const before = Date.now();
+  await store.upsertLeads(
+    [{ ...entry, solution: 'Website', solutionEdited: true, solutionAt: '2999-01-01T00:00:00.000Z' }],
+    actor
+  );
+  const tagged = await stored();
+  assert.equal(tagged.solution, 'Website', 'the tag is kept');
+  const stamp = Date.parse(tagged.solutionAt);
+  assert.ok(Number.isFinite(stamp), 'the edit carries a timestamp');
+  assert.ok(stamp >= before - 1000 && stamp <= Date.now() + 1000, "the stamp is the store's clock");
+  assert.notEqual(tagged.solutionAt, '2999-01-01T00:00:00.000Z', 'a future client stamp is not stored');
+  assert.equal(tagged.solutionEdited, undefined, 'the pending marker is not stored');
 
-  // Changing the offer is a later edit, so it replaces the first tag
-  await store.upsertLeads([{ ...entry, solution: 'Mobile App', solutionAt: '2026-11-27T10:05:00.000Z' }], actor);
-  assert.equal((await stored()).solution, 'Mobile App');
+  // Changing the offer is a later edit, so it replaces the first tag and is stamped after it
+  await store.upsertLeads([{ ...entry, solution: 'Mobile App', solutionEdited: true }], actor);
+  const changed = await stored();
+  assert.equal(changed.solution, 'Mobile App');
+  assert.ok(changed.solutionAt >= tagged.solutionAt, 'the newest edit carries the newest stamp');
 
-  // A browser that has not synced pushes an older tag: it must not win
-  await store.upsertLeads([{ ...entry, solution: 'Website', solutionAt: '2026-11-27T10:03:00.000Z' }], actor);
-  assert.equal((await stored()).solution, 'Mobile App', 'an older edit does not overwrite a newer one');
+  // A browser that has not synced pushes its old copy without an edit: it must not win
+  await store.upsertLeads([{ ...entry, solution: 'Website', solutionAt: tagged.solutionAt }], actor);
+  assert.equal((await stored()).solution, 'Mobile App', 'a synced copy does not undo a newer edit');
 
   // Clearing the offer is an edit as well, and the cleared lead stays cleared
-  await store.upsertLeads([{ ...entry, solution: '', solutionAt: '2026-11-27T10:10:00.000Z' }], actor);
+  await store.upsertLeads([{ ...entry, solution: '', solutionEdited: true }], actor);
   assert.equal((await stored()).solution, '');
-  await store.upsertLeads([{ ...entry, solution: 'Website', solutionAt: '2026-11-27T10:07:00.000Z' }], actor);
+  await store.upsertLeads([{ ...entry, solution: 'Website' }], actor);
   assert.equal((await stored()).solution, '', 'a stale copy cannot re-tag a cleared lead');
 
   await store.deleteLeads([entry], actor);

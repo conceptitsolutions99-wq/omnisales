@@ -38,7 +38,7 @@ import {
   deleteSharedLeads
 } from './lib/leads-api';
 import { listFollowups, pushFollowups, clearFollowups } from './lib/followups';
-import { leadKey, mergeLeadLists } from './lib/lead-key';
+import { leadKey, mergeLeadLists } from './lib/lead-key.mjs';
 import { dropDeleted, mergeActivity } from './lib/activity-merge';
 
 function AmbientBackdrop() {

@@ -60,18 +60,43 @@ test('the outreach copy names the offer the lead is tagged with', async () => {
   assert.notEqual(untagged.noun, 'website');
 });
 
-test('tagging a lead stamps the edit and only stores a real offer', async () => {
+test('tagging a lead only stores a real offer, and leaves the stamp to the store', async () => {
   const { tagSolution } = await solutions();
 
   const tagged = tagSolution({ id: 1, solution: '' }, 'Website', 'Sarah');
   assert.equal(tagged.solution, 'Website');
   assert.equal(tagged.solutionBy, 'Sarah');
-  assert.ok(!Number.isNaN(Date.parse(tagged.solutionAt)), 'the edit carries a timestamp');
+  // A stamp made here would be the machine's clock: a machine running ahead would hold a future
+  // time that every later edit loses against, so the edit is only marked for the store to stamp.
+  assert.equal(tagged.solutionEdited, true, 'the edit is marked for the store');
+  assert.equal(tagged.solutionAt, undefined, 'the browser does not set the timestamp');
 
   // Clearing is an edit too; a value that is not one of the offers is treated as a clear
   assert.equal(tagSolution(tagged, '', 'Sarah').solution, '');
   assert.equal(tagSolution(tagged, 'Banner ads', 'Sarah').solution, '');
   assert.equal(tagged.solution, 'Website', 'the lead handed in is not changed');
+});
+
+test('a tag the server has stamped is no longer pending in the browser', async () => {
+  const { tagSolution } = await solutions();
+  const { mergeLeadLists } = await import('../src/lib/lead-key.mjs');
+
+  const phone = '+1 416 555 0199';
+  const pending = tagSolution({ id: 'tag-1', phone, solution: '' }, 'Mobile App', 'Sarah');
+
+  // The store answers with its own stamp for the tag the browser is waiting to save
+  const { solutionEdited: _pending, ...saved } = pending;
+  const stamped = { ...saved, solutionAt: '2026-11-28T21:00:00.000Z' };
+  const [merged] = mergeLeadLists([pending], [stamped]);
+  assert.equal(merged.solution, 'Mobile App');
+  assert.equal(merged.solutionAt, '2026-11-28T21:00:00.000Z', "the store's stamp is kept");
+  assert.equal(merged.solutionEdited, undefined, 'the pending request is spent');
+
+  // An edit that has not reached the store is still pending, so the next push carries it
+  const newer = tagSolution({ id: 'tag-1', phone, solution: '' }, 'Website', 'Sarah');
+  const [stillPending] = mergeLeadLists([newer], [stamped]);
+  assert.equal(stillPending.solutionEdited, true, 'the unsaved edit still needs the store');
+  assert.equal(stillPending.solution, 'Website');
 });
 
 test('a blank or padded solution counts as untagged', async () => {

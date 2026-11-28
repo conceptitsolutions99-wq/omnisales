@@ -42,7 +42,7 @@ export const mergeLeadLists = (local, remote) => {
     const weaker = localAhead ? lead : existing;
     const localNewerContact = (existing.contactedAt || '') >= (lead.contactedAt || '');
 
-    byKey.set(key, {
+    const merged = {
       // Blank details are filled from whichever side has them, then the decided values are
       // written on top: a blank-fill alone would keep the weaker status because "New" is not blank
       ...fillBlankFields(weaker, stronger),
@@ -53,7 +53,19 @@ export const mergeLeadLists = (local, remote) => {
       contactedAt: latest(existing.contactedAt, lead.contactedAt),
       contactedBy: localNewerContact ? existing.contactedBy : lead.contactedBy,
       updatedAt: latest(existing.updatedAt, lead.updatedAt)
-    });
+    };
+
+    // An offer tag is stamped by the store, not by this browser. Once the server's copy carries
+    // the tag that was waiting here, the edit has been saved: the request is spent and the
+    // server's stamp is the one to keep, so a later push cannot re-save the same old tag as if it
+    // were a new edit and undo someone else's change of offer.
+    if (existing.solutionEdited && lead.solutionAt && (lead.solution || '') === (existing.solution || '')) {
+      delete merged.solutionEdited;
+      merged.solutionAt = lead.solutionAt;
+      merged.solutionBy = lead.solutionBy || existing.solutionBy || '';
+    }
+
+    byKey.set(key, merged);
   }
 
   return [...byKey.values()];

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { searchLeadsAcrossMarkets } from '../lib/leads';
 import { LEAD_MARKETS, areasFor, mixLeads, planAreaSearch, planEmptyMarketNextArea } from '../lib/lead-markets.mjs';
 import { isWhatsAppLead, leadChannels } from '../lib/contact-channels';
-import { leadKey } from '../lib/lead-key';
+import { leadKey } from '../lib/lead-key.mjs';
 import { strictInstitutionReason } from '../lib/lead-filters.mjs';
 import { deleteSharedLeads, restoreSharedLeads } from '../lib/leads-api';
 import { leadPhoneFor, manualPhoneFor } from '../lib/manual-phone.mjs';
