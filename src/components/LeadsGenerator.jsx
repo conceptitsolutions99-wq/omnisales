@@ -756,6 +756,12 @@ export default function LeadsGenerator({
   // than leaving the untagged rows to be discovered one by one
   const untaggedCount = visibleLeads.filter(lead => matchesSolution(lead, UNTAGGED_FILTER)).length;
 
+  // How many of the last sweep's new leads still have no offer. The summary offers this count as
+  // its next click, and it falls as the agent tags them, so it never points at finished work
+  const sweepNewUntaggedCount = visibleLeads.filter(
+    lead => sweepNewIds.has(String(lead.id)) && !solutionOf(lead)
+  ).length;
+
   // A swept lead arrives with no interest recorded, so its row is where the team tags it; the IT
   // Solutions filter can only narrow by offer once the leads carry one
   const setLeadSolution = (lead, solution) => {
@@ -843,6 +849,13 @@ export default function LeadsGenerator({
   // summary comes back to the top of the list instead of jumping to its end
   const showNewestSweepLeads = () => {
     setPage(1);
+    if (tableRef.current) tableRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  // The sweep's untagged button filters instead of jumping: the new rows lead the list because it
+  // is newest first, and the filter keeps the whole untagged backlog together to work through
+  const showUntaggedSweepLeads = () => {
+    setSolutionFilter(UNTAGGED_FILTER);
     if (tableRef.current) tableRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -1033,13 +1046,27 @@ export default function LeadsGenerator({
           <Database className="w-4 h-4 text-blue-600 animate-pulse" />
           <span>{fetchMessage}</span>
           {sweepNewCount > 0 && (
-            <button
-              type="button"
-              onClick={showNewestSweepLeads}
-              className="ml-auto whitespace-nowrap rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white transition-colors hover:bg-blue-700"
-            >
-              Show newest {sweepNewCount}
-            </button>
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {/* A sweep with no offer chosen leaves its rows untagged, so the summary points at
+                  that work instead of only at the rows themselves */}
+              {sweepNewUntaggedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={showUntaggedSweepLeads}
+                  title="List only the leads with no offer, so the ones this sweep added can be tagged"
+                  className="whitespace-nowrap rounded-lg bg-amber-400 px-3 py-1.5 font-semibold text-amber-950 transition-colors hover:bg-amber-300"
+                >
+                  {sweepNewUntaggedCount} {sweepNewUntaggedCount === 1 ? 'needs' : 'need'} an offer
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={showNewestSweepLeads}
+                className="whitespace-nowrap rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white transition-colors hover:bg-blue-700"
+              >
+                Show newest {sweepNewCount}
+              </button>
+            </div>
           )}
         </div>
       )}
