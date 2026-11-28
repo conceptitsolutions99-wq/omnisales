@@ -18,6 +18,11 @@ export const sortOldestFirst = (leads = []) => [...leads].sort((a, b) => leadTim
 
 export const pageCountFor = (total) => Math.max(1, Math.ceil(Math.max(0, total) / LEADS_PER_PAGE));
 
+// A sweep adds its leads to an oldest-first list, so the newest ones sit on the last page of the
+// list that is on screen — filtered or not. The jump to them is this number, not arithmetic of its
+// own, so it cannot drift away from the paging the table uses.
+export const newestPageFor = (total) => pageCountFor(total);
+
 // A filter can shrink the list under the page the table is on, and the page follows the list
 export const clampPage = (page, pageCount) =>
   Math.min(Math.max(1, Number(page) || 1), Math.max(1, pageCount));

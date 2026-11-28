@@ -8,6 +8,31 @@ const paging = () => import('../src/lib/lead-paging.mjs');
 
 const lead = (id, createdAt) => ({ id, name: `Lead ${id}`, createdAt });
 
+// "Show newest" in the sweep summary relies on the newest leads being on the last page of an
+// oldest-first list. That page is computed by this module, so the jump and the table cannot drift.
+test('the newest leads land on the last page of the list on screen', async () => {
+  const { LEADS_PER_PAGE, newestPageFor, pageCountFor, pageSlice, sortOldestFirst } = await paging();
+
+  assert.equal(newestPageFor(0), 1, 'an empty list still has a page to show');
+  assert.equal(newestPageFor(1), 1);
+  assert.equal(newestPageFor(LEADS_PER_PAGE), 1, 'a list that fits on one page does not jump');
+  assert.equal(newestPageFor(LEADS_PER_PAGE + 1), 2);
+  assert.equal(newestPageFor(95), 10);
+
+  // The jump and the table agree: that page holds the most recently created leads
+  const leads = Array.from({ length: 95 }, (_, index) =>
+    lead(index + 1, new Date(Date.UTC(2026, 0, 1, 0, 0, index)).toISOString())
+  );
+  const oldestFirst = sortOldestFirst(leads);
+  const newestPage = newestPageFor(oldestFirst.length);
+  const rows = pageSlice(oldestFirst, newestPage);
+
+  assert.equal(newestPage, pageCountFor(oldestFirst.length));
+  assert.equal(rows.length, 5, 'the short last page');
+  assert.equal(rows[rows.length - 1].id, 95, 'the newest lead is the last row');
+  assert.ok(rows.every((row) => row.id > 90));
+});
+
 test('ten leads a page, and a short last page still counts', async () => {
   const { LEADS_PER_PAGE, pageCountFor, pageSlice } = await paging();
   assert.equal(LEADS_PER_PAGE, 10);

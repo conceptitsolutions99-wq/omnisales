@@ -12,6 +12,7 @@ import { SOLUTION_OPTIONS, UNTAGGED_FILTER, matchesSolution, solutionOf, tagSolu
 import {
   clampPage,
   isPageSelected,
+  newestPageFor,
   pageCountFor,
   pageNumbersFor,
   pageRange,
@@ -760,9 +761,10 @@ export default function LeadsGenerator({
   const { first: firstShown, last: lastShown } = pageRange(sortedLeads.length, currentPage);
 
   // The order stays oldest first, so the leads a sweep just added are at the end of the list: the
-  // sweep summary jumps there rather than leaving the agent on page 1 with nothing new in sight
+  // sweep summary jumps there rather than leaving the agent on page 1 with nothing new in sight.
+  // The page comes from the paging helper, so the jump and the table's pages cannot drift apart
   const showNewestSweepLeads = () => {
-    setPage(pageCount);
+    setPage(newestPageFor(sortedLeads.length));
     if (tableRef.current) tableRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
