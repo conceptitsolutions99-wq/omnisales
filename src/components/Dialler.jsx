@@ -34,8 +34,8 @@ const EMAIL_LOG_KEY = 'cit_email_delivery_log';
 
 // Both send paths report the same two log copies; this is the one place that decides what the
 // agent is told when either copy could not be written
-// The last resort when neither WhatsApp Desktop nor WhatsApp Web takes over: the same chat as a
-// plain link, so a blocked tab or an unsupported browser is never a dead end
+// The last resort when the browser blocks the WhatsApp tab: the same chat as a plain link, so a
+// blocked popup is never a dead end
 const WhatsAppFallback = ({ fallback }) => {
   if (!fallback) return null;
   const label = fallback.leadName ? ` for ${fallback.leadName}` : '';
@@ -370,37 +370,19 @@ export default function Dialler({
     const deepLink = `whatsapp://send?phone=${number}&text=${text}`;
     const webLink = `https://wa.me/${number}?text=${text}`;
 
-    // WhatsApp Desktop first: it opens the chat even in a browser WhatsApp Web refuses to run in.
-    // A deep link cannot report success, so the page being hidden is the only sign the app took over.
-    let handedOff = false;
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') handedOff = true;
-    };
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    // An anchor rather than assigning location, so the app tab is never the one that goes away
-    // when the scheme is unhandled
-    const opener = document.createElement('a');
-    opener.href = deepLink;
-    opener.target = '_blank';
-    opener.rel = 'noopener';
-    document.body.appendChild(opener);
-    opener.click();
-    opener.remove();
+    // wa.me first, opened from the click itself so the browser allows the tab. It is an ordinary
+    // https page, which a phone, WhatsApp Desktop when installed and WhatsApp Web all know how to
+    // open. The whatsapp:// scheme used to be tried first in a tab of its own: with no app
+    // registered for the scheme that tab is a blank grey page that just stays there.
+    const popup = window.open(webLink, '_blank');
+    if (popup) popup.opener = null;
 
-    setTimeout(() => {
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      if (handedOff) return;
-
-      // No app answered: try the web chat, and leave clickable links for when that is blocked too
-      const popup = window.open(webLink, '_blank');
-      if (popup) popup.opener = null;
-      setWhatsAppFallback({
-        webLink,
-        deepLink,
-        blocked: !popup,
-        leadName: activeLead?.name || activeLead?.company || ''
-      });
-    }, 1500);
+    // Only when the tab was blocked does the agent need links to the same chat by hand
+    setWhatsAppFallback(
+      popup
+        ? null
+        : { webLink, deepLink, blocked: true, leadName: activeLead?.name || activeLead?.company || '' }
+    );
 
     // The chat opens first, then the screenshot step: the contact is only recorded once the
     // conversation it produced is on file for the admin and analyst to review.
