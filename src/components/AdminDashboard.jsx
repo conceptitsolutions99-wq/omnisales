@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { Undo2 } from 'lucide-react';
 import {
   ShieldAlert,
@@ -391,8 +392,11 @@ export default function AdminDashboard({
         </div>
       </div>
 
-      {/* Edit User Details Modal */}
-      {editingUser && (
+      {/* Edit User Details Modal. Rendered on the body, above the sticky navbar (z-40): this tab
+          sits inside .rise, whose animation leaves a transform, so a fixed overlay here positions
+          against that wrapper and its z-50 is painted below the bar. */}
+      {editingUser &&
+        createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xl p-4">
           <div className="w-full max-w-md glass-strong overflow-hidden">
             <div className="p-6 border-b border-[var(--glass-border)] bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
@@ -440,11 +444,14 @@ export default function AdminDashboard({
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {/* Add User Modal */}
-      {isAddUserModalOpen && (
+      {/* Add User Modal. On the body for the same reason: the tab's transform would otherwise
+          become the containing block and the navbar would cover the form. */}
+      {isAddUserModalOpen &&
+        createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xl p-4">
           <div className="w-full max-w-md glass-strong overflow-hidden">
             <div className="p-6 border-b border-[var(--glass-border)] bg-gradient-to-r from-rose-600 to-red-600 text-white">
@@ -530,11 +537,14 @@ export default function AdminDashboard({
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {/* Temporary password handover */}
-      {handover && (
+      {/* Temporary password handover. Portalled like the other two, so the password panel fills
+          the viewport instead of the tab's transformed box and stays above the navbar. */}
+      {handover &&
+        createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xl p-4">
           <div className="w-full max-w-md glass-strong overflow-hidden">
             <div className="p-6 border-b border-[var(--glass-border)] bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
@@ -585,7 +595,8 @@ export default function AdminDashboard({
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
