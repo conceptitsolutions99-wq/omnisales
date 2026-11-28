@@ -12,12 +12,11 @@ import { SOLUTION_OPTIONS, UNTAGGED_FILTER, matchesSolution, solutionOf, tagSolu
 import {
   clampPage,
   isPageSelected,
-  newestPageFor,
   pageCountFor,
   pageNumbersFor,
   pageRange,
   pageSlice,
-  sortOldestFirst,
+  sortNewestFirst,
   togglePageSelection
 } from '../lib/lead-paging.mjs';
 import {
@@ -103,8 +102,8 @@ export default function LeadsGenerator({
   const [page, setPage] = useState(1);
   const [isFetchingLive, setIsFetchingLive] = useState(false);
   const [fetchMessage, setFetchMessage] = useState('');
-  // How many leads the last sweep added, and which ones they are. The table is oldest first, so
-  // they sit on the last page; the ids keep them marked in the table until the next sweep
+  // How many leads the last sweep added, and which ones they are. The table is newest first, so
+  // they sit at the top of page 1; the ids keep them marked until the next sweep
   const [sweepNewCount, setSweepNewCount] = useState(0);
   const [sweepNewIds, setSweepNewIds] = useState(() => new Set());
   const [fetchCategory, setFetchCategory] = useState('offices');
@@ -810,8 +809,9 @@ export default function LeadsGenerator({
     );
   });
 
-  // Oldest first, so page 1 is the start of the list rather than whatever arrived last
-  const sortedLeads = sortOldestFirst(filteredLeads);
+  // Newest first, so page 1 is the top of the list: the lead a sweep just added is the first row
+  // instead of being buried on the last page of a long list
+  const sortedLeads = sortNewestFirst(filteredLeads);
   const pageCount = pageCountFor(sortedLeads.length);
   // A filter can shrink the list under the page the table is on
   const currentPage = clampPage(page, pageCount);
@@ -841,11 +841,10 @@ export default function LeadsGenerator({
     setTimeout(() => setFetchMessage(''), 8000);
   };
 
-  // The order stays oldest first, so the leads a sweep just added are at the end of the list: the
-  // sweep summary jumps there rather than leaving the agent on page 1 with nothing new in sight.
-  // The page comes from the paging helper, so the jump and the table's pages cannot drift apart
+  // Newest first means the leads a sweep just added are the first rows on page 1, so the sweep
+  // summary comes back to the top of the list instead of jumping to its end
   const showNewestSweepLeads = () => {
-    setPage(newestPageFor(sortedLeads.length));
+    setPage(1);
     if (tableRef.current) tableRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -1490,7 +1489,7 @@ export default function LeadsGenerator({
           </table>
         </div>
 
-        {/* Pages: ten leads at a time, oldest first */}
+        {/* Pages: ten leads at a time, newest first */}
         {sortedLeads.length > 0 && (
           <div className="flex flex-col items-center justify-between gap-3 border-t border-[var(--glass-border)] px-4 py-3 text-xs text-muted sm:flex-row">
             <span>
@@ -1537,13 +1536,13 @@ export default function LeadsGenerator({
               )}
 
               {/* Always available, unlike the sweep summary, so the leads a sweep added can be
-                  found again after the message is gone. The order stays oldest first: this only
-                  jumps to the page they are on. */}
+                  found again after the message is gone. The order is newest first: this only
+                  comes back to the first page, where the newest rows are. */}
               <button
                 type="button"
                 onClick={showNewestSweepLeads}
-                disabled={currentPage === pageCount}
-                title="Jump to the last page, where the most recently added leads are"
+                disabled={currentPage <= 1}
+                title="Jump to the first page, where the most recently added leads are"
                 className="px-2.5 py-1.5 rounded-lg glass-soft font-semibold text-[var(--text-primary)] disabled:opacity-40"
               >
                 Show newest{sweepNewIds.size > 0 ? ` (${sweepNewIds.size})` : ''}

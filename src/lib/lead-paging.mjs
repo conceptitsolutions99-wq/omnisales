@@ -1,4 +1,4 @@
-// The shared list is long, so the table shows a page at a time, oldest lead first. The ordering,
+// The shared list is long, so the table shows a page at a time, newest lead first. The ordering,
 // the page arithmetic and the page-scoped selection live here so they can be checked without a
 // browser: an off-by-one here hides leads, and a select-all that reaches past the page turns a
 // bulk delete into a record loss.
@@ -13,15 +13,11 @@ export const leadTime = (lead) => {
   return Number.isFinite(id) ? id : 0;
 };
 
-// Oldest first, so page 1 is the start of the list rather than whatever arrived last
-export const sortOldestFirst = (leads = []) => [...leads].sort((a, b) => leadTime(a) - leadTime(b));
+// Newest first, so page 1 is the top of the list: a lead that has just been added or swept appears
+// on the first page instead of at the end of a long list.
+export const sortNewestFirst = (leads = []) => [...leads].sort((a, b) => leadTime(b) - leadTime(a));
 
 export const pageCountFor = (total) => Math.max(1, Math.ceil(Math.max(0, total) / LEADS_PER_PAGE));
-
-// A sweep adds its leads to an oldest-first list, so the newest ones sit on the last page of the
-// list that is on screen — filtered or not. The jump to them is this number, not arithmetic of its
-// own, so it cannot drift away from the paging the table uses.
-export const newestPageFor = (total) => pageCountFor(total);
 
 // A filter can shrink the list under the page the table is on, and the page follows the list
 export const clampPage = (page, pageCount) =>

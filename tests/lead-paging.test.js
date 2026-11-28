@@ -1,4 +1,4 @@
-// The leads table pages its list ten at a time, oldest first, and select-all covers only the page
+// The leads table pages its list ten at a time, newest first, and select-all covers only the page
 // on screen. These tests pin the arithmetic: an off-by-one hides rows, and a selection that
 // reaches past the page is how a bulk delete removes leads the agent never saw.
 const test = require('node:test');
@@ -8,29 +8,24 @@ const paging = () => import('../src/lib/lead-paging.mjs');
 
 const lead = (id, createdAt) => ({ id, name: `Lead ${id}`, createdAt });
 
-// "Show newest" in the sweep summary relies on the newest leads being on the last page of an
-// oldest-first list. That page is computed by this module, so the jump and the table cannot drift.
-test('the newest leads land on the last page of the list on screen', async () => {
-  const { LEADS_PER_PAGE, newestPageFor, pageCountFor, pageSlice, sortOldestFirst } = await paging();
+// The list is newest first, so a lead that has just been added or swept is the first row of page
+// 1 — not the last row of the last page of a long list.
+test('the newest lead is the first row of the first page', async () => {
+  const { LEADS_PER_PAGE, pageCountFor, pageSlice, sortNewestFirst } = await paging();
 
-  assert.equal(newestPageFor(0), 1, 'an empty list still has a page to show');
-  assert.equal(newestPageFor(1), 1);
-  assert.equal(newestPageFor(LEADS_PER_PAGE), 1, 'a list that fits on one page does not jump');
-  assert.equal(newestPageFor(LEADS_PER_PAGE + 1), 2);
-  assert.equal(newestPageFor(95), 10);
-
-  // The jump and the table agree: that page holds the most recently created leads
   const leads = Array.from({ length: 95 }, (_, index) =>
     lead(index + 1, new Date(Date.UTC(2026, 0, 1, 0, 0, index)).toISOString())
   );
-  const oldestFirst = sortOldestFirst(leads);
-  const newestPage = newestPageFor(oldestFirst.length);
-  const rows = pageSlice(oldestFirst, newestPage);
+  const newestFirst = sortNewestFirst(leads);
 
-  assert.equal(newestPage, pageCountFor(oldestFirst.length));
-  assert.equal(rows.length, 5, 'the short last page');
-  assert.equal(rows[rows.length - 1].id, 95, 'the newest lead is the last row');
-  assert.ok(rows.every((row) => row.id > 90));
+  assert.equal(newestFirst[0].id, 95, 'the newest lead leads the list');
+  assert.equal(newestFirst[newestFirst.length - 1].id, 1, 'the oldest is at the end');
+
+  const rows = pageSlice(newestFirst, 1);
+  assert.equal(rows.length, LEADS_PER_PAGE);
+  assert.equal(rows[0].id, 95, 'the lead just added is the first row on page 1');
+  assert.ok(rows.every((row) => row.id > 85), 'page 1 holds the ten newest leads');
+  assert.equal(pageCountFor(newestFirst.length), 10);
 });
 
 test('ten leads a page, and a short last page still counts', async () => {
@@ -48,26 +43,26 @@ test('ten leads a page, and a short last page still counts', async () => {
   assert.deepEqual(pageSlice([], 1), []);
 });
 
-test('the list is ordered oldest first however it arrived', async () => {
-  const { sortOldestFirst } = await paging();
+test('the list is ordered newest first however it arrived', async () => {
+  const { sortNewestFirst } = await paging();
 
-  const newestFirst = [
+  const arriving = [
     lead(3, '2026-03-03'),
     lead(1, '2026-01-01'),
     lead(4, '2026-03-04'),
     lead(2, '2026-02-02')
   ];
 
-  assert.deepEqual(sortOldestFirst(newestFirst).map((row) => row.id), [1, 2, 3, 4]);
+  assert.deepEqual(sortNewestFirst(arriving).map((row) => row.id), [4, 3, 2, 1]);
   // The caller's array is left as it was
-  assert.deepEqual(newestFirst.map((row) => row.id), [3, 1, 4, 2]);
+  assert.deepEqual(arriving.map((row) => row.id), [3, 1, 4, 2]);
 });
 
 test('a lead without a date is placed by the timestamp in its id', async () => {
-  const { sortOldestFirst } = await paging();
+  const { sortNewestFirst } = await paging();
 
   const leads = [lead(1750000002000), lead(2, '2025-06-01'), lead(1750000001000)];
-  assert.deepEqual(sortOldestFirst(leads).map((row) => row.id), [2, 1750000001000, 1750000002000]);
+  assert.deepEqual(sortNewestFirst(leads).map((row) => row.id), [1750000002000, 1750000001000, 2]);
 });
 
 test('a shrunken list clamps the page instead of showing an empty table', async () => {
