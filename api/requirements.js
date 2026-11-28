@@ -7,6 +7,41 @@ const notify = require('../lib/requirements-notify');
 
 const clean = (value, max) => String(value ?? '').trim().slice(0, max);
 
+// The public POST is written by whoever holds the link, not by the form. Only the fields the form
+// shows are kept, each with its own ceiling, so a hand-written body can neither park megabytes in
+// the shared row nor push arbitrary keys into the notification email.
+const DETAIL_LIMITS = {
+  fullName: 120,
+  company: 120,
+  email: 200,
+  phone: 40,
+  budget: 80,
+  deadline: 40,
+  description: 4000
+};
+
+const cleanDetails = (input) => {
+  const out = {};
+  if (!input || typeof input !== 'object') return out;
+  for (const [field, max] of Object.entries(DETAIL_LIMITS)) {
+    const raw = input[field];
+    if (raw === undefined || raw === null) continue;
+    // Invisible control characters are stripped: they belong to no field and only make the stored
+    // text lie. Line breaks survive, because a description is allowed to have them.
+    out[field] = String(raw)
+      .replace(/\r\n?/g, '\n')
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '')
+      .trim()
+      .slice(0, max);
+  }
+  return out;
+};
+
+// Each submission emails the agent and the admin, and a form link can be forwarded. A short gap
+// and a ceiling per form keep one link from being used as a mail relay against the team.
+const SUBMIT_GAP_MS = 20 * 1000;
+const SUBMIT_LIMIT = 10;
+
 // Links the customer receives have to point at the app the team actually uses
 const appOrigin = (req) =>
   (process.env.APP_ORIGIN || `https://${req.headers.host || 'omnisales-delta.vercel.app'}`).replace(/\/$/, '');
@@ -33,7 +68,7 @@ module.exports = async (req, res) => {
     // The form checks the number in the browser, but a POST written by hand never runs that code:
     // the same rule is applied here, so a bare "+20" is refused with a 400 instead of being
     // stored as the customer's number, and what is saved is the international form WhatsApp opens.
-    const details = body.details && typeof body.details === 'object' ? { ...body.details } : {};
+    const details = cleanDetails(body.details);
     const typedPhone = String(details.phone ?? '').trim();
     if (typedPhone) {
       const phoneRules = await import('../src/lib/manual-phone.mjs');
@@ -52,7 +87,21 @@ module.exports = async (req, res) => {
       details.email = checked.email;
     }
 
-    const saved = await store.saveAnswers(clean(body.token, 64), {
+    const token = clean(body.token, 64);
+    const existing = await store.getRequest(token);
+    if (existing) {
+      const lastSubmit = existing.submittedAt ? new Date(existing.submittedAt).getTime() : 0;
+      if ((Number(existing.submitCount) || 0) >= SUBMIT_LIMIT) {
+        return res.status(429).json({
+          error: 'This form has already been submitted the maximum number of times. Message the person who sent it.'
+        });
+      }
+      if (lastSubmit && Date.now() - lastSubmit < SUBMIT_GAP_MS) {
+        return res.status(429).json({ error: 'This form was just submitted. Wait a moment before sending it again.' });
+      }
+    }
+
+    const saved = await store.saveAnswers(token, {
       details,
       answers: body.answers,
       notes: body.notes

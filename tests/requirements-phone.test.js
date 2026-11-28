@@ -71,7 +71,7 @@ test('a posted number is stored the way WhatsApp opens it', async () => {
   await handler(
     request({
       token,
-      details: { name: 'Aitken Legal', phone: '0020 010 1234 5678' },
+      details: { fullName: 'Aitken Legal', phone: '0020 010 1234 5678' },
       answers: { features: ['Contact form'] }
     }),
     res
@@ -80,7 +80,7 @@ test('a posted number is stored the way WhatsApp opens it', async () => {
   assert.equal(result.status, 200);
   const stored = await store.getRequest(token);
   assert.equal(stored.details.phone, '+201012345678', 'the trunk zero is dropped and the code kept');
-  assert.equal(stored.details.name, 'Aitken Legal');
+  assert.equal(stored.details.fullName, 'Aitken Legal');
 
   await store.deleteRequests([token]);
 });
