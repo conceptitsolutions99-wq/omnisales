@@ -722,8 +722,8 @@ export default function LeadsGenerator({
                           lead.region.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           (lead.email || '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCountry = countryFilter === 'All' || lead.country === countryFilter;
-    // A lead swept from the map has no interest recorded, so it is a candidate for every
-    // offer; only a lead the team has tagged is narrowed to one solution
+    // The offer filter is matchesSolution: an untagged lead is listed under its own view rather
+    // than under every offer, so the three offer views do not all show the same list
     const matchesOffer = matchesSolution(lead, solutionFilter);
     const matchesStatus = statusFilter === 'All' || lead.status === statusFilter;
     const matchesWebsite =
