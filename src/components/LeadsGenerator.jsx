@@ -89,8 +89,6 @@ export default function LeadsGenerator({
   const [searchTerm, setSearchTerm] = useState('');
   const [countryFilter, setCountryFilter] = useState('All');
   const [solutionFilter, setSolutionFilter] = useState('All');
-  // The row whose three offers are open in the table, so an untagged lead can be tagged in place
-  const [offerMenuId, setOfferMenuId] = useState(null);
   const [statusFilter, setStatusFilter] = useState('All');
   const [websiteFilter, setWebsiteFilter] = useState('All');
   const [emailFilter, setEmailFilter] = useState('All');
@@ -1372,48 +1370,22 @@ export default function LeadsGenerator({
                           ))}
                           <option value="">Not specified</option>
                         </select>
-                      ) : offerMenuId === String(lead.id) ? (
-                        // The three offers open in the cell itself: no menu to position inside the
-                        // table, and the row stays where the agent is reading
-                        <div className="flex max-w-[150px] flex-wrap items-center gap-1">
-                          {SOLUTION_OPTIONS.map((option) => (
-                            <button
-                              key={option}
-                              type="button"
-                              onClick={() => {
-                                setLeadSolution(lead, option);
-                                setOfferMenuId(null);
-                              }}
-                              className="rounded-full border border-blue-500/50 bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-500 transition-colors hover:bg-blue-600 hover:text-white"
-                            >
-                              {option}
-                            </button>
-                          ))}
-                          <button
-                            type="button"
-                            onClick={() => setOfferMenuId(null)}
-                            className="px-1 text-[10px] text-muted hover:underline"
-                          >
-                            cancel
-                          </button>
-                        </div>
                       ) : (
-                        // An untagged row asks for the tag: a blank field read as a label, so nobody
-                        // could tell there was anything to click
-                        <button
-                          type="button"
-                          onClick={() => setOfferMenuId(String(lead.id))}
+                        // An untagged row asks for the tag: a blank field read as a label, so the
+                        // dashed chip is a select whose placeholder is the prompt itself — one
+                        // control on one line, so picking an offer cannot resize the row
+                        <select
+                          value=""
+                          onChange={(e) => setLeadSolution(lead, e.target.value)}
                           title="Choose the offer this lead is a candidate for"
                           aria-label={`Set the IT solution for ${lead.name}`}
-                          className="inline-flex items-center gap-1 rounded-full border border-dashed border-blue-500/60 bg-blue-500/10 px-2.5 py-1 text-[11px] font-bold text-blue-500 transition-colors hover:border-blue-500 hover:bg-blue-600 hover:text-white"
+                          className="max-w-[130px] cursor-pointer rounded-full border border-dashed border-blue-500/60 bg-blue-500/10 px-2.5 py-1 text-[11px] font-bold text-blue-500 transition-colors hover:border-blue-500 hover:bg-blue-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
                         >
-                          <Plus className="w-3 h-3" /> Set offer
-                        </button>
-                      )}
-                      {solutionFilter === UNTAGGED_FILTER && !solutionOf(lead) && (
-                        <div className="mt-0.5 text-[10px] text-muted">
-                          Pick an offer to move it out of this list
-                        </div>
+                          <option value="" disabled>Set offer</option>
+                          {SOLUTION_OPTIONS.map((option) => (
+                            <option key={option} value={option}>{option}</option>
+                          ))}
+                        </select>
                       )}
                       {lead.website ? (
                         <a
