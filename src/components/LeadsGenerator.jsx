@@ -637,6 +637,22 @@ export default function LeadsGenerator({
     setTimeout(() => setFetchMessage(''), 8000);
   };
 
+  // The same offer for the leads the last sweep added: the sweep picker tags them as they arrive,
+  // and this catches up with a sweep that ran before an offer was chosen.
+  const handleTagSweepLeads = (solution) => {
+    if (sweepNewIds.size === 0) return;
+
+    setLeads(prev =>
+      prev.map(item =>
+        sweepNewIds.has(String(item.id)) ? tagSolution(item, solution, currentUser?.name || '') : item
+      )
+    );
+    setFetchMessage(
+      `Tagged the ${sweepNewIds.size} lead${sweepNewIds.size === 1 ? '' : 's'} this sweep added as ${solution} for the team.`
+    );
+    setTimeout(() => setFetchMessage(''), 8000);
+  };
+
   // A lead the team has already touched keeps its history, so the bulk cleanup never removes one
   const workedLeadIds = new Set((callLogs || []).map(log => String(log.leadId ?? '')).filter(Boolean));
   const isWorkedLead = (lead) => {
@@ -741,7 +757,7 @@ export default function LeadsGenerator({
 
   // How many of the team's leads still have no offer, so the filter can say so at a glance rather
   // than leaving the untagged rows to be discovered one by one
-  const untaggedCount = visibleLeads.filter(lead => !solutionOf(lead)).length;
+  const untaggedCount = visibleLeads.filter(lead => matchesSolution(lead, UNTAGGED_FILTER)).length;
 
   // A swept lead arrives with no interest recorded, so its row is where the team tags it; the IT
   // Solutions filter can only narrow by offer once the leads carry one
@@ -801,6 +817,29 @@ export default function LeadsGenerator({
   const currentPage = clampPage(page, pageCount);
   const pagedLeads = pageSlice(sortedLeads, currentPage);
   const { first: firstShown, last: lastShown } = pageRange(sortedLeads.length, currentPage);
+
+  // The untagged rows on the page, chosen by the same rule the Untagged filter uses, so what a
+  // page-level tag touches is exactly what that view would list
+  const untaggedOnPage = pagedLeads.filter(lead => matchesSolution(lead, UNTAGGED_FILTER));
+
+  // One offer for every untagged row on the page, so a fresh sweep is worked a page at a time
+  // instead of a row at a time. Only untagged rows are touched: an offer someone chose is kept.
+  const handleTagPageUntagged = (solution) => {
+    if (untaggedOnPage.length === 0) return;
+
+    const targets = new Set(untaggedOnPage.map(lead => String(lead.id)));
+    setLeads(prev =>
+      prev.map(item =>
+        targets.has(String(item.id)) && matchesSolution(item, UNTAGGED_FILTER)
+          ? tagSolution(item, solution, currentUser?.name || '')
+          : item
+      )
+    );
+    setFetchMessage(
+      `Tagged ${untaggedOnPage.length} untagged lead${untaggedOnPage.length === 1 ? '' : 's'} on this page as ${solution} for the team.`
+    );
+    setTimeout(() => setFetchMessage(''), 8000);
+  };
 
   // The order stays oldest first, so the leads a sweep just added are at the end of the list: the
   // sweep summary jumps there rather than leaving the agent on page 1 with nothing new in sight.
@@ -1460,6 +1499,43 @@ export default function LeadsGenerator({
             </span>
 
             <div className="flex flex-wrap items-center gap-1">
+              {/* Tagging for the rows in front of the agent: this page's untagged leads, or every
+                  lead the last sweep added, so a sweep is worked a page at a time rather than a
+                  row at a time */}
+              {untaggedOnPage.length > 0 && (
+                <select
+                  value=""
+                  onChange={(event) => {
+                    if (event.target.value) handleTagPageUntagged(event.target.value);
+                  }}
+                  title="Give every untagged lead on this page one offer"
+                  aria-label="Set one offer for the untagged leads on this page"
+                  className="rounded-lg glass-input px-2 py-1.5 text-xs font-semibold"
+                >
+                  <option value="">Tag untagged on page ({untaggedOnPage.length})…</option>
+                  {SOLUTION_OPTIONS.map((option) => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+              )}
+
+              {sweepNewIds.size > 0 && (
+                <select
+                  value=""
+                  onChange={(event) => {
+                    if (event.target.value) handleTagSweepLeads(event.target.value);
+                  }}
+                  title="Give every lead this sweep added one offer"
+                  aria-label="Set one offer for the leads this sweep added"
+                  className="rounded-lg glass-input px-2 py-1.5 text-xs font-semibold"
+                >
+                  <option value="">Tag this sweep's {sweepNewIds.size}…</option>
+                  {SOLUTION_OPTIONS.map((option) => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+              )}
+
               {/* Always available, unlike the sweep summary, so the leads a sweep added can be
                   found again after the message is gone. The order stays oldest first: this only
                   jumps to the page they are on. */}
