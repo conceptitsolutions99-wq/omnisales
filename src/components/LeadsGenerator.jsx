@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { searchLeadsAcrossMarkets } from '../lib/leads';
 import { LEAD_COUNTRIES, areasFor, mixLeads, planAreaSearch, planEmptyMarketNextArea } from '../lib/lead-markets.mjs';
-import { isWhatsAppLead, leadChannels } from '../lib/contact-channels';
+import { isWhatsAppLead, leadChannels, whatsappNumberFor } from '../lib/contact-channels';
+import { whatsappLinkFor } from '../lib/whatsapp-link.mjs';
 import { leadKey } from '../lib/lead-key.mjs';
 import { strictInstitutionReason } from '../lib/lead-filters.mjs';
 import { deleteSharedLeads, restoreSharedLeads } from '../lib/leads-api';
@@ -218,6 +219,13 @@ export default function LeadsGenerator({
       value: 15000,
       notes: ''
     });
+  };
+
+  // The chip beside a lead's number opens that chat through the same link builder the dialler uses,
+  // so a trunk zero or a special character cannot produce a link that opens nothing
+  const openWhatsAppChat = (link) => {
+    const popup = window.open(link, '_blank');
+    if (popup) popup.opener = null;
   };
 
   // Which areas each country searches next. The sweep continues across sessions, so a country is
@@ -1441,14 +1449,29 @@ export default function LeadsGenerator({
                       <div className="font-mono text-xs font-medium text-[var(--text-primary)]">
                         {lead.displayPhone || lead.phone}
                       </div>
-                      {isWhatsAppLead(lead) && (
-                        <span
-                          title={`This number was published as a mobile or WhatsApp line — message it on WhatsApp${lead.whatsapp ? ` (${lead.whatsapp})` : ''}`}
-                          className="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30"
-                        >
-                          <MessageCircle className="w-3 h-3" /> WhatsApp
-                        </span>
-                      )}
+                      {isWhatsAppLead(lead) &&
+                        (() => {
+                          const link = whatsappLinkFor(whatsappNumberFor(lead));
+                          const title = `This number was published as a mobile or WhatsApp line — message it on WhatsApp${lead.whatsapp ? ` (${lead.whatsapp})` : ''}`;
+                          const badge =
+                            'mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30';
+                          // Without a number WhatsApp can open, the chip keeps marking the row
+                          // rather than offering a button that would do nothing
+                          return link ? (
+                            <button
+                              type="button"
+                              onClick={() => openWhatsAppChat(link.webLink)}
+                              title={title}
+                              className={`${badge} cursor-pointer transition-colors hover:bg-emerald-400/25 hover:text-emerald-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60`}
+                            >
+                              <MessageCircle className="w-3 h-3" /> WhatsApp
+                            </button>
+                          ) : (
+                            <span title={title} className={badge}>
+                              <MessageCircle className="w-3 h-3" /> WhatsApp
+                            </span>
+                          );
+                        })()}
                       <div className="text-xs text-muted flex items-center mt-0.5">
                         <Globe className="w-3 h-3 mr-1 text-blue-500" /> {lead.country} • {lead.region}
                       </div>

@@ -36,10 +36,11 @@ export const whatsappLinkFor = (value, message) => {
   if (!usableWhatsAppNumber(number)) return null;
 
   const text = String(message ?? '');
-  const encoded = encodeURIComponent(text);
+  // With no message the chat is opened empty rather than with a blank draft
+  const query = text ? `?text=${encodeURIComponent(text)}` : '';
   return {
     number,
     text,
-    webLink: `https://wa.me/${number}?text=${encoded}`
+    webLink: `https://wa.me/${number}${query}`
   };
 };

@@ -76,6 +76,18 @@ test('a message is encoded once, so it survives the URL', async () => {
   assert.ok(!JSON.stringify(link).includes('whatsapp:'));
 });
 
+test('with no message the chat opens empty, with no blank draft', async () => {
+  const { whatsappLinkFor } = await links();
+
+  // What the leads table's chip uses: it opens the chat without writing anything for the agent
+  for (const message of [undefined, '']) {
+    const link = whatsappLinkFor('+1 416 555-0192', message);
+    assert.equal(link.webLink, 'https://wa.me/14165550192');
+    assert.equal(link.text, '');
+  }
+  assert.equal(whatsappLinkFor('+20 10 1234 5678').webLink, 'https://wa.me/201012345678');
+});
+
 test('every link is an https wa.me page, never a whatsapp:// deep link', async () => {
   const { whatsappLinkFor } = await links();
 
