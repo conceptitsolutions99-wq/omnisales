@@ -201,6 +201,9 @@ export default function LeadsGenerator({
     };
 
     setLeads([leadToAdd, ...leads]);
+    // The list is newest first, so the new row is the first one on page 1: an agent who was on a
+    // later page is taken back there instead of having to find it
+    setPage(1);
     setIsAddModalOpen(false);
     setPhoneError('');
     setNewLead({
