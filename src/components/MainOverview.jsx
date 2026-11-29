@@ -291,7 +291,7 @@ export default function MainOverview({
             <div className="flex flex-wrap gap-2.5 mt-6">
               <button
                 onClick={() => setActiveTab('dialler')}
-                className="group px-5 py-2.5 rounded-xl text-white font-semibold text-sm bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-600/30 hover:shadow-indigo-500/50 hover:-translate-y-0.5 transition-all flex items-center gap-2"
+                className="group goldbtn px-5 py-2.5 rounded-xl font-semibold text-sm hover:-translate-y-0.5 transition-all flex items-center gap-2"
               >
                 <PhoneCall className="w-4 h-4" />
                 Launch dialler
@@ -301,7 +301,7 @@ export default function MainOverview({
                 onClick={() => setActiveTab('leads')}
                 className="px-5 py-2.5 rounded-xl font-semibold text-sm glass-soft hover:border-[var(--accent)]/45 hover:-translate-y-0.5 transition-all flex items-center gap-2"
               >
-                <Radar className="w-4 h-4 text-cyan-400" />
+                <Radar className="w-4 h-4 opacity-70" />
                 Leads generator
               </button>
             </div>
