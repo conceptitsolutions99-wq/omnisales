@@ -22,6 +22,7 @@ import {
 import { markLeadContacted } from '../lib/lead-status';
 import { OFFER_CATALOGUE, SOLUTION_OPTIONS, offerFor, solutionOf, tagSolution } from '../lib/lead-solutions.mjs';
 import { whatsappNumberFor } from '../lib/contact-channels';
+import { whatsappLinkFor } from '../lib/whatsapp-link.mjs';
 import { buildSignature, SIGNATURE_SERVICE_LINE, COMPANY_SITE } from '../lib/signature';
 import { createRequirementLink, listRequirementLinksForLead } from '../lib/requirements';
 import WhatsAppProofModal from './WhatsAppProofModal';
@@ -340,9 +341,6 @@ export default function Dialler({
     }
   };
 
-  // A usable WhatsApp number is 8–15 digits and never starts with the 0 trunk prefix
-  const usableWhatsAppNumber = (number) => /^[1-9]\d{7,14}$/.test(number);
-
   // The opening message is written from the offer the team tagged the lead with: a business with
   // no site gets that offer as the angle, one with a site gets an improvement angle. An untagged
   // lead is offered what the team sells rather than a website it may have nothing to do with.
@@ -369,8 +367,9 @@ export default function Dialler({
     // A WhatsApp or mobile number on file wins over the switchboard, because that is the
     // number the chat actually exists on
     const number = whatsappNumberFor(activeLead);
+    const links = whatsappLinkFor(number, buildWhatsAppMessage(activeLead));
 
-    if (!usableWhatsAppNumber(number)) {
+    if (!links) {
       setWhatsAppIssue(
         number
           ? `WhatsApp needs a number with its country code, and ${activeLead.displayPhone || activeLead.phone} does not have a usable one — correct the lead's phone number first.`
@@ -380,9 +379,7 @@ export default function Dialler({
     }
 
     setWhatsAppIssue('');
-    const text = encodeURIComponent(buildWhatsAppMessage(activeLead));
-    const deepLink = `whatsapp://send?phone=${number}&text=${text}`;
-    const webLink = `https://wa.me/${number}?text=${text}`;
+    const { webLink, deepLink } = links;
 
     // wa.me first, opened from the click itself so the browser allows the tab. It is an ordinary
     // https page, which a phone, WhatsApp Desktop when installed and WhatsApp Web all know how to
