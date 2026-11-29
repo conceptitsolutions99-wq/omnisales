@@ -498,9 +498,7 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
                     onClick={() => setChannelFilter(option)}
                     aria-pressed={isActive}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
-                      isActive
-                        ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-600/25'
-                        : 'text-muted hover:text-[var(--text-primary)] hover:bg-white/[0.06]'
+                      isActive ? 'goldbtn' : 'text-muted hover:text-[var(--text-primary)] hover:bg-white/[0.06]'
                     }`}
                   >
                     {option}

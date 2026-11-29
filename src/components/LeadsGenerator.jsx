@@ -1106,7 +1106,8 @@ export default function LeadsGenerator({
           {sweepNewCount > 0 && (
             <div className="ml-auto flex flex-wrap items-center gap-2">
               {/* A sweep with no offer chosen leaves its rows untagged, so the summary points at
-                  that work instead of only at the rows themselves */}
+                  that work instead of only at the rows themselves. Amber, not gold: this warns
+                  about work left, while gold buttons are the actions that do something. */}
               {sweepNewUntaggedCount > 0 && (
                 <button
                   type="button"
@@ -1483,7 +1484,7 @@ export default function LeadsGenerator({
                           onChange={(e) => setLeadSolution(lead, e.target.value)}
                           title="Change the offer this lead is a candidate for"
                           aria-label={`IT solution interest for ${lead.name}`}
-                          className="max-w-[130px] rounded-lg glass-input px-1.5 py-1 text-xs font-semibold text-blue-600 dark:text-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                          className="max-w-[130px] rounded-lg glass-input px-1.5 py-1 text-xs font-semibold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[#d4af37]"
                         >
                           {SOLUTION_OPTIONS.map((option) => (
                             <option key={option} value={option}>
@@ -1501,7 +1502,7 @@ export default function LeadsGenerator({
                           onChange={(e) => setLeadSolution(lead, e.target.value)}
                           title="Choose the offer this lead is a candidate for"
                           aria-label={`Set the IT solution for ${lead.name}`}
-                          className="max-w-[130px] cursor-pointer rounded-full border border-dashed border-blue-500/60 bg-blue-500/10 px-2.5 py-1 text-[11px] font-bold text-blue-500 transition-colors hover:border-blue-500 hover:bg-blue-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                          className="max-w-[130px] cursor-pointer rounded-full border border-dashed border-[#d4af37]/60 bg-[#d4af37]/10 px-2.5 py-1 text-[11px] font-bold text-muted transition-colors hover:border-[#d4af37] hover:bg-[#d4af37] hover:text-[#0a0a0b] focus:outline-none focus:ring-2 focus:ring-[#d4af37]"
                         >
                           <option value="" disabled>
                             Set offer
@@ -1676,9 +1677,7 @@ export default function LeadsGenerator({
                     onClick={() => setPage(number)}
                     aria-current={number === currentPage ? 'page' : undefined}
                     className={`min-w-[30px] px-2 py-1.5 rounded-lg font-semibold transition-colors ${
-                      number === currentPage
-                        ? 'bg-blue-600 text-white shadow-md'
-                        : 'glass-soft text-[var(--text-primary)] hover:bg-white/15'
+                      number === currentPage ? 'goldbtn' : 'glass-soft text-[var(--text-primary)] hover:bg-white/15'
                     }`}
                   >
                     {number}
