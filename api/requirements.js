@@ -4,6 +4,7 @@
 const auth = require('../lib/auth-core');
 const store = require('../lib/requirements-store');
 const notify = require('../lib/requirements-notify');
+const { appOrigin, ORIGIN_ERROR } = require('../lib/app-origin');
 
 const clean = (value, max) => String(value ?? '').trim().slice(0, max);
 
@@ -41,10 +42,6 @@ const cleanDetails = (input) => {
 // and a ceiling per form keep one link from being used as a mail relay against the team.
 const SUBMIT_GAP_MS = 20 * 1000;
 const SUBMIT_LIMIT = 10;
-
-// Links the customer receives have to point at the app the team actually uses
-const appOrigin = (req) =>
-  (process.env.APP_ORIGIN || `https://${req.headers.host || 'omnisales-delta.vercel.app'}`).replace(/\/$/, '');
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -110,10 +107,12 @@ module.exports = async (req, res) => {
     if (!saved) return res.status(404).json({ error: 'This form link is not valid any more.' });
 
     // The customer has already answered, so the note goes out now and a failure is only logged:
-    // the answers are saved either way
-    const notified = await notify
-      .notifySubmission({ request: saved, origin: appOrigin(req) })
-      .catch((err) => ({ sent: false, reason: err.message }));
+    // the answers are saved either way. Without a trusted origin the note is skipped instead of
+    // being sent with a link to a host this deployment does not control.
+    const origin = appOrigin(req);
+    const notified = origin
+      ? await notify.notifySubmission({ request: saved, origin }).catch((err) => ({ sent: false, reason: err.message }))
+      : { sent: false, reason: 'no trusted origin' };
 
     return res.status(200).json({ ok: true, submittedAt: saved.submittedAt, notified: notified.sent });
   }
@@ -125,6 +124,7 @@ module.exports = async (req, res) => {
 
   // ── staff: the forms this lead already has, so the dialler can show their links ──
   if (req.method === 'GET' && (url.searchParams.has('leadId') || url.searchParams.has('leadEmail'))) {
+    if (!origin) return res.status(503).json({ error: ORIGIN_ERROR });
     const links = await store.linksForLead({
       leadId: clean(url.searchParams.get('leadId'), 64) || null,
       leadEmail: clean(url.searchParams.get('leadEmail'), 200),
@@ -142,6 +142,9 @@ module.exports = async (req, res) => {
     if (!store.TYPES.includes(type)) {
       return res.status(400).json({ error: 'Choose the website, mobile or desktop form.' });
     }
+
+    // A form is only worth minting if the link it returns can point at this app
+    if (!origin) return res.status(503).json({ error: ORIGIN_ERROR });
 
     const leadId = req.body?.leadId ?? null;
     const leadEmail = clean(req.body?.leadEmail, 200);

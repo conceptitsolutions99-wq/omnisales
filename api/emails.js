@@ -17,6 +17,7 @@ const leadsStore = require('../lib/leads-store');
 const authResults = require('../lib/auth-results');
 const unsubscribe = require('../lib/unsubscribe-page');
 const { createUnsubscribeToken } = require('../lib/unsubscribe-token');
+const { appOrigin, ORIGIN_ERROR } = require('../lib/app-origin');
 
 const SMTP_HOST = process.env.SMTP_HOST || 'smtp.gmail.com';
 const configuredPort = Number.parseInt(process.env.SMTP_PORT || '', 10);
@@ -118,7 +119,7 @@ module.exports = async (req, res) => {
 
   // Every outgoing message carries a link that names its own recipient, so a click opts out only
   // that address and the send path can refuse it afterwards
-  const origin = (process.env.APP_ORIGIN || `https://${req.headers.host || 'omnisales-delta.vercel.app'}`).replace(/\/$/, '');
+  const origin = appOrigin(req);
   const unsubscribeUrlFor = (address) =>
     origin ? `${origin}/api/emails?unsubscribe=${encodeURIComponent(createUnsubscribeToken(address))}` : '';
 
@@ -220,6 +221,8 @@ module.exports = async (req, res) => {
         error: 'Email sending is not configured. Add GMAIL_USER and GMAIL_APP_PASSWORD to the environment variables, then redeploy.'
       });
     }
+    // The test carries the same unsubscribe link as a real send, so it needs the same origin
+    if (!origin) return res.status(503).json({ error: ORIGIN_ERROR });
 
     const entry = {
       id: `em_test_${Date.now()}`,
@@ -332,6 +335,10 @@ module.exports = async (req, res) => {
       error: 'Email sending is not configured. Add GMAIL_USER and GMAIL_APP_PASSWORD to the environment variables, then redeploy.'
     });
   }
+
+  // The unsubscribe link and the requirements links in the message point at the app. Without a
+  // trusted origin the message is refused rather than sent with another site's address in it.
+  if (!origin) return res.status(503).json({ error: ORIGIN_ERROR });
 
   // Reputation guard: the mailbox is shared, so its ceiling belongs to the team, not to whoever
   // is at the keyboard. The slot is taken before any side effect and given back if anything fails
