@@ -1457,12 +1457,15 @@ export default function LeadsGenerator({
                           const badge =
                             'mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30';
                           // Without a number WhatsApp can open, the chip keeps marking the row
-                          // rather than offering a button that would do nothing
+                          // rather than offering a button that would do nothing. Every row shows the
+                          // same short badge, so the button's name carries the lead it messages:
+                          // otherwise a list of these reads as one word repeated.
                           return link ? (
                             <button
                               type="button"
                               onClick={() => openWhatsAppChat(link.webLink)}
                               title={title}
+                              aria-label={`Message ${lead.name || lead.company || 'this lead'} on WhatsApp`}
                               className={`${badge} cursor-pointer transition-colors hover:bg-emerald-400/25 hover:text-emerald-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60`}
                             >
                               <MessageCircle className="w-3 h-3" /> WhatsApp
