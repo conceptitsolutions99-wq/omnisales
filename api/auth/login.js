@@ -19,7 +19,7 @@ module.exports = async (req, res) => {
   }
 
   const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket?.remoteAddress || 'unknown';
-  if (auth.throttled(ip)) {
+  if (await auth.throttledShared(ip)) {
     return res.status(429).json({ error: 'Too many sign-in attempts. Wait a few minutes and try again.' });
   }
 
@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
 
   // Same answer for an unknown account and a wrong password
   if (!account || suspended || !passwordOk) {
-    const throttle = auth.recordFailure(ip, email);
+    const throttle = await auth.recordFailureShared(ip, email);
 
     // A run of wrong passwords for a single account is the per-account alert's business. This one
     // covers the other shape: one source trying many addresses, which that alert cannot see. The
@@ -80,7 +80,7 @@ module.exports = async (req, res) => {
     return res.status(401).json({ error: 'Email or password is incorrect.' });
   }
 
-  auth.clearFailures(ip);
+  await auth.clearFailuresShared(ip);
   await signinFailures.clearFailures(account.email);
   // The admin is told when a staff account signs in. The note is best effort: its own failures
   // are swallowed so a mail problem can never keep someone out of the workspace.
