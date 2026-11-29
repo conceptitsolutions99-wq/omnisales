@@ -90,7 +90,7 @@ test('a hand-crafted post with a malformed email is refused and saves nothing', 
   const { res, result } = response();
 
   await handler(
-    request({ token, details: { fullName: 'Aitken Legal', email: 'you at company.com' }, answers: {} }),
+    request({ token, details: { fullName: 'Aitken Legal', phone: '+1 416 555 0100', email: 'you at company.com' }, answers: {} }),
     res
   );
 
@@ -108,7 +108,7 @@ test('a posted email is stored trimmed', async () => {
   const { res, result } = response();
 
   await handler(
-    request({ token, details: { fullName: 'Aitken Legal', email: '  buyer@example.com ' }, answers: {} }),
+    request({ token, details: { fullName: 'Aitken Legal', phone: '+1 416 555 0100', email: '  buyer@example.com ' }, answers: {} }),
     res
   );
 
@@ -119,16 +119,17 @@ test('a posted email is stored trimmed', async () => {
   await store.deleteRequests([token]);
 });
 
-test('a form with no phone still saves as before', async () => {
+test('a hand-crafted post with no phone at all is refused and saves nothing', async () => {
   const token = await openForm();
   const { res, result } = response();
 
-  await handler(request({ token, details: { name: 'Aitken Legal' }, answers: {} }), res);
+  await handler(request({ token, details: { fullName: 'Aitken Legal' }, answers: {} }), res);
 
-  assert.equal(result.status, 200);
+  assert.equal(result.status, 400, 'the form requires a number, so the endpoint does too');
+  assert.equal(result.body.error, 'Phone / WhatsApp is required.', 'the wording the form uses');
+
   const stored = await store.getRequest(token);
-  assert.ok(stored.submittedAt);
-  assert.equal(stored.details.phone, undefined);
+  assert.equal(Boolean(stored.submittedAt), false, 'nothing was saved for the customer');
 
   await store.deleteRequests([token]);
 });

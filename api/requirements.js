@@ -65,17 +65,18 @@ module.exports = async (req, res) => {
   if (req.method === 'POST' && req.body?.token) {
     const body = req.body;
 
-    // The form checks the number in the browser, but a POST written by hand never runs that code:
-    // the same rule is applied here, so a bare "+20" is refused with a 400 instead of being
-    // stored as the customer's number, and what is saved is the international form WhatsApp opens.
+    // The form asks every customer for a number, but a POST written by hand never runs its code:
+    // a missing number is refused here with the same 400 the form shows for a required field, so
+    // the reply address is never blank. The set number is checked too, so a bare "+20" is refused
+    // instead of being stored, and what is saved is the international form WhatsApp opens.
     const details = cleanDetails(body.details);
     const typedPhone = String(details.phone ?? '').trim();
-    if (typedPhone) {
-      const phoneRules = await import('../src/lib/manual-phone.mjs');
-      const checked = phoneRules.publicPhoneFor(typedPhone);
-      if (!checked.ok) return res.status(400).json({ error: checked.error });
-      details.phone = checked.phone;
-    }
+    if (!typedPhone) return res.status(400).json({ error: 'Phone / WhatsApp is required.' });
+
+    const phoneRules = await import('../src/lib/manual-phone.mjs');
+    const checked = phoneRules.publicPhoneFor(typedPhone);
+    if (!checked.ok) return res.status(400).json({ error: checked.error });
+    details.phone = checked.phone;
 
     // The address is what staff copy to reply, so a value the browser would have refused is refused
     // here too, and stored trimmed

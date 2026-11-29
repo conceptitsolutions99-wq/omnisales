@@ -60,6 +60,7 @@ test('a hand-written body cannot add fields or unbounded text to the stored requ
       details: {
         fullName: '  Aitken\u0000 Legal  ',
         company: 'Aitken Legal',
+        phone: '+1 416 555 0100',
         description: 'x'.repeat(6000),
         walletAddress: 'attacker-controlled-extra-field'
       },
@@ -81,11 +82,11 @@ test('a hand-written body cannot add fields or unbounded text to the stored requ
 test('a second submission straight after the first is refused', async () => {
   const token = await openForm();
   const first = response();
-  await handler(request({ token, details: { fullName: 'Aitken Legal' }, answers: {} }), first.res);
+  await handler(request({ token, details: { fullName: 'Aitken Legal', phone: '+1 416 555 0100' }, answers: {} }), first.res);
   assert.equal(first.result.status, 200);
 
   const second = response();
-  await handler(request({ token, details: { fullName: 'Aitken Legal' }, answers: {} }), second.res);
+  await handler(request({ token, details: { fullName: 'Aitken Legal', phone: '+1 416 555 0100' }, answers: {} }), second.res);
 
   assert.equal(second.result.status, 429, 'the link is not a mail relay');
   assert.match(second.result.body.error, /just submitted/i);
@@ -107,7 +108,7 @@ test('a form that has used its submissions stops accepting more', async () => {
   });
 
   const { res, result } = response();
-  await handler(request({ token, details: { fullName: 'Aitken Legal' }, answers: {} }), res);
+  await handler(request({ token, details: { fullName: 'Aitken Legal', phone: '+1 416 555 0100' }, answers: {} }), res);
 
   assert.equal(result.status, 429);
   assert.match(result.body.error, /maximum number of times/i);
