@@ -20,11 +20,7 @@ import WhatsAppReview from './components/WhatsAppReview';
 import { fetchReplies, markRepliesSeen, isAdminUser, isReviewerUser, assignReply } from './lib/replies';
 import { getSession, signIn, signOut } from './lib/session';
 import { listStaff } from './lib/staff';
-import {
-  listRequirements,
-  markRequirementAnswersSeen,
-  readSeenRequirementAnswers
-} from './lib/requirements';
+import { listRequirements, markRequirementAnswersSeen, readSeenRequirementAnswers } from './lib/requirements';
 import { REQUIREMENT_FORMS } from './data/requirementForms';
 import { BellRing } from 'lucide-react';
 import {
@@ -91,7 +87,7 @@ function Workspace() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        return parsed.map(u => renameLegacyUser(u));
+        return parsed.map((u) => renameLegacyUser(u));
       } catch (e) {
         return INITIAL_USERS;
       }
@@ -106,7 +102,7 @@ function Workspace() {
       try {
         const parsed = JSON.parse(saved);
         // If it still has old demo data, clear it for fresh start
-        if (parsed.length > 0 && parsed.some(l => l.company === 'Sterling Logistics Corp')) {
+        if (parsed.length > 0 && parsed.some((l) => l.company === 'Sterling Logistics Corp')) {
           localStorage.removeItem('omnisales_leads');
           return [];
         }
@@ -123,7 +119,7 @@ function Workspace() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (parsed.length > 0 && parsed.some(l => l.company === 'Vancouver Harbor Exports')) {
+        if (parsed.length > 0 && parsed.some((l) => l.company === 'Vancouver Harbor Exports')) {
           localStorage.removeItem('omnisales_call_logs');
           return [];
         }
@@ -152,9 +148,9 @@ function Workspace() {
   // also the truth about which leads still exist: keys an admin deleted are dropped from this
   // browser's copy before the merge, so a stale tab cannot push a deleted lead back.
   const applySharedLeads = useCallback((shared, deleted = []) => {
-    setLeads(prev => {
+    setLeads((prev) => {
       const gone = new Set(deleted || []);
-      const kept = gone.size > 0 ? prev.filter(lead => !gone.has(leadKey(lead))) : prev;
+      const kept = gone.size > 0 ? prev.filter((lead) => !gone.has(leadKey(lead))) : prev;
       const merged = mergeLeadLists(kept, shared);
       return JSON.stringify(merged) === JSON.stringify(prev) ? prev : merged;
     });
@@ -191,7 +187,7 @@ function Workspace() {
     clearTimeout(leadsPushTimer.current);
     leadsPushTimer.current = setTimeout(() => {
       pushSharedLeads(leadsRef.current)
-        .then(synced => applySharedLeads(synced.leads, synced.deleted))
+        .then((synced) => applySharedLeads(synced.leads, synced.deleted))
         .catch(() => {});
     }, 1200);
 
@@ -207,8 +203,8 @@ function Workspace() {
 
   const seedFollowups = useCallback((shared) => {
     const list = Array.isArray(shared) ? shared : [];
-    followupsFingerprints.current = new Map(list.map(task => [String(task.id), JSON.stringify(task)]));
-    setFollowups(prev => (JSON.stringify(list) === JSON.stringify(prev) ? prev : list));
+    followupsFingerprints.current = new Map(list.map((task) => [String(task.id), JSON.stringify(task)]));
+    setFollowups((prev) => (JSON.stringify(list) === JSON.stringify(prev) ? prev : list));
   }, []);
 
   useEffect(() => {
@@ -235,13 +231,13 @@ function Workspace() {
           cached = [];
         }
         if (cached.length > 0) {
-          const sharedIds = new Set(shared.map(task => String(task.id)));
+          const sharedIds = new Set(shared.map((task) => String(task.id)));
           const cachedById = new Map();
           for (const task of cached) {
             if (!task || task.id === undefined || task.id === null || String(task.id).trim() === '') continue;
             cachedById.set(String(task.id), task);
           }
-          const missing = [...cachedById.values()].filter(task => !sharedIds.has(String(task.id)));
+          const missing = [...cachedById.values()].filter((task) => !sharedIds.has(String(task.id)));
           if (missing.length > 0) shared = await pushFollowups(missing);
           // Only forget the cache once the merge reached the server; a failure leaves it for
           // the next sign-in instead of losing the tasks
@@ -275,7 +271,7 @@ function Workspace() {
     }
 
     const changed = followups.filter(
-      task => followupsFingerprints.current.get(String(task.id)) !== JSON.stringify(task)
+      (task) => followupsFingerprints.current.get(String(task.id)) !== JSON.stringify(task)
     );
     if (changed.length === 0) return undefined;
 
@@ -289,7 +285,7 @@ function Workspace() {
       followupsRetryTimer.current = null;
       pushFollowups(changed)
         .then(() => {
-          changed.forEach(task => followupsFingerprints.current.set(String(task.id), JSON.stringify(task)));
+          changed.forEach((task) => followupsFingerprints.current.set(String(task.id), JSON.stringify(task)));
           if (active) followupsPending.current = false;
         })
         .catch(() => {
@@ -328,7 +324,7 @@ function Workspace() {
   const ownActivity = useCallback(
     (entries) =>
       entries.filter(
-        entry =>
+        (entry) =>
           !entry.callerEmail ||
           String(entry.callerEmail).toLowerCase() === String(currentUser?.email || '').toLowerCase()
       ),
@@ -336,7 +332,7 @@ function Workspace() {
   );
 
   const applySharedActivity = useCallback((shared, deleted = []) => {
-    setCallLogs(prev => {
+    setCallLogs((prev) => {
       // The server is authoritative about what was deleted, so this browser's cached copy of those
       // entries is dropped before the merge can keep it alive
       const merged = mergeActivity(dropDeleted(prev, deleted), shared);
@@ -440,7 +436,7 @@ function Workspace() {
     clearTimeout(activityPushTimer.current);
     activityPushTimer.current = setTimeout(() => {
       pushActivity(ownActivity(callLogsRef.current))
-        .then(merged => applySharedActivity(merged.activity, merged.deleted))
+        .then((merged) => applySharedActivity(merged.activity, merged.deleted))
         .catch(() => {});
     }, 1200);
 
@@ -452,14 +448,14 @@ function Workspace() {
     if (!currentUser) return;
     const timer = setInterval(() => {
       listSharedLeads()
-        .then(synced => applySharedLeads(synced.leads, synced.deleted))
+        .then((synced) => applySharedLeads(synced.leads, synced.deleted))
         .catch(() => {});
       listActivity()
-        .then(shared => applySharedActivity(shared.activity, shared.deleted))
+        .then((shared) => applySharedActivity(shared.activity, shared.deleted))
         .catch(() => {});
       if (!followupsPending.current) {
         listFollowups()
-          .then(shared => seedFollowups(shared))
+          .then((shared) => seedFollowups(shared))
           .catch(() => {});
       }
     }, 20000);
@@ -507,9 +503,7 @@ function Workspace() {
       if (!answersBaselined.current) {
         answersBaselined.current = true;
         if (readSeenRequirementAnswers().size === 0) {
-          const alreadyAnswered = loaded
-            .filter((request) => request.submittedAt)
-            .map((request) => request.token);
+          const alreadyAnswered = loaded.filter((request) => request.submittedAt).map((request) => request.token);
           if (alreadyAnswered.length) {
             markRequirementAnswersSeen(alreadyAnswered);
             setSeenAnswerTokens(readSeenRequirementAnswers());
@@ -541,9 +535,7 @@ function Workspace() {
   const openRequirements = () => {
     setRequirementsOpen(true);
     // Opening the panel is reading the answers it lists
-    markRequirementAnswersSeen(
-      requirements.filter((request) => request.submittedAt).map((request) => request.token)
-    );
+    markRequirementAnswersSeen(requirements.filter((request) => request.submittedAt).map((request) => request.token));
     setSeenAnswerTokens(readSeenRequirementAnswers());
     loadRequirements();
   };
@@ -553,22 +545,25 @@ function Workspace() {
     (request) => request.submittedAt && !seenAnswerTokens.has(request.token)
   );
 
-  const loadReplies = useCallback(async (user) => {
-    if (!user) return;
-    setRepliesLoading(true);
-    setRepliesError('');
-    try {
-      const loaded = await fetchReplies(user);
-      setReplies(loaded.replies);
-      setRepliesStorage(loaded.storage);
-      // A reply moves its lead to Replied on the server; adopt it without waiting for a push
-      if (loaded.leads.length > 0) applySharedLeads(loaded.leads);
-    } catch (err) {
-      setRepliesError(err.message === 'Failed to fetch' ? 'Cannot reach the mail service.' : err.message);
-    } finally {
-      setRepliesLoading(false);
-    }
-  }, [applySharedLeads]);
+  const loadReplies = useCallback(
+    async (user) => {
+      if (!user) return;
+      setRepliesLoading(true);
+      setRepliesError('');
+      try {
+        const loaded = await fetchReplies(user);
+        setReplies(loaded.replies);
+        setRepliesStorage(loaded.storage);
+        // A reply moves its lead to Replied on the server; adopt it without waiting for a push
+        if (loaded.leads.length > 0) applySharedLeads(loaded.leads);
+      } catch (err) {
+        setRepliesError(err.message === 'Failed to fetch' ? 'Cannot reach the mail service.' : err.message);
+      } finally {
+        setRepliesLoading(false);
+      }
+    },
+    [applySharedLeads]
+  );
 
   // Admins need the roster to hand a reply to a specific employee
   const [staff, setStaff] = useState([]);
@@ -622,7 +617,7 @@ function Workspace() {
     const handleShortcut = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setPaletteOpen(prev => !prev);
+        setPaletteOpen((prev) => !prev);
       }
       if (event.key === 'Escape') {
         setPaletteOpen(false);
@@ -647,12 +642,12 @@ function Workspace() {
   // A prospect who answered is no longer a follow-up target. The server also closes these tasks
   // when a reply is matched; this catches tasks scheduled before the lead carried repliedAt.
   useEffect(() => {
-    const replied = leads.filter(lead => lead.repliedAt);
+    const replied = leads.filter((lead) => lead.repliedAt);
     if (replied.length === 0) return;
-    const repliedIds = new Set(replied.map(lead => String(lead.id)));
-    setFollowups(prev => {
+    const repliedIds = new Set(replied.map((lead) => String(lead.id)));
+    setFollowups((prev) => {
       let changed = false;
-      const next = prev.map(task => {
+      const next = prev.map((task) => {
         if (!task || task.status === 'Completed' || task.status === 'Cancelled') return task;
         if (!repliedIds.has(String(task.leadId))) return task;
         changed = true;
@@ -755,7 +750,9 @@ function Workspace() {
         <AmbientBackdrop />
         <ForcePasswordChange
           user={currentUser}
-          onChanged={(user) => setCurrentUser(user ? renameLegacyUser(user) : { ...currentUser, mustChangePassword: false })}
+          onChanged={(user) =>
+            setCurrentUser(user ? renameLegacyUser(user) : { ...currentUser, mustChangePassword: false })
+          }
           onSignOut={handleLogout}
         />
       </div>
@@ -839,21 +836,10 @@ function Workspace() {
             />
           )}
 
-          {activeTab === 'analytics' && (
-            <Analytics
-              leads={leads}
-              callLogs={callLogs}
-              currentUser={currentUser}
-            />
-          )}
+          {activeTab === 'analytics' && <Analytics leads={leads} callLogs={callLogs} currentUser={currentUser} />}
 
           {activeTab === 'followups' && (
-            <FollowUps
-              followups={followups}
-              setFollowups={setFollowups}
-              leads={leads}
-              currentUser={currentUser}
-            />
+            <FollowUps followups={followups} setFollowups={setFollowups} leads={leads} currentUser={currentUser} />
           )}
 
           {activeTab === 'admin' && currentUser.permissions.admin && (
@@ -892,8 +878,7 @@ function Workspace() {
               requirementAnswers[0].leadName ||
               requirementAnswers[0].leadEmail ||
               'A customer'}{' '}
-            filled the{' '}
-            {REQUIREMENT_FORMS[requirementAnswers[0].type]?.label || requirementAnswers[0].type} form
+            filled the {REQUIREMENT_FORMS[requirementAnswers[0].type]?.label || requirementAnswers[0].type} form
           </span>
           <span className="mt-0.5 block text-[11px] text-muted">Open Requirements to read the answers</span>
         </button>

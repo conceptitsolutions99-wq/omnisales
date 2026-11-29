@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
-import { X, RefreshCw, ClipboardList, ChevronDown, Link2, CheckCircle2, Clock, AlertTriangle, Trash2 } from 'lucide-react';
+import {
+  X,
+  RefreshCw,
+  ClipboardList,
+  ChevronDown,
+  Link2,
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+  Trash2
+} from 'lucide-react';
 import { REQUIREMENT_FORMS, REQUIREMENT_DETAILS } from '../data/requirementForms';
 import { requirementLink, deleteRequirementForms } from '../lib/requirements';
 import { buildQuote, quoteSubject, quoteCurrency } from '../lib/quote';
@@ -48,7 +58,10 @@ function Answers({ request }) {
             <div className="text-[10px] uppercase tracking-wider text-muted">{section.title}</div>
             <div className="flex flex-wrap gap-1.5 mt-1">
               {picked.map((option) => (
-                <span key={option} className="px-2 py-0.5 rounded-md text-[11px] bg-indigo-500/15 border border-indigo-400/30 text-indigo-200">
+                <span
+                  key={option}
+                  className="px-2 py-0.5 rounded-md text-[11px] bg-indigo-500/15 border border-indigo-400/30 text-indigo-200"
+                >
                   {option}
                 </span>
               ))}
@@ -173,7 +186,18 @@ function QuoteBuilder({ request, currentUser, setLeads }) {
   );
 }
 
-export default function RequirementsPanel({ open, onClose, requests, loading, error, isAdmin, canReview = false, currentUser, onRefresh, setLeads }) {
+export default function RequirementsPanel({
+  open,
+  onClose,
+  requests,
+  loading,
+  error,
+  isAdmin,
+  canReview = false,
+  currentUser,
+  onRefresh,
+  setLeads
+}) {
   const [expanded, setExpanded] = useState('');
   const [copied, setCopied] = useState('');
   // Admin-only selection, so several forms can be cleared out in one go
@@ -285,8 +309,8 @@ export default function RequirementsPanel({ open, onClose, requests, loading, er
 
           {!loading && requests.length === 0 && !error && (
             <p className="text-center py-10 text-sm text-muted">
-              No forms sent yet. Pick a requirements form when you write an email and the customer gets a link
-              to fill it in.
+              No forms sent yet. Pick a requirements form when you write an email and the customer gets a link to fill
+              it in.
             </p>
           )}
 
@@ -337,10 +361,7 @@ export default function RequirementsPanel({ open, onClose, requests, loading, er
                       aria-label={`Select the form for ${request.leadName || request.leadEmail || 'customer'}`}
                     />
                   )}
-                  <button
-                    onClick={() => setExpanded(open ? '' : request.token)}
-                    className="min-w-0 text-left flex-1"
-                  >
+                  <button onClick={() => setExpanded(open ? '' : request.token)} className="min-w-0 text-left flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-semibold text-[13px] text-[var(--text-primary)] truncate">
                         {request.leadName || request.leadEmail || 'Customer'}
@@ -360,7 +381,9 @@ export default function RequirementsPanel({ open, onClose, requests, loading, er
                     </div>
                     <p className="mt-1 text-[11px] text-muted truncate">
                       {request.company || request.leadEmail} · sent by {request.agent || 'unknown'} ·{' '}
-                      {request.submittedAt ? `answered ${when(request.submittedAt)}` : `sent ${when(request.createdAt)}`}
+                      {request.submittedAt
+                        ? `answered ${when(request.submittedAt)}`
+                        : `sent ${when(request.createdAt)}`}
                     </p>
                   </button>
                   <div className="flex items-center gap-1 shrink-0">
@@ -385,16 +408,17 @@ export default function RequirementsPanel({ open, onClose, requests, loading, er
                   <p className="mt-2 text-[11px] text-emerald-300 break-all">{requirementLink(request.token)}</p>
                 )}
 
-                {open && (request.submittedAt ? (
-                  <>
-                    <Answers request={request} />
-                    <QuoteBuilder request={request} currentUser={currentUser} setLeads={setLeads} />
-                  </>
-                ) : (
-                  <p className="mt-3 border-t border-white/10 pt-3 text-[11px] text-muted">
-                    Nothing yet. The link is {requirementLink(request.token)}
-                  </p>
-                ))}
+                {open &&
+                  (request.submittedAt ? (
+                    <>
+                      <Answers request={request} />
+                      <QuoteBuilder request={request} currentUser={currentUser} setLeads={setLeads} />
+                    </>
+                  ) : (
+                    <p className="mt-3 border-t border-white/10 pt-3 text-[11px] text-muted">
+                      Nothing yet. The link is {requirementLink(request.token)}
+                    </p>
+                  ))}
               </div>
             );
           })}

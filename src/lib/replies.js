@@ -20,8 +20,7 @@ export const markRepliesSeen = (ids) => {
   }
 };
 
-export const isAdminUser = (user) =>
-  Boolean(user) && (user.role === 'Admin' || Boolean(user.permissions?.admin));
+export const isAdminUser = (user) => Boolean(user) && (user.role === 'Admin' || Boolean(user.permissions?.admin));
 
 // Admin and analyst read every employee's replies and forms; an agent reads only their own
 export const isReviewerUser = (user) =>

@@ -20,10 +20,34 @@ const TAB_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, permission: null, keywords: 'overview home kpi' },
   { id: 'leads', label: 'Leads Generator', icon: Users, permission: 'leads', keywords: 'prospects companies generate' },
   { id: 'dialler', label: 'The Dialler', icon: PhoneCall, permission: 'dialler', keywords: 'call phone outbound' },
-  { id: 'history', label: 'Outreach History', icon: History, permission: 'dialler', keywords: 'log calls emails delivery sent history' },
-  { id: 'analytics', label: 'Analytics', icon: BarChart3, permission: 'analytics', keywords: 'performance conversion reports' },
-  { id: 'followups', label: 'Follow-ups', icon: Clock, permission: 'followups', keywords: 'tasks callbacks transfers queue' },
-  { id: 'admin', label: 'Admin Control', icon: ShieldAlert, permission: 'admin', keywords: 'users permissions staff security' },
+  {
+    id: 'history',
+    label: 'Outreach History',
+    icon: History,
+    permission: 'dialler',
+    keywords: 'log calls emails delivery sent history'
+  },
+  {
+    id: 'analytics',
+    label: 'Analytics',
+    icon: BarChart3,
+    permission: 'analytics',
+    keywords: 'performance conversion reports'
+  },
+  {
+    id: 'followups',
+    label: 'Follow-ups',
+    icon: Clock,
+    permission: 'followups',
+    keywords: 'tasks callbacks transfers queue'
+  },
+  {
+    id: 'admin',
+    label: 'Admin Control',
+    icon: ShieldAlert,
+    permission: 'admin',
+    keywords: 'users permissions staff security'
+  }
 ];
 
 const BADGE_TONE = {
@@ -33,7 +57,7 @@ const BADGE_TONE = {
   Qualified: 'bg-indigo-400/15 text-indigo-300 border-indigo-400/25',
   Considering: 'bg-violet-400/15 text-violet-300 border-violet-400/25',
   'Deal Completed': 'bg-emerald-400/15 text-emerald-300 border-emerald-400/25',
-  Denied: 'bg-rose-400/15 text-rose-300 border-rose-400/25',
+  Denied: 'bg-rose-400/15 text-rose-300 border-rose-400/25'
 };
 
 export default function CommandPalette({ open, onClose, activeTab, setActiveTab, leads, currentUser, onSelectLead }) {
@@ -43,7 +67,7 @@ export default function CommandPalette({ open, onClose, activeTab, setActiveTab,
   const listRef = useRef(null);
 
   const allowedTabs = useMemo(
-    () => TAB_ITEMS.filter(tab => !tab.permission || currentUser.permissions[tab.permission]),
+    () => TAB_ITEMS.filter((tab) => !tab.permission || currentUser.permissions[tab.permission]),
     [currentUser]
   );
 
@@ -51,8 +75,8 @@ export default function CommandPalette({ open, onClose, activeTab, setActiveTab,
     const q = query.trim().toLowerCase();
 
     const tabResults = allowedTabs
-      .filter(tab => !q || `${tab.label} ${tab.keywords}`.toLowerCase().includes(q))
-      .map(tab => ({
+      .filter((tab) => !q || `${tab.label} ${tab.keywords}`.toLowerCase().includes(q))
+      .map((tab) => ({
         kind: 'tab',
         group: 'Navigate',
         key: `tab-${tab.id}`,
@@ -62,19 +86,19 @@ export default function CommandPalette({ open, onClose, activeTab, setActiveTab,
         run: () => {
           setActiveTab(tab.id);
           onClose();
-        },
+        }
       }));
 
     const leadResults = q
       ? leads
-          .filter(lead =>
+          .filter((lead) =>
             [lead.name, lead.company, lead.region, lead.country, lead.solution, lead.displayPhone || lead.phone]
               .join(' ')
               .toLowerCase()
               .includes(q)
           )
           .slice(0, 6)
-          .map(lead => ({
+          .map((lead) => ({
             kind: 'lead',
             group: 'Leads',
             key: `lead-${lead.id}`,
@@ -86,7 +110,7 @@ export default function CommandPalette({ open, onClose, activeTab, setActiveTab,
               onSelectLead(lead);
               setActiveTab('dialler');
               onClose();
-            },
+            }
           }))
       : [];
 
@@ -124,12 +148,12 @@ export default function CommandPalette({ open, onClose, activeTab, setActiveTab,
     }
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      setActiveIndex(prev => (results.length ? (prev + 1) % results.length : 0));
+      setActiveIndex((prev) => (results.length ? (prev + 1) % results.length : 0));
       return;
     }
     if (event.key === 'ArrowUp') {
       event.preventDefault();
-      setActiveIndex(prev => (results.length ? (prev - 1 + results.length) % results.length : 0));
+      setActiveIndex((prev) => (results.length ? (prev - 1 + results.length) % results.length : 0));
       return;
     }
     if (event.key === 'Enter') {
@@ -176,9 +200,7 @@ export default function CommandPalette({ open, onClose, activeTab, setActiveTab,
           {results.length === 0 ? (
             <div className="px-4 py-10 text-center">
               <p className="text-sm font-medium">No matches for “{query}”</p>
-              <p className="text-xs text-muted mt-1">
-                Try a lead name, company, city, phone number or screen name.
-              </p>
+              <p className="text-xs text-muted mt-1">Try a lead name, company, city, phone number or screen name.</p>
             </div>
           ) : (
             results.map((result, index) => {

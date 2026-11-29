@@ -11,28 +11,65 @@
 const CONSULATE_OFFICES = new Set(['diplomatic']);
 const GOVERNMENT_OFFICES = new Set(['government', 'political_party', 'administrative']);
 const PUBLIC_SERVICE_OFFICES = new Set([
-  'association', 'charity', 'ngo', 'foundation', 'research', 'international_organization',
-  'public_institution', 'quango'
+  'association',
+  'charity',
+  'ngo',
+  'foundation',
+  'research',
+  'international_organization',
+  'public_institution',
+  'quango'
 ]);
 
 const CONSULATE_AMENITIES = new Set(['embassy']);
-const GOVERNMENT_AMENITIES = new Set(['townhall', 'courthouse', 'police', 'fire_station', 'prison', 'customs', 'border_control']);
+const GOVERNMENT_AMENITIES = new Set([
+  'townhall',
+  'courthouse',
+  'police',
+  'fire_station',
+  'prison',
+  'customs',
+  'border_control'
+]);
 const PUBLIC_SERVICE_AMENITIES = new Set([
-  'public_building', 'post_office', 'library', 'community_centre', 'social_facility',
-  'immigration', 'ranger_station'
+  'public_building',
+  'post_office',
+  'library',
+  'community_centre',
+  'social_facility',
+  'immigration',
+  'ranger_station'
 ]);
 
 const GOVERNMENT_BUILDINGS = new Set(['government']);
 const PUBLIC_SERVICE_BUILDINGS = new Set(['public', 'civic']);
 
-const LANDMARK_TOURISM = new Set(['attraction', 'museum', 'information', 'artwork', 'viewpoint', 'theme_park', 'zoo', 'aquarium']);
+const LANDMARK_TOURISM = new Set([
+  'attraction',
+  'museum',
+  'information',
+  'artwork',
+  'viewpoint',
+  'theme_park',
+  'zoo',
+  'aquarium'
+]);
 
 // Geoapify reports its own taxonomy, which names the same institutions with dotted keys
 const CATEGORY_RULES = [
   ['consulate', /(^|\.)office\.diplomatic|(^|\.)amenity\.embassy/],
-  ['government', /(^|\.)office\.government|(^|\.)office\.political_party|(^|\.)building\.government|(^|\.)amenity\.(townhall|courthouse|police|fire_station|prison|post_office)/],
-  ['public-service', /(^|\.)office\.(association|charity|ngo|foundation|research)|(^|\.)amenity\.(library|community_centre|public_building)/],
-  ['landmark', /(^|\.)tourism\.(attraction|museum|information|artwork|viewpoint|theme_park|zoo|aquarium|sights)|(^|\.)heritage/]
+  [
+    'government',
+    /(^|\.)office\.government|(^|\.)office\.political_party|(^|\.)building\.government|(^|\.)amenity\.(townhall|courthouse|police|fire_station|prison|post_office)/
+  ],
+  [
+    'public-service',
+    /(^|\.)office\.(association|charity|ngo|foundation|research)|(^|\.)amenity\.(library|community_centre|public_building)/
+  ],
+  [
+    'landmark',
+    /(^|\.)tourism\.(attraction|museum|information|artwork|viewpoint|theme_park|zoo|aquarium|sights)|(^|\.)heritage/
+  ]
 ];
 
 // Names carry the signal when the tags are thin. "Embassy Suites" is a hotel and "Ministry Coffee
@@ -41,12 +78,21 @@ const NAME_RULES = [
   ['consulate', /\b(consulate|consulat|consulado)\b|\bhigh commission\b/i],
   ['consulate', /\b(embassy|ambassade|embajada)\b(?!\s+(suites|inn|hotel|grand|convention|centre|center|banquet))/i],
   ['government', /\b(ministry (of|for)|ministère de|ministere de|ministerio de)\b/i],
-  ['government', /\b(city hall|town hall|hôtel de ville|hotel de ville|municipal hall|municipal office|municipal building|municipal court|municipality of|municipalité de|governorate)\b/i],
+  [
+    'government',
+    /\b(city hall|town hall|hôtel de ville|hotel de ville|municipal hall|municipal office|municipal building|municipal court|municipality of|municipalité de|governorate)\b/i
+  ],
   ['government', /\b(parliament|national assembly|assemblée nationale|legislature|senate of)\b/i],
-  ['public-service', /\b(police (station|service|department)|gendarmerie|fire (station|department|hall)|courthouse|court house|palais de justice|post office|bureau de poste)\b/i],
+  [
+    'public-service',
+    /\b(police (station|service|department)|gendarmerie|fire (station|department|hall)|courthouse|court house|palais de justice|post office|bureau de poste)\b/i
+  ],
   ['public-service', /\b(united nations|unesco|world bank|international monetary fund)\b/i],
   ['landmark', /\b(museum|musée|musee|museo)\b/i],
-  ['landmark', /\b(monument|statue|landmark|historic site|national historic site|memorial (monument|park|plaza|square|hall))\b/i],
+  [
+    'landmark',
+    /\b(monument|statue|landmark|historic site|national historic site|memorial (monument|park|plaza|square|hall))\b/i
+  ],
   ['landmark', /\b(tourist information|visitor cent(er|re)|welcome cent(er|re)|art gallery of|national gallery)\b/i]
 ];
 

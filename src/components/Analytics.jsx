@@ -64,7 +64,7 @@ function RevenueTrend({ days, won, added, wonTotal, addedTotal }) {
   const wonPoints = won.map((value, index) => ({ x: xAt(index), y: yAt(value) }));
   const addedPoints = added.map((value, index) => ({ x: xAt(index), y: yAt(value) }));
 
-  const gridValues = [0, 0.25, 0.5, 0.75, 1].map(ratio => yMax * ratio);
+  const gridValues = [0, 0.25, 0.5, 0.75, 1].map((ratio) => yMax * ratio);
 
   const hovered = hoverIndex !== null ? hoverIndex : null;
   const readoutDay = hovered !== null ? days[hovered] : days[days.length - 1];
@@ -89,7 +89,9 @@ function RevenueTrend({ days, won, added, wonTotal, addedTotal }) {
             <span className="text-[11px] font-semibold text-muted">· last 30 days</span>
           </h3>
           <p className="text-[11px] text-muted mt-1">
-            {hovered !== null ? `Reading ${dayLabel(readoutDay)}` : 'Closed revenue from call outcomes vs. new pipeline added'}
+            {hovered !== null
+              ? `Reading ${dayLabel(readoutDay)}`
+              : 'Closed revenue from call outcomes vs. new pipeline added'}
           </p>
         </div>
 
@@ -212,7 +214,14 @@ function RevenueTrend({ days, won, added, wonTotal, addedTotal }) {
                 opacity="0.45"
               />
               <circle cx={xAt(hovered)} cy={yAt(added[hovered])} r="3.5" fill="#22d3ee" />
-              <circle cx={xAt(hovered)} cy={yAt(won[hovered])} r="4.5" fill="#34d399" stroke="#05070f" strokeWidth="1.5" />
+              <circle
+                cx={xAt(hovered)}
+                cy={yAt(won[hovered])}
+                r="4.5"
+                fill="#34d399"
+                stroke="#05070f"
+                strokeWidth="1.5"
+              />
             </g>
           )}
         </svg>
@@ -281,7 +290,10 @@ function HourlyHeatStrip({ hourly, totalCalls }) {
                 className="w-full h-10 sm:h-12 rounded-md border border-white/[0.07] transition-all duration-300 hover:scale-[1.08] hover:border-[var(--accent)]/50 cursor-default"
                 style={{
                   background: `color-mix(in srgb, var(--accent) ${tone}%, transparent)`,
-                  boxShadow: count === peak && hasData ? '0 0 0 1px color-mix(in srgb, var(--accent-2) 55%, transparent)' : 'none',
+                  boxShadow:
+                    count === peak && hasData
+                      ? '0 0 0 1px color-mix(in srgb, var(--accent-2) 55%, transparent)'
+                      : 'none'
                 }}
               />
               <span className={`text-[9px] font-semibold ${hour % 3 === 0 ? 'text-muted' : 'text-transparent'}`}>
@@ -293,10 +305,14 @@ function HourlyHeatStrip({ hourly, totalCalls }) {
       </div>
 
       <div className="mt-3 pt-3 border-t border-[var(--glass-border)] flex items-center justify-between text-[10px] text-muted">
-        <span>{hasData ? 'Darker cells mean more calls in that hour' : 'No calls logged yet — launch the dialler to populate this strip'}</span>
+        <span>
+          {hasData
+            ? 'Darker cells mean more calls in that hour'
+            : 'No calls logged yet — launch the dialler to populate this strip'}
+        </span>
         <span className="flex items-center gap-1">
           less
-          {[8, 30, 55, 80, 94].map(tone => (
+          {[8, 30, 55, 80, 94].map((tone) => (
             <span
               key={tone}
               className="w-3 h-3 rounded-sm border border-white/10"
@@ -316,27 +332,29 @@ export default function Analytics({ leads, callLogs, currentUser }) {
   // Role-based filtering: Admin sees all data, employees see only their own
   const isAdmin = currentUser.role === 'Admin' || currentUser.permissions.admin;
 
-  const userInteractions = isAdmin ? callLogs : callLogs.filter(log => isOwnActivity(log, currentUser));
+  const userInteractions = isAdmin ? callLogs : callLogs.filter((log) => isOwnActivity(log, currentUser));
   // Email sends live in the same history but are not calls, so keep them out of call metrics
-  const userCallLogs = userInteractions.filter(log => log.channel !== 'Email');
+  const userCallLogs = userInteractions.filter((log) => log.channel !== 'Email');
 
   // Get lead IDs from user's call logs to determine which leads they've worked on
-  const userLeadIds = new Set(userCallLogs.map(log => log.leadId));
-  const userLeads = isAdmin ? leads : leads.filter(l => userLeadIds.has(l.id));
+  const userLeadIds = new Set(userCallLogs.map((log) => log.leadId));
+  const userLeads = isAdmin ? leads : leads.filter((l) => userLeadIds.has(l.id));
 
   const totalCalls = userCallLogs.length;
-  const completedDeals = userCallLogs.filter(l => l.outcome === 'Deal Completed').length;
-  const consideringCalls = userCallLogs.filter(l => l.outcome === 'Considering').length;
-  const deniedCalls = userCallLogs.filter(l => l.outcome === 'Denied').length;
-  const callbackCalls = userCallLogs.filter(l => l.outcome === 'Call Back Later').length;
+  const completedDeals = userCallLogs.filter((l) => l.outcome === 'Deal Completed').length;
+  const consideringCalls = userCallLogs.filter((l) => l.outcome === 'Considering').length;
+  const deniedCalls = userCallLogs.filter((l) => l.outcome === 'Denied').length;
+  const callbackCalls = userCallLogs.filter((l) => l.outcome === 'Call Back Later').length;
 
   // Email sends are logged in the same history as calls but are their own channel
-  const emailedCount = userInteractions.filter(log => (log.channel || 'Call') === 'Email').length;
+  const emailedCount = userInteractions.filter((log) => (log.channel || 'Call') === 'Email').length;
   const totalOutreach = totalCalls + emailedCount;
   const shareOfOutreach = (count) => (totalOutreach ? Math.round((count / totalOutreach) * 100) : 0);
 
   const conversionRate = totalCalls > 0 ? ((completedDeals / totalCalls) * 100).toFixed(1) : 0;
-  const totalRevenueWon = userLeads.filter(l => l.status === 'Deal Completed').reduce((acc, l) => acc + (l.value || 0), 0);
+  const totalRevenueWon = userLeads
+    .filter((l) => l.status === 'Deal Completed')
+    .reduce((acc, l) => acc + (l.value || 0), 0);
 
   // Solution breakdown
   const solutionCounts = userLeads.reduce((acc, l) => {
@@ -363,21 +381,19 @@ export default function Analytics({ leads, callLogs, currentUser }) {
 
   const leadValues = useMemo(() => {
     const map = new Map();
-    leads.forEach(lead => map.set(lead.id, lead.value || 0));
+    leads.forEach((lead) => map.set(lead.id, lead.value || 0));
     return map;
   }, [leads]);
 
   const { wonSeries, addedSeries } = useMemo(() => {
-    const won = days.map(day =>
+    const won = days.map((day) =>
       userCallLogs
-        .filter(log => log.outcome === 'Deal Completed' && (log.timestamp || '').startsWith(day))
+        .filter((log) => log.outcome === 'Deal Completed' && (log.timestamp || '').startsWith(day))
         .reduce((sum, log) => sum + (leadValues.get(log.leadId) || 0), 0)
     );
 
-    const added = days.map(day =>
-      userLeads
-        .filter(lead => lead.createdAt === day)
-        .reduce((sum, lead) => sum + (lead.value || 0), 0)
+    const added = days.map((day) =>
+      userLeads.filter((lead) => lead.createdAt === day).reduce((sum, lead) => sum + (lead.value || 0), 0)
     );
 
     return { wonSeries: won, addedSeries: added };
@@ -389,7 +405,7 @@ export default function Analytics({ leads, callLogs, currentUser }) {
   // Hourly distribution from call timestamps ("YYYY-MM-DD HH:mm")
   const hourly = useMemo(() => {
     const buckets = new Array(24).fill(0);
-    userCallLogs.forEach(log => {
+    userCallLogs.forEach((log) => {
       const hour = Number((log.timestamp || '').slice(11, 13));
       if (Number.isInteger(hour) && hour >= 0 && hour < 24) buckets[hour] += 1;
     });
@@ -417,7 +433,9 @@ export default function Analytics({ leads, callLogs, currentUser }) {
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">Total Outbound Calls</p>
           <div className="flex items-baseline justify-between mt-2">
             <h3 className="text-3xl font-bold text-[var(--text-primary)]">{totalCalls}</h3>
-            <span className="text-xs text-blue-600 dark:text-blue-400 font-semibold bg-blue-50 dark:bg-blue-950 px-2 py-0.5 rounded-full">Logged</span>
+            <span className="text-xs text-blue-600 dark:text-blue-400 font-semibold bg-blue-50 dark:bg-blue-950 px-2 py-0.5 rounded-full">
+              Logged
+            </span>
           </div>
         </div>
 
@@ -435,7 +453,9 @@ export default function Analytics({ leads, callLogs, currentUser }) {
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">Deals Won Value</p>
           <div className="flex items-baseline justify-between mt-2">
             <h3 className="text-3xl font-bold text-[var(--text-primary)]">${totalRevenueWon.toLocaleString()}</h3>
-            <span className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 rounded-full">USD/CAD</span>
+            <span className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 rounded-full">
+              USD/CAD
+            </span>
           </div>
         </div>
 
@@ -443,19 +463,15 @@ export default function Analytics({ leads, callLogs, currentUser }) {
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">Active Pipeline Leads</p>
           <div className="flex items-baseline justify-between mt-2">
             <h3 className="text-3xl font-bold text-[var(--text-primary)]">{leads.length}</h3>
-            <span className="text-xs text-amber-600 dark:text-amber-400 font-semibold bg-amber-50 dark:bg-amber-950 px-2 py-0.5 rounded-full">CA · USA · EG</span>
+            <span className="text-xs text-amber-600 dark:text-amber-400 font-semibold bg-amber-50 dark:bg-amber-950 px-2 py-0.5 rounded-full">
+              CA · USA · EG
+            </span>
           </div>
         </div>
       </div>
 
       {/* Revenue trend over 30 days */}
-      <RevenueTrend
-        days={days}
-        won={wonSeries}
-        added={addedSeries}
-        wonTotal={wonTotal}
-        addedTotal={addedTotal}
-      />
+      <RevenueTrend days={days} won={wonSeries} added={addedSeries} wonTotal={wonTotal} addedTotal={addedTotal} />
 
       {/* Calls by hour heat strip */}
       <HourlyHeatStrip hourly={hourly} totalCalls={totalCalls} />
@@ -472,56 +488,93 @@ export default function Analytics({ leads, callLogs, currentUser }) {
           <div className="space-y-4">
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
-                <span className="flex items-center text-emerald-600"><CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Deal Completed</span>
-                <span>{completedDeals} calls ({totalOutreach ? Math.round((completedDeals/totalOutreach)*100) : 0}%)</span>
+                <span className="flex items-center text-emerald-600">
+                  <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Deal Completed
+                </span>
+                <span>
+                  {completedDeals} calls ({totalOutreach ? Math.round((completedDeals / totalOutreach) * 100) : 0}%)
+                </span>
               </div>
               <div className="w-full track h-3 rounded-full overflow-hidden">
-                <div className="bg-emerald-500 h-full rounded-full transition-all" style={{ width: `${totalOutreach ? (completedDeals/totalOutreach)*100 : 0}%` }}></div>
+                <div
+                  className="bg-emerald-500 h-full rounded-full transition-all"
+                  style={{ width: `${totalOutreach ? (completedDeals / totalOutreach) * 100 : 0}%` }}
+                ></div>
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
-                <span className="flex items-center text-blue-600"><Clock className="w-3.5 h-3.5 mr-1" /> Considering</span>
-                <span>{consideringCalls} calls ({totalOutreach ? Math.round((consideringCalls/totalOutreach)*100) : 0}%)</span>
+                <span className="flex items-center text-blue-600">
+                  <Clock className="w-3.5 h-3.5 mr-1" /> Considering
+                </span>
+                <span>
+                  {consideringCalls} calls ({totalOutreach ? Math.round((consideringCalls / totalOutreach) * 100) : 0}%)
+                </span>
               </div>
               <div className="w-full track h-3 rounded-full overflow-hidden">
-                <div className="bg-blue-500 h-full rounded-full transition-all" style={{ width: `${totalOutreach ? (consideringCalls/totalOutreach)*100 : 0}%` }}></div>
+                <div
+                  className="bg-blue-500 h-full rounded-full transition-all"
+                  style={{ width: `${totalOutreach ? (consideringCalls / totalOutreach) * 100 : 0}%` }}
+                ></div>
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
-                <span className="flex items-center text-amber-600"><Clock className="w-3.5 h-3.5 mr-1" /> Call Back Later</span>
-                <span>{callbackCalls} calls ({totalOutreach ? Math.round((callbackCalls/totalOutreach)*100) : 0}%)</span>
+                <span className="flex items-center text-amber-600">
+                  <Clock className="w-3.5 h-3.5 mr-1" /> Call Back Later
+                </span>
+                <span>
+                  {callbackCalls} calls ({totalOutreach ? Math.round((callbackCalls / totalOutreach) * 100) : 0}%)
+                </span>
               </div>
               <div className="w-full track h-3 rounded-full overflow-hidden">
-                <div className="bg-amber-500 h-full rounded-full transition-all" style={{ width: `${totalOutreach ? (callbackCalls/totalOutreach)*100 : 0}%` }}></div>
+                <div
+                  className="bg-amber-500 h-full rounded-full transition-all"
+                  style={{ width: `${totalOutreach ? (callbackCalls / totalOutreach) * 100 : 0}%` }}
+                ></div>
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
-                <span className="flex items-center text-red-600"><XCircle className="w-3.5 h-3.5 mr-1" /> Denied</span>
-                <span>{deniedCalls} calls ({totalOutreach ? Math.round((deniedCalls/totalOutreach)*100) : 0}%)</span>
+                <span className="flex items-center text-red-600">
+                  <XCircle className="w-3.5 h-3.5 mr-1" /> Denied
+                </span>
+                <span>
+                  {deniedCalls} calls ({totalOutreach ? Math.round((deniedCalls / totalOutreach) * 100) : 0}%)
+                </span>
               </div>
               <div className="w-full track h-3 rounded-full overflow-hidden">
-                <div className="bg-red-500 h-full rounded-full transition-all" style={{ width: `${totalOutreach ? (deniedCalls/totalOutreach)*100 : 0}%` }}></div>
+                <div
+                  className="bg-red-500 h-full rounded-full transition-all"
+                  style={{ width: `${totalOutreach ? (deniedCalls / totalOutreach) * 100 : 0}%` }}
+                ></div>
               </div>
             </div>
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
-                <span className="flex items-center text-indigo-600 dark:text-indigo-400"><Mail className="w-3.5 h-3.5 mr-1" /> Emailed</span>
-                <span>{emailedCount} emails ({shareOfOutreach(emailedCount)}%)</span>
+                <span className="flex items-center text-indigo-600 dark:text-indigo-400">
+                  <Mail className="w-3.5 h-3.5 mr-1" /> Emailed
+                </span>
+                <span>
+                  {emailedCount} emails ({shareOfOutreach(emailedCount)}%)
+                </span>
               </div>
               <div className="w-full track h-3 rounded-full overflow-hidden">
-                <div className="bg-indigo-500 h-full rounded-full transition-all" style={{ width: `${shareOfOutreach(emailedCount)}%` }}></div>
+                <div
+                  className="bg-indigo-500 h-full rounded-full transition-all"
+                  style={{ width: `${shareOfOutreach(emailedCount)}%` }}
+                ></div>
               </div>
             </div>
           </div>
 
           <div className="pt-4 border-t border-[var(--glass-border)] flex items-center justify-between text-[11px] text-muted">
-            <span>Across {totalCalls} calls and {emailedCount} emails</span>
+            <span>
+              Across {totalCalls} calls and {emailedCount} emails
+            </span>
             <span className="font-semibold text-[var(--text-primary)]">{totalOutreach} interactions</span>
           </div>
         </div>
@@ -538,10 +591,15 @@ export default function Analytics({ leads, callLogs, currentUser }) {
               <div key={solution}>
                 <div className="flex justify-between text-xs font-semibold mb-1">
                   <span className="text-[var(--text-primary)]">{solution}</span>
-                  <span>{count} leads ({Math.round((count / leads.length) * 100)}%)</span>
+                  <span>
+                    {count} leads ({Math.round((count / leads.length) * 100)}%)
+                  </span>
                 </div>
                 <div className="w-full track h-3 rounded-full overflow-hidden">
-                  <div className="bg-blue-600 h-full rounded-full" style={{ width: `${(count / leads.length) * 100}%` }}></div>
+                  <div
+                    className="bg-blue-600 h-full rounded-full"
+                    style={{ width: `${(count / leads.length) * 100}%` }}
+                  ></div>
                 </div>
               </div>
             ))}
@@ -550,7 +608,8 @@ export default function Analytics({ leads, callLogs, currentUser }) {
           <div className="pt-4 border-t border-[var(--glass-border)] flex items-center justify-between text-xs text-muted">
             <span>Market Region Split:</span>
             <span className="font-semibold text-[var(--text-primary)]">
-              USA: {countryCounts['USA'] || 0} | Canada: {countryCounts['Canada'] || 0} | Egypt: {countryCounts['Egypt'] || 0}
+              USA: {countryCounts['USA'] || 0} | Canada: {countryCounts['Canada'] || 0} | Egypt:{' '}
+              {countryCounts['Egypt'] || 0}
             </span>
           </div>
         </div>

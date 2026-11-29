@@ -8,30 +8,108 @@ export const LEAD_MARKETS = [
   {
     country: 'Canada',
     areas: [
-      'Toronto', 'Montreal', 'Vancouver', 'Calgary', 'Edmonton', 'Ottawa', 'Winnipeg',
-      'Halifax', 'Quebec City', 'Victoria', 'Saskatoon', 'Regina', "St. John's", 'Kelowna', 'London',
-      'Mississauga', 'Brampton', 'Scarborough', 'North York', 'Etobicoke', 'Markham', 'Vaughan',
-      'Hamilton', 'Kitchener', 'Windsor', 'Laval', 'Gatineau', 'Surrey', 'Burnaby', 'Richmond'
+      'Toronto',
+      'Montreal',
+      'Vancouver',
+      'Calgary',
+      'Edmonton',
+      'Ottawa',
+      'Winnipeg',
+      'Halifax',
+      'Quebec City',
+      'Victoria',
+      'Saskatoon',
+      'Regina',
+      "St. John's",
+      'Kelowna',
+      'London',
+      'Mississauga',
+      'Brampton',
+      'Scarborough',
+      'North York',
+      'Etobicoke',
+      'Markham',
+      'Vaughan',
+      'Hamilton',
+      'Kitchener',
+      'Windsor',
+      'Laval',
+      'Gatineau',
+      'Surrey',
+      'Burnaby',
+      'Richmond'
     ]
   },
   {
     country: 'USA',
     areas: [
-      'New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix', 'Philadelphia', 'Dallas',
-      'Miami', 'Atlanta', 'Seattle', 'Denver', 'Boston', 'Detroit', 'Minneapolis', 'San Diego',
-      'Tampa', 'Las Vegas', 'Nashville', 'Brooklyn', 'Queens', 'Bronx', 'Jersey City', 'Newark',
-      'Oakland', 'San Jose', 'Long Beach', 'Anaheim', 'Fort Worth', 'Plano', 'Austin',
-      'San Antonio', 'Charlotte', 'Pittsburgh', 'Portland'
+      'New York',
+      'Los Angeles',
+      'Chicago',
+      'Houston',
+      'Phoenix',
+      'Philadelphia',
+      'Dallas',
+      'Miami',
+      'Atlanta',
+      'Seattle',
+      'Denver',
+      'Boston',
+      'Detroit',
+      'Minneapolis',
+      'San Diego',
+      'Tampa',
+      'Las Vegas',
+      'Nashville',
+      'Brooklyn',
+      'Queens',
+      'Bronx',
+      'Jersey City',
+      'Newark',
+      'Oakland',
+      'San Jose',
+      'Long Beach',
+      'Anaheim',
+      'Fort Worth',
+      'Plano',
+      'Austin',
+      'San Antonio',
+      'Charlotte',
+      'Pittsburgh',
+      'Portland'
     ]
   },
   {
     country: 'Egypt',
     areas: [
-      'Cairo', 'Alexandria', 'Giza', 'Port Said', 'Suez', 'Luxor', 'Aswan', 'Tanta',
-      'Ismailia', 'Hurghada', 'Sharm El Sheikh', 'Damietta', '6th of October City',
-      'New Cairo', '10th of Ramadan City', 'Nasr City', 'Maadi', 'Heliopolis', 'Mohandessin',
-      'Dokki', 'Zamalek', 'Shubra El Kheima', 'Zagazig', 'Damanhour', 'Banha', 'Fayoum',
-      'Asyut', 'Obour City'
+      'Cairo',
+      'Alexandria',
+      'Giza',
+      'Port Said',
+      'Suez',
+      'Luxor',
+      'Aswan',
+      'Tanta',
+      'Ismailia',
+      'Hurghada',
+      'Sharm El Sheikh',
+      'Damietta',
+      '6th of October City',
+      'New Cairo',
+      '10th of Ramadan City',
+      'Nasr City',
+      'Maadi',
+      'Heliopolis',
+      'Mohandessin',
+      'Dokki',
+      'Zamalek',
+      'Shubra El Kheima',
+      'Zagazig',
+      'Damanhour',
+      'Banha',
+      'Fayoum',
+      'Asyut',
+      'Obour City'
     ]
   }
 ];
@@ -85,11 +163,7 @@ export const mixLeads = (groups = []) => {
 // even-length list would only ever visit even indices and silently skip half the country.
 const visitedIn = (value, total) => {
   if (Array.isArray(value)) {
-    return [...new Set(
-      value
-        .map(Number)
-        .filter((index) => Number.isInteger(index) && index >= 0 && index < total)
-    )];
+    return [...new Set(value.map(Number).filter((index) => Number.isInteger(index) && index >= 0 && index < total))];
   }
   // An older cursor was a plain offset, so keep its progress instead of restarting the country
   const offset = Number(value);

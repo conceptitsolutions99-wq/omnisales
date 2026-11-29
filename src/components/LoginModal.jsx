@@ -15,7 +15,11 @@ export default function LoginModal({ onLogin }) {
     try {
       await onLogin(email.trim(), password);
     } catch (err) {
-      setError(err.message === 'Failed to fetch' ? 'Cannot reach the server. Check your connection and try again.' : err.message);
+      setError(
+        err.message === 'Failed to fetch'
+          ? 'Cannot reach the server. Check your connection and try again.'
+          : err.message
+      );
     } finally {
       setBusy(false);
     }
@@ -34,7 +38,10 @@ export default function LoginModal({ onLogin }) {
             src="/logo.png"
             alt="Concept — Technology Company"
             className="relative mx-auto w-40 sm:w-44 rounded-2xl shadow-2xl shadow-blue-950/60 ring-1 ring-white/10 mb-4"
-            onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/logo.svg'; }}
+            onError={(event) => {
+              event.currentTarget.onerror = null;
+              event.currentTarget.src = '/logo.svg';
+            }}
           />
           <p className="text-[13px] text-muted mt-1 inline-flex items-center gap-1.5">
             <Sparkles className="w-3 h-3 text-cyan-400" />

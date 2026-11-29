@@ -17,7 +17,11 @@ export const DIAL_CODES = {
 };
 
 export const dialCodeFor = (country) =>
-  DIAL_CODES[String(country || '').toLowerCase().trim()] || '';
+  DIAL_CODES[
+    String(country || '')
+      .toLowerCase()
+      .trim()
+  ] || '';
 
 // How the form writes it in the phone field
 export const dialCodeLabel = (country) => {
@@ -26,9 +30,7 @@ export const dialCodeLabel = (country) => {
 };
 
 // Longest first, so +971 is never read as +9 when a typed code is swapped for the chosen country
-export const KNOWN_DIAL_CODES = [...new Set(Object.values(DIAL_CODES))].sort(
-  (a, b) => b.length - a.length
-);
+export const KNOWN_DIAL_CODES = [...new Set(Object.values(DIAL_CODES))].sort((a, b) => b.length - a.length);
 
 // Egyptian mobiles: 010, 011, 012 or 015 followed by eight digits
 export const EGYPT_MOBILE = /^01[0125]\d{8}$/;

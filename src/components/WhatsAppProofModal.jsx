@@ -167,7 +167,10 @@ export default function WhatsAppProofModal({ open, lead, currentUser, onClose, o
           {images.length > 0 && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {images.map((image, index) => (
-                <div key={`${index}-${image.length}`} className="relative group rounded-lg overflow-hidden border border-[var(--glass-border)]">
+                <div
+                  key={`${index}-${image.length}`}
+                  className="relative group rounded-lg overflow-hidden border border-[var(--glass-border)]"
+                >
                   <img src={image} alt={`WhatsApp screenshot ${index + 1}`} className="w-full h-24 object-cover" />
                   <button
                     type="button"

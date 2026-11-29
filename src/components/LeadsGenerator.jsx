@@ -8,7 +8,14 @@ import { strictInstitutionReason } from '../lib/lead-filters.mjs';
 import { deleteSharedLeads, restoreSharedLeads } from '../lib/leads-api';
 import { leadPhoneFor, manualPhoneFor } from '../lib/manual-phone.mjs';
 import { KNOWN_DIAL_CODES, dialCodeLabel } from '../lib/dial-codes.mjs';
-import { SOLUTION_OPTIONS, UNTAGGED_FILTER, matchesSolution, solutionOf, tagSolution, tagSweptLeads } from '../lib/lead-solutions.mjs';
+import {
+  SOLUTION_OPTIONS,
+  UNTAGGED_FILTER,
+  matchesSolution,
+  solutionOf,
+  tagSolution,
+  tagSweptLeads
+} from '../lib/lead-solutions.mjs';
 import {
   clampPage,
   isPageSelected,
@@ -73,7 +80,7 @@ const CATEGORY_OPTIONS = [
   { value: 'retail', label: 'Retail & shops' },
   { value: 'food', label: 'Restaurants & cafés' },
   { value: 'health', label: 'Health & dental' },
-  { value: 'trades', label: 'Trades & repair' },
+  { value: 'trades', label: 'Trades & repair' }
 ];
 
 export default function LeadsGenerator({
@@ -253,7 +260,7 @@ export default function LeadsGenerator({
     setSweepNewIds(new Set());
     const countries = countryFilter === 'All' ? LEAD_COUNTRIES : [countryFilter];
     const mixed = countries.length > 1;
-    const categoryLabel = CATEGORY_OPTIONS.find(option => option.value === fetchCategory)?.label || 'businesses';
+    const categoryLabel = CATEGORY_OPTIONS.find((option) => option.value === fetchCategory)?.label || 'businesses';
 
     const plan = planAreaSearch(countries, readAreaCursors());
     let cursors = plan.nextCursors;
@@ -268,17 +275,17 @@ export default function LeadsGenerator({
     const markets = plan.markets.map(areaMarket);
 
     setIsFetchingLive(true);
-    setFetchMessage(`Searching ${markets.map(market => market.city).join(', ')} for ${categoryLabel.toLowerCase()}…`);
+    setFetchMessage(`Searching ${markets.map((market) => market.city).join(', ')} for ${categoryLabel.toLowerCase()}…`);
 
     try {
       // Places already saved never need their details bought again, so the search is told
       // which ids are on file before it spends anything
-      const knownIds = new Set(leads.map(lead => lead.id));
+      const knownIds = new Set(leads.map((lead) => lead.id));
       // A business saved from OpenStreetMap comes back with a Geoapify id, so its name and
       // position travel too and it is recognised before its details are bought
-      const knownPlaces = leads.map(lead => ({ name: lead.name || lead.company, lat: lead.lat, lon: lead.lon }));
+      const knownPlaces = leads.map((lead) => ({ name: lead.name || lead.company, lat: lead.lat, lon: lead.lon }));
       // A saved number identifies the same business even when its name reaches us differently
-      const knownPhones = new Set(leads.map(lead => lead.phone).filter(Boolean));
+      const knownPhones = new Set(leads.map((lead) => lead.phone).filter(Boolean));
 
       // Every area walks its own results, so a second sweep of the same area does not repeat the first
       const searchAreas = async (batch) => {
@@ -310,7 +317,7 @@ export default function LeadsGenerator({
         const extraMarkets = next.markets.map(areaMarket);
         setFetchMessage(
           `Nothing contactable in ${next.emptyAreas.join(', ')} — trying ` +
-            `${extraMarkets.map(market => market.city).join(', ')}…`
+            `${extraMarkets.map((market) => market.city).join(', ')}…`
         );
 
         const extra = await searchAreas(extraMarkets);
@@ -330,7 +337,7 @@ export default function LeadsGenerator({
 
       // A single-country sweep keeps its specific error, because that is the one thing the agent
       // can act on (a rejected key, a busy map server, thin coverage)
-      if (!mixed && data.markets.every(market => market.error)) {
+      if (!mixed && data.markets.every((market) => market.error)) {
         throw new Error(data.markets[0].error);
       }
 
@@ -344,8 +351,9 @@ export default function LeadsGenerator({
       }
       if (fetched.length === 0) {
         const details = data.markets
-          .map(market =>
-            `${market.city}${market.error ? `: ${market.error}` : market.allKnown ? ': all results already saved' : ': none with contact details'}`
+          .map(
+            (market) =>
+              `${market.city}${market.error ? `: ${market.error}` : market.allKnown ? ': all results already saved' : ': none with contact details'}`
           )
           .join(' · ');
         setFetchMessage(`No new leads this time — ${details}. Try another category.`);
@@ -355,7 +363,7 @@ export default function LeadsGenerator({
       // The same key the shared list merges by (the last ten digits of the number, then the email),
       // so a business that merge would fold into an existing row is not counted as a new lead
       const existingKeys = new Set(leads.map(leadKey));
-      const fresh = fetched.filter(lead => !existingKeys.has(leadKey(lead)));
+      const fresh = fetched.filter((lead) => !existingKeys.has(leadKey(lead)));
       const skipped = fetched.length - fresh.length + (data.skippedKnown || 0);
 
       // The sweep can tag what it adds, so the chosen offer is applied to these rows once here
@@ -365,14 +373,14 @@ export default function LeadsGenerator({
       const added = tagSweptLeads(fresh, sweepOffer, currentUser?.name || '');
 
       if (fresh.length > 0) {
-        setLeads(prev => [...added, ...prev]);
+        setLeads((prev) => [...added, ...prev]);
         setSweepNewCount(fresh.length);
         // Marked in the table, so the rows the jump lands on are obvious rather than a guess
-        setSweepNewIds(new Set(fresh.map(lead => String(lead.id))));
+        setSweepNewIds(new Set(fresh.map((lead) => String(lead.id))));
         // A fresh list is mostly phone-only until each business's own site is read, so it is read
         // straight away instead of waiting for the agent to press the button afterwards
         // The rows handed in carry the sweep's tag, so reading their websites cannot drop it
-        enrichMany(added).then(result => {
+        enrichMany(added).then((result) => {
           if (result.checked === 0) return;
           setEmailLookupMessage(
             `Read ${result.checked} website${result.checked === 1 ? '' : 's'}: added ${result.emails} email${result.emails === 1 ? '' : 's'}, ` +
@@ -382,22 +390,25 @@ export default function LeadsGenerator({
         });
       }
 
-      const areaNote = data.areaLimited ? ' The map was queried around the city centre to keep it fast — try a district name for another part of the city.' : '';
+      const areaNote = data.areaLimited
+        ? ' The map was queried around the city centre to keep it fast — try a district name for another part of the city.'
+        : '';
 
       const byCountry = fresh.reduce((counts, lead) => {
         const key = lead.country || 'Other';
         counts[key] = (counts[key] || 0) + 1;
         return counts;
       }, {});
-      const spread = countries.map(country => `${country} ${byCountry[country] || 0}`).join(' · ');
-      const failedMarkets = data.markets.filter(market => market.error);
+      const spread = countries.map((country) => `${country} ${byCountry[country] || 0}`).join(' · ');
+      const failedMarkets = data.markets.filter((market) => market.error);
       // Consulates, government offices and landmarks publish a switchboard number like a business
       // does, so the fetch drops them and says how many it left out
       const nonProspects = data.skippedNonProspects || 0;
-      const nonProspectsNote = nonProspects > 0
-        ? ` ${nonProspects} consulate, government or landmark listing${nonProspects === 1 ? '' : 's'} kept out.`
-        : '';
-      const searched = [...new Set(searchedAreas.map(market => market.city))].join(', ');
+      const nonProspectsNote =
+        nonProspects > 0
+          ? ` ${nonProspects} consulate, government or landmark listing${nonProspects === 1 ? '' : 's'} kept out.`
+          : '';
+      const searched = [...new Set(searchedAreas.map((market) => market.city))].join(', ');
 
       setFetchMessage(
         fresh.length > 0
@@ -407,7 +418,7 @@ export default function LeadsGenerator({
               (skipped ? ` ${skipped} already in your list were skipped.` : '') +
               (sweepOffer ? ` Tagged the new leads ${sweepOffer}.` : '') +
               (failedMarkets.length
-                ? ` Could not search ${failedMarkets.map(market => `${market.city} (${market.error})`).join(', ')}.`
+                ? ` Could not search ${failedMarkets.map((market) => `${market.city} (${market.error})`).join(', ')}.`
                 : '') +
               areaNote +
               nonProspectsNote
@@ -417,7 +428,7 @@ export default function LeadsGenerator({
     } catch (err) {
       setFetchMessage(
         err.message === 'Failed to fetch'
-                      ? 'Cannot reach the map service. Check your connection and try again.'
+          ? 'Cannot reach the map service. Check your connection and try again.'
           : err.message
       );
     } finally {
@@ -463,7 +474,7 @@ export default function LeadsGenerator({
 
   const handleFindEmail = async (lead) => {
     if (!lead.website || emailBusy[lead.id]) return;
-    setEmailBusy(prev => ({ ...prev, [lead.id]: true }));
+    setEmailBusy((prev) => ({ ...prev, [lead.id]: true }));
     try {
       const result = await lookupContacts(lead.website);
       const next = applyLookup(lead, result);
@@ -478,13 +489,13 @@ export default function LeadsGenerator({
       if (gained.length === 0) {
         setEmailLookupMessage(`${lead.company} publishes no email, social page or WhatsApp link on ${lead.website}.`);
       } else {
-        setLeads(prev => prev.map(item => (item.id === lead.id ? applyLookup(item, result) : item)));
+        setLeads((prev) => prev.map((item) => (item.id === lead.id ? applyLookup(item, result) : item)));
         setEmailLookupMessage(`Added ${gained.join(', ')} for ${lead.company}.`);
       }
     } catch (err) {
       setEmailLookupMessage(err.message);
     } finally {
-      setEmailBusy(prev => {
+      setEmailBusy((prev) => {
         const next = { ...prev };
         delete next[lead.id];
         return next;
@@ -496,11 +507,13 @@ export default function LeadsGenerator({
   // Reads each lead's website once and merges whatever it publishes: an address, social pages
   // and a WhatsApp link. Three at a time, because every read is a real page fetch.
   const enrichMany = async (targets, { announce = true } = {}) => {
-    const queue = targets.filter(lead => lead.website).slice(0, 12);
+    const queue = targets.filter((lead) => lead.website).slice(0, 12);
     if (queue.length === 0) return { emails: 0, socials: 0, whatsapp: 0, checked: 0 };
 
     if (announce) {
-      setEmailLookupMessage(`Reading ${queue.length} website${queue.length === 1 ? '' : 's'} for emails, social pages and WhatsApp numbers…`);
+      setEmailLookupMessage(
+        `Reading ${queue.length} website${queue.length === 1 ? '' : 's'} for emails, social pages and WhatsApp numbers…`
+      );
     }
 
     let emails = 0;
@@ -536,7 +549,7 @@ export default function LeadsGenerator({
         merged.set(lead.id, next);
       }
 
-      if (merged.size > 0) setLeads(prev => prev.map(item => merged.get(item.id) || item));
+      if (merged.size > 0) setLeads((prev) => prev.map((item) => merged.get(item.id) || item));
       checked += chunk.length;
       if (announce) {
         setEmailLookupMessage(
@@ -552,7 +565,7 @@ export default function LeadsGenerator({
   // The bulk button covers the whole visible list, not only the leads a search just added
   const handleFindMissingEmails = async () => {
     const targets = visibleLeads.filter(
-      lead => lead.website && (!lead.email || !(lead.facebook || lead.instagram || lead.linkedin))
+      (lead) => lead.website && (!lead.email || !(lead.facebook || lead.instagram || lead.linkedin))
     );
     if (targets.length === 0) {
       setEmailLookupMessage('Every lead with a website already has an email or a social page.');
@@ -572,11 +585,11 @@ export default function LeadsGenerator({
   // colleague already emailed a business instead of writing to it twice
   const isAdmin = currentUser.role === 'Admin' || currentUser.permissions.admin;
 
-  const selectedLeads = leads.filter(lead => selectedLeadIds.includes(String(lead.id)));
+  const selectedLeads = leads.filter((lead) => selectedLeadIds.includes(String(lead.id)));
 
   const toggleLeadSelection = (id) => {
     const key = String(id);
-    setSelectedLeadIds(prev => (prev.includes(key) ? prev.filter(item => item !== key) : [...prev, key]));
+    setSelectedLeadIds((prev) => (prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]));
   };
 
   // One delete-and-undo path for both buttons: the rows go for the whole team, and the same
@@ -585,10 +598,10 @@ export default function LeadsGenerator({
     await deleteSharedLeads(batch);
     undoDeadline.current = Date.now() + UNDO_WINDOW_MS;
     // A batch already waiting to be undone stays undoable: the two are offered together
-    setDeletedBatch(prev => (prev ? [...prev, ...batch] : batch));
-    const gone = new Set(batch.map(lead => String(lead.id)));
-    setLeads(prev => prev.filter(lead => !gone.has(String(lead.id))));
-    setSelectedLeadIds(prev => prev.filter(id => !gone.has(id)));
+    setDeletedBatch((prev) => (prev ? [...prev, ...batch] : batch));
+    const gone = new Set(batch.map((lead) => String(lead.id)));
+    setLeads((prev) => prev.filter((lead) => !gone.has(String(lead.id))));
+    setSelectedLeadIds((prev) => prev.filter((id) => !gone.has(id)));
     setFetchMessage(message || `Deleted ${batch.length} lead${batch.length === 1 ? '' : 's'}.`);
     setTimeout(() => setFetchMessage(''), 8000);
   };
@@ -615,11 +628,9 @@ export default function LeadsGenerator({
   const handleTagSelected = (solution) => {
     if (selectedLeads.length === 0) return;
 
-    const targets = new Set(selectedLeads.map(lead => String(lead.id)));
-    setLeads(prev =>
-      prev.map(item =>
-        targets.has(String(item.id)) ? tagSolution(item, solution, currentUser?.name || '') : item
-      )
+    const targets = new Set(selectedLeads.map((lead) => String(lead.id)));
+    setLeads((prev) =>
+      prev.map((item) => (targets.has(String(item.id)) ? tagSolution(item, solution, currentUser?.name || '') : item))
     );
     // The rows may leave the view (under "No offer tagged yet"), so a selection nobody can see is
     // cleared rather than left behind for the delete button
@@ -639,8 +650,8 @@ export default function LeadsGenerator({
   const handleTagSweepLeads = (solution) => {
     if (sweepNewIds.size === 0) return;
 
-    setLeads(prev =>
-      prev.map(item =>
+    setLeads((prev) =>
+      prev.map((item) =>
         sweepNewIds.has(String(item.id)) ? tagSolution(item, solution, currentUser?.name || '') : item
       )
     );
@@ -651,7 +662,7 @@ export default function LeadsGenerator({
   };
 
   // A lead the team has already touched keeps its history, so the bulk cleanup never removes one
-  const workedLeadIds = new Set((callLogs || []).map(log => String(log.leadId ?? '')).filter(Boolean));
+  const workedLeadIds = new Set((callLogs || []).map((log) => String(log.leadId ?? '')).filter(Boolean));
   const isWorkedLead = (lead) => {
     if (!lead) return true;
     if (lead.contactedBy || lead.contactedAt || lead.statusBy || lead.statusAt || lead.owner) return true;
@@ -662,10 +673,10 @@ export default function LeadsGenerator({
   // The cleanup's two lists from one pass: the rows it may remove, and the matching rows the team
   // already worked, which keep their history and are only reported
   const cleanupSplit = (list) => {
-    const institutional = list.filter(lead =>
+    const institutional = list.filter((lead) =>
       strictInstitutionReason({ name: lead.name || lead.company || '', website: lead.website || '' })
     );
-    const removable = institutional.filter(lead => !isWorkedLead(lead));
+    const removable = institutional.filter((lead) => !isWorkedLead(lead));
     return { removable, kept: institutional.length - removable.length };
   };
 
@@ -735,9 +746,9 @@ export default function LeadsGenerator({
     setIsRestoring(true);
     try {
       await restoreSharedLeads(batch);
-      setLeads(prev => {
-        const known = new Set(prev.map(lead => String(lead.id)));
-        const add = batch.filter(lead => !known.has(String(lead.id)));
+      setLeads((prev) => {
+        const known = new Set(prev.map((lead) => String(lead.id)));
+        const add = batch.filter((lead) => !known.has(String(lead.id)));
         return add.length ? [...add, ...prev] : prev;
       });
       setDeletedBatch(null);
@@ -754,19 +765,19 @@ export default function LeadsGenerator({
 
   // How many of the team's leads still have no offer, so the filter can say so at a glance rather
   // than leaving the untagged rows to be discovered one by one
-  const untaggedCount = visibleLeads.filter(lead => matchesSolution(lead, UNTAGGED_FILTER)).length;
+  const untaggedCount = visibleLeads.filter((lead) => matchesSolution(lead, UNTAGGED_FILTER)).length;
 
   // How many of the last sweep's new leads still have no offer. The summary offers this count as
   // its next click, and it falls as the agent tags them, so it never points at finished work
   const sweepNewUntaggedCount = visibleLeads.filter(
-    lead => sweepNewIds.has(String(lead.id)) && !solutionOf(lead)
+    (lead) => sweepNewIds.has(String(lead.id)) && !solutionOf(lead)
   ).length;
 
   // A swept lead arrives with no interest recorded, so its row is where the team tags it; the IT
   // Solutions filter can only narrow by offer once the leads carry one
   const setLeadSolution = (lead, solution) => {
-    setLeads(prev =>
-      prev.map(item =>
+    setLeads((prev) =>
+      prev.map((item) =>
         String(item.id) === String(lead.id) ? tagSolution(item, solution, currentUser?.name || '') : item
       )
     );
@@ -776,30 +787,26 @@ export default function LeadsGenerator({
   const { removable: nonProspectLeads } = cleanupSplit(visibleLeads);
 
   // Filter logic
-  const filteredLeads = visibleLeads.filter(lead => {
-    const matchesSearch = lead.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          lead.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          lead.phone.includes(searchTerm) ||
-                          lead.region.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          (lead.email || '').toLowerCase().includes(searchTerm.toLowerCase());
+  const filteredLeads = visibleLeads.filter((lead) => {
+    const matchesSearch =
+      lead.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      lead.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      lead.phone.includes(searchTerm) ||
+      lead.region.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (lead.email || '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCountry = countryFilter === 'All' || lead.country === countryFilter;
     // The offer filter is matchesSolution: an untagged lead is listed under its own view rather
     // than under every offer, so the three offer views do not all show the same list
     const matchesOffer = matchesSolution(lead, solutionFilter);
     const matchesStatus = statusFilter === 'All' || lead.status === statusFilter;
     const matchesWebsite =
-      websiteFilter === 'All' ||
-      (websiteFilter === 'NoWebsite' ? !lead.website : Boolean(lead.website));
+      websiteFilter === 'All' || (websiteFilter === 'NoWebsite' ? !lead.website : Boolean(lead.website));
 
-    const matchesEmail =
-      emailFilter === 'All' ||
-      (emailFilter === 'WithEmail' ? Boolean(lead.email) : !lead.email);
+    const matchesEmail = emailFilter === 'All' || (emailFilter === 'WithEmail' ? Boolean(lead.email) : !lead.email);
     const matchesContact =
-      contactFilter === 'All' ||
-      (contactFilter === 'None' ? !lead.contactedBy : lead.contactedBy === contactFilter);
+      contactFilter === 'All' || (contactFilter === 'None' ? !lead.contactedBy : lead.contactedBy === contactFilter);
     // The channel filter is the answer to "show me only leads I can actually message"
-    const matchesChannel =
-      channelFilter === 'All' || Boolean(leadChannels(lead)[channelFilter.toLowerCase()]);
+    const matchesChannel = channelFilter === 'All' || Boolean(leadChannels(lead)[channelFilter.toLowerCase()]);
 
     return (
       matchesSearch &&
@@ -824,16 +831,16 @@ export default function LeadsGenerator({
 
   // The untagged rows on the page, chosen by the same rule the Untagged filter uses, so what a
   // page-level tag touches is exactly what that view would list
-  const untaggedOnPage = pagedLeads.filter(lead => matchesSolution(lead, UNTAGGED_FILTER));
+  const untaggedOnPage = pagedLeads.filter((lead) => matchesSolution(lead, UNTAGGED_FILTER));
 
   // One offer for every untagged row on the page, so a fresh sweep is worked a page at a time
   // instead of a row at a time. Only untagged rows are touched: an offer someone chose is kept.
   const handleTagPageUntagged = (solution) => {
     if (untaggedOnPage.length === 0) return;
 
-    const targets = new Set(untaggedOnPage.map(lead => String(lead.id)));
-    setLeads(prev =>
-      prev.map(item =>
+    const targets = new Set(untaggedOnPage.map((lead) => String(lead.id)));
+    setLeads((prev) =>
+      prev.map((item) =>
         targets.has(String(item.id)) && matchesSolution(item, UNTAGGED_FILTER)
           ? tagSolution(item, solution, currentUser?.name || '')
           : item
@@ -885,36 +892,64 @@ export default function LeadsGenerator({
 
   // Select-all covers the page on screen, so a bulk delete cannot take rows the agent never saw
   const toggleSelectAllVisible = () => {
-    setSelectedLeadIds(prev => togglePageSelection(pagedLeads, prev));
+    setSelectedLeadIds((prev) => togglePageSelection(pagedLeads, prev));
   };
 
   // The employees who have contacted someone in this list, so the filter only offers real names
-  const contactedByNames = [...new Set(visibleLeads.map(lead => lead.contactedBy).filter(Boolean))].sort();
+  const contactedByNames = [...new Set(visibleLeads.map((lead) => lead.contactedBy).filter(Boolean))].sort();
 
-  const noWebsiteCount = visibleLeads.filter(lead => !lead.website).length;
-  const emailCount = visibleLeads.filter(lead => lead.email).length;
+  const noWebsiteCount = visibleLeads.filter((lead) => !lead.website).length;
+  const emailCount = visibleLeads.filter((lead) => lead.email).length;
   const whatsappCount = visibleLeads.filter(isWhatsAppLead).length;
-  const socialCount = visibleLeads.filter(lead => lead.facebook || lead.instagram || lead.linkedin).length;
+  const socialCount = visibleLeads.filter((lead) => lead.facebook || lead.instagram || lead.linkedin).length;
   const missingContactCount = visibleLeads.filter(
-    lead => lead.website && (!lead.email || !(lead.facebook || lead.instagram || lead.linkedin))
+    (lead) => lead.website && (!lead.email || !(lead.facebook || lead.instagram || lead.linkedin))
   ).length;
 
   const getStatusBadge = (status) => {
     switch (status) {
       case 'Deal Completed':
-        return <span className="px-2.5 py-1 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 rounded-full text-xs font-semibold flex items-center w-max"><CheckCircle className="w-3 h-3 mr-1" /> Deal Completed</span>;
+        return (
+          <span className="px-2.5 py-1 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 rounded-full text-xs font-semibold flex items-center w-max">
+            <CheckCircle className="w-3 h-3 mr-1" /> Deal Completed
+          </span>
+        );
       case 'Replied':
-        return <span className="px-2.5 py-1 bg-teal-100 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 rounded-full text-xs font-semibold flex items-center w-max"><MessageCircle className="w-3 h-3 mr-1" /> Replied</span>;
+        return (
+          <span className="px-2.5 py-1 bg-teal-100 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 rounded-full text-xs font-semibold flex items-center w-max">
+            <MessageCircle className="w-3 h-3 mr-1" /> Replied
+          </span>
+        );
       case 'Considering':
-        return <span className="px-2.5 py-1 bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 rounded-full text-xs font-semibold flex items-center w-max"><Clock className="w-3 h-3 mr-1" /> Considering</span>;
+        return (
+          <span className="px-2.5 py-1 bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 rounded-full text-xs font-semibold flex items-center w-max">
+            <Clock className="w-3 h-3 mr-1" /> Considering
+          </span>
+        );
       case 'Qualified':
-        return <span className="px-2.5 py-1 bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 rounded-full text-xs font-semibold flex items-center w-max"><Sparkles className="w-3 h-3 mr-1" /> Qualified</span>;
+        return (
+          <span className="px-2.5 py-1 bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 rounded-full text-xs font-semibold flex items-center w-max">
+            <Sparkles className="w-3 h-3 mr-1" /> Qualified
+          </span>
+        );
       case 'Contacted':
-        return <span className="px-2.5 py-1 bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 rounded-full text-xs font-semibold flex items-center w-max"><PhoneCall className="w-3 h-3 mr-1" /> Contacted</span>;
+        return (
+          <span className="px-2.5 py-1 bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 rounded-full text-xs font-semibold flex items-center w-max">
+            <PhoneCall className="w-3 h-3 mr-1" /> Contacted
+          </span>
+        );
       case 'Denied':
-        return <span className="px-2.5 py-1 bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 rounded-full text-xs font-semibold flex items-center w-max"><XCircle className="w-3 h-3 mr-1" /> Denied</span>;
+        return (
+          <span className="px-2.5 py-1 bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 rounded-full text-xs font-semibold flex items-center w-max">
+            <XCircle className="w-3 h-3 mr-1" /> Denied
+          </span>
+        );
       default:
-        return <span className="px-2.5 py-1 glass-soft text-[var(--text-primary)]/80 rounded-full text-xs font-semibold flex items-center w-max">New</span>;
+        return (
+          <span className="px-2.5 py-1 glass-soft text-[var(--text-primary)]/80 rounded-full text-xs font-semibold flex items-center w-max">
+            New
+          </span>
+        );
     }
   };
 
@@ -929,7 +964,7 @@ export default function LeadsGenerator({
           </h1>
           <p className="text-sm text-muted mt-1">
             {isAdmin
-              ? 'Admin View: the team\'s shared leads for Canada, the USA and Egypt (Websites, Web Portals, Mobile Apps), with each contact credited to the employee who made it.'
+              ? "Admin View: the team's shared leads for Canada, the USA and Egypt (Websites, Web Portals, Mobile Apps), with each contact credited to the employee who made it."
               : `Team View: the same shared leads the admins see. Logged in as ${currentUser.name}.`}
           </p>
         </div>
@@ -952,11 +987,17 @@ export default function LeadsGenerator({
               setFetchCategory(e.target.value);
               setCategoryChosenByAgent(true);
             }}
-            title={countryFilter === 'Egypt' ? 'Shops, restaurants and clinics are the best covered listings in Egypt' : undefined}
+            title={
+              countryFilter === 'Egypt'
+                ? 'Shops, restaurants and clinics are the best covered listings in Egypt'
+                : undefined
+            }
             className="py-2.5 px-3 glass-input rounded-xl text-sm"
           >
             {CATEGORY_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
             ))}
           </select>
           <select
@@ -968,7 +1009,9 @@ export default function LeadsGenerator({
           >
             <option value="">Tag new leads: no offer</option>
             {SOLUTION_OPTIONS.map((option) => (
-              <option key={option} value={option}>{option}</option>
+              <option key={option} value={option}>
+                {option}
+              </option>
             ))}
           </select>
           <button
@@ -1007,7 +1050,9 @@ export default function LeadsGenerator({
           >
             <option value="">Tag selected ({selectedLeads.length})…</option>
             {SOLUTION_OPTIONS.map((option) => (
-              <option key={option} value={option}>{option}</option>
+              <option key={option} value={option}>
+                {option}
+              </option>
             ))}
             <option value="No offer">No offer</option>
           </select>
@@ -1026,17 +1071,19 @@ export default function LeadsGenerator({
 
         {countryFilter === 'All' && (
           <p className="text-[11px] text-muted">
-            Each search sweeps two areas across <span className="font-semibold text-[var(--text-primary)]">Canada</span>,
-            the <span className="font-semibold text-[var(--text-primary)]">USA</span> and
-            {' '}<span className="font-semibold text-[var(--text-primary)]">Egypt</span>, rotating through regions all over
-            each country, and merges the results. Search again to sweep the next areas; pick a country to sweep only that one.
+            Each search sweeps two areas across <span className="font-semibold text-[var(--text-primary)]">Canada</span>
+            , the <span className="font-semibold text-[var(--text-primary)]">USA</span> and{' '}
+            <span className="font-semibold text-[var(--text-primary)]">Egypt</span>, rotating through regions all over
+            each country, and merges the results. Search again to sweep the next areas; pick a country to sweep only
+            that one.
           </p>
         )}
 
         {countryFilter === 'Egypt' && (
           <p className="text-[11px] text-muted">
-            Egyptian listings are richest in shops, restaurants and clinics, so the search starts on
-            {' '}<span className="font-semibold text-[var(--text-primary)]">Retail &amp; shops</span>. Choose another category above to override it.
+            Egyptian listings are richest in shops, restaurants and clinics, so the search starts on{' '}
+            <span className="font-semibold text-[var(--text-primary)]">Retail &amp; shops</span>. Choose another
+            category above to override it.
           </p>
         )}
       </div>
@@ -1075,8 +1122,8 @@ export default function LeadsGenerator({
         <div className="p-4 rounded-2xl border border-amber-300/60 bg-amber-50/70 dark:border-amber-900 dark:bg-amber-950/20 text-xs flex flex-wrap items-center justify-between gap-3">
           <span className="flex items-center gap-2 font-medium text-amber-800 dark:text-amber-300">
             <Undo2 className="w-4 h-4" />
-            Deleted {deletedBatch.length} lead{deletedBatch.length === 1 ? '' : 's'} for the whole team.
-            Undo available for {undoSeconds}s.
+            Deleted {deletedBatch.length} lead{deletedBatch.length === 1 ? '' : 's'} for the whole team. Undo available
+            for {undoSeconds}s.
           </span>
           <button
             onClick={handleUndoDelete}
@@ -1119,7 +1166,9 @@ export default function LeadsGenerator({
             >
               <option value="All">All Countries (mixed search)</option>
               {LEAD_COUNTRIES.map((country) => (
-                <option key={country} value={country}>{country}</option>
+                <option key={country} value={country}>
+                  {country}
+                </option>
               ))}
             </select>
           </div>
@@ -1202,8 +1251,10 @@ export default function LeadsGenerator({
             >
               <option value="All">Contacted by anyone</option>
               <option value="None">Not contacted yet</option>
-              {contactedByNames.map(name => (
-                <option key={name} value={name}>{name}</option>
+              {contactedByNames.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
               ))}
             </select>
           </div>
@@ -1218,11 +1269,23 @@ export default function LeadsGenerator({
             {solutionFilter === UNTAGGED_FILTER && (
               <span className="text-blue-500/90"> · set an offer in a lead's Solution cell to move it</span>
             )}
-            <span className="text-emerald-500/90"> · <strong>{emailCount}</strong> with an email</span>
-            <span className="text-emerald-500/90"> · <strong>{whatsappCount}</strong> on WhatsApp</span>
-            <span className="text-blue-500/90"> · <strong>{socialCount}</strong> with a social page</span>
+            <span className="text-emerald-500/90">
+              {' '}
+              · <strong>{emailCount}</strong> with an email
+            </span>
+            <span className="text-emerald-500/90">
+              {' '}
+              · <strong>{whatsappCount}</strong> on WhatsApp
+            </span>
+            <span className="text-blue-500/90">
+              {' '}
+              · <strong>{socialCount}</strong> with a social page
+            </span>
             {noWebsiteCount > 0 && (
-              <span className="text-amber-400/90"> · <strong>{noWebsiteCount}</strong> have no website</span>
+              <span className="text-amber-400/90">
+                {' '}
+                · <strong>{noWebsiteCount}</strong> have no website
+              </span>
             )}
             <span className="opacity-60"> · lead data © OpenStreetMap contributors</span>
           </span>
@@ -1312,7 +1375,9 @@ export default function LeadsGenerator({
                       {lead.email ? (
                         <div className="text-xs mt-1 flex items-center text-emerald-600 dark:text-emerald-400">
                           <AtSign className="w-3 h-3 mr-1 shrink-0" />
-                          <span className="truncate max-w-[190px]" title={lead.email}>{lead.email}</span>
+                          <span className="truncate max-w-[190px]" title={lead.email}>
+                            {lead.email}
+                          </span>
                         </div>
                       ) : lead.website ? (
                         <button
@@ -1370,7 +1435,9 @@ export default function LeadsGenerator({
                       )}
                     </td>
                     <td className="py-4 px-4">
-                      <div className="font-mono text-xs font-medium text-[var(--text-primary)]">{lead.displayPhone || lead.phone}</div>
+                      <div className="font-mono text-xs font-medium text-[var(--text-primary)]">
+                        {lead.displayPhone || lead.phone}
+                      </div>
                       {isWhatsAppLead(lead) && (
                         <span
                           title={`This number was published as a mobile or WhatsApp line — message it on WhatsApp${lead.whatsapp ? ` (${lead.whatsapp})` : ''}`}
@@ -1393,7 +1460,9 @@ export default function LeadsGenerator({
                           className="max-w-[130px] rounded-lg glass-input px-1.5 py-1 text-xs font-semibold text-blue-600 dark:text-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
                         >
                           {SOLUTION_OPTIONS.map((option) => (
-                            <option key={option} value={option}>{option}</option>
+                            <option key={option} value={option}>
+                              {option}
+                            </option>
                           ))}
                           <option value="">Not specified</option>
                         </select>
@@ -1408,9 +1477,13 @@ export default function LeadsGenerator({
                           aria-label={`Set the IT solution for ${lead.name}`}
                           className="max-w-[130px] cursor-pointer rounded-full border border-dashed border-blue-500/60 bg-blue-500/10 px-2.5 py-1 text-[11px] font-bold text-blue-500 transition-colors hover:border-blue-500 hover:bg-blue-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
                         >
-                          <option value="" disabled>Set offer</option>
+                          <option value="" disabled>
+                            Set offer
+                          </option>
                           {SOLUTION_OPTIONS.map((option) => (
-                            <option key={option} value={option}>{option}</option>
+                            <option key={option} value={option}>
+                              {option}
+                            </option>
                           ))}
                         </select>
                       )}
@@ -1434,7 +1507,11 @@ export default function LeadsGenerator({
                       )}
                     </td>
                     <td className="py-4 px-4 font-semibold text-[var(--text-primary)]">
-                      {lead.value ? `$${lead.value.toLocaleString()}` : <span className="text-muted font-normal">—</span>}
+                      {lead.value ? (
+                        `$${lead.value.toLocaleString()}`
+                      ) : (
+                        <span className="text-muted font-normal">—</span>
+                      )}
                     </td>
                     <td className="py-4 px-4">
                       {getStatusBadge(lead.status)}
@@ -1492,8 +1569,11 @@ export default function LeadsGenerator({
         {sortedLeads.length > 0 && (
           <div className="flex flex-col items-center justify-between gap-3 border-t border-[var(--glass-border)] px-4 py-3 text-xs text-muted sm:flex-row">
             <span>
-              Showing <strong className="text-[var(--text-primary)]">{firstShown}–{lastShown}</strong> of{' '}
-              <strong className="text-[var(--text-primary)]">{sortedLeads.length}</strong> leads
+              Showing{' '}
+              <strong className="text-[var(--text-primary)]">
+                {firstShown}–{lastShown}
+              </strong>{' '}
+              of <strong className="text-[var(--text-primary)]">{sortedLeads.length}</strong> leads
             </span>
 
             <div className="flex flex-wrap items-center gap-1">
@@ -1512,7 +1592,9 @@ export default function LeadsGenerator({
                 >
                   <option value="">Tag untagged on page ({untaggedOnPage.length})…</option>
                   {SOLUTION_OPTIONS.map((option) => (
-                    <option key={option} value={option}>{option}</option>
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
                   ))}
                 </select>
               )}
@@ -1529,7 +1611,9 @@ export default function LeadsGenerator({
                 >
                   <option value="">Tag this sweep's {sweepNewIds.size}…</option>
                   {SOLUTION_OPTIONS.map((option) => (
-                    <option key={option} value={option}>{option}</option>
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
                   ))}
                 </select>
               )}
@@ -1595,166 +1679,184 @@ export default function LeadsGenerator({
           <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 p-4">
             <div className="flex min-h-full items-start justify-center">
               <div className="my-2 w-full max-w-lg overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl">
-            <div className="p-6 border-b border-[var(--glass-border)] flex items-center justify-between">
-              <h3 className="text-lg font-bold text-[var(--text-primary)]">Add New Business Lead</h3>
-              <button
-                onClick={() => setIsAddModalOpen(false)}
-                className="text-muted hover:text-slate-600 dark:hover:text-slate-200"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleAddLead} className="p-6 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Contact Name *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. John Doe"
-                    value={newLead.name}
-                    onChange={(e) => setNewLead({...newLead, name: e.target.value})}
-                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Company Name *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Acme Corp"
-                    value={newLead.company}
-                    onChange={(e) => setNewLead({...newLead, company: e.target.value})}
-                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Phone Number *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="+1 (416) 555-0199"
-                    value={newLead.phone}
-                    onChange={(e) => {
-                      setPhoneError('');
-                      setNewLead({...newLead, phone: e.target.value});
-                    }}
-                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white font-mono"
-                  />
-                  {phoneError && (
-                    <p className="mt-1 text-[11px] text-red-400">{phoneError}</p>
-                  )}
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Email Address</label>
-                  <input
-                    type="email"
-                    placeholder="john@acmecorp.com"
-                    value={newLead.email}
-                    onChange={(e) => setNewLead({...newLead, email: e.target.value})}
-                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Country</label>
-                  <select
-                    value={newLead.country}
-                    onChange={(e) => {
-                      const country = e.target.value;
-                      // The phone field and the region follow the country, so the agent never has
-                      // to know the dial code, and the region cannot stay on the last country's area
-                      setNewLead((prev) => ({
-                        ...prev,
-                        country,
-                        phone: withDialCode(prev.phone, country),
-                        region: areasFor(country)[0] || ''
-                      }));
-                    }}
-                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                <div className="p-6 border-b border-[var(--glass-border)] flex items-center justify-between">
+                  <h3 className="text-lg font-bold text-[var(--text-primary)]">Add New Business Lead</h3>
+                  <button
+                    onClick={() => setIsAddModalOpen(false)}
+                    className="text-muted hover:text-slate-600 dark:hover:text-slate-200"
                   >
-                    {LEAD_COUNTRIES.map((country) => (
-                      <option key={country} value={country}>{country}</option>
-                    ))}
-                  </select>
+                    ✕
+                  </button>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Region / State</label>
-                  {/* The country's own sweep areas are offered as suggestions; the field stays free
+
+                <form onSubmit={handleAddLead} className="p-6 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                        Contact Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. John Doe"
+                        value={newLead.name}
+                        onChange={(e) => setNewLead({ ...newLead, name: e.target.value })}
+                        className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                        Company Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Acme Corp"
+                        value={newLead.company}
+                        onChange={(e) => setNewLead({ ...newLead, company: e.target.value })}
+                        className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                        Phone Number *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="+1 (416) 555-0199"
+                        value={newLead.phone}
+                        onChange={(e) => {
+                          setPhoneError('');
+                          setNewLead({ ...newLead, phone: e.target.value });
+                        }}
+                        className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white font-mono"
+                      />
+                      {phoneError && <p className="mt-1 text-[11px] text-red-400">{phoneError}</p>}
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                        Email Address
+                      </label>
+                      <input
+                        type="email"
+                        placeholder="john@acmecorp.com"
+                        value={newLead.email}
+                        onChange={(e) => setNewLead({ ...newLead, email: e.target.value })}
+                        className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                        Country
+                      </label>
+                      <select
+                        value={newLead.country}
+                        onChange={(e) => {
+                          const country = e.target.value;
+                          // The phone field and the region follow the country, so the agent never has
+                          // to know the dial code, and the region cannot stay on the last country's area
+                          setNewLead((prev) => ({
+                            ...prev,
+                            country,
+                            phone: withDialCode(prev.phone, country),
+                            region: areasFor(country)[0] || ''
+                          }));
+                        }}
+                        className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                      >
+                        {LEAD_COUNTRIES.map((country) => (
+                          <option key={country} value={country}>
+                            {country}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                        Region / State
+                      </label>
+                      {/* The country's own sweep areas are offered as suggestions; the field stays free
                       text, because a business can sit outside the areas the sweep covers */}
-                  <input
-                    type="text"
-                    list="lead-region-options"
-                    placeholder={areasFor(newLead.country)[0] || 'City or area'}
-                    value={newLead.region}
-                    onChange={(e) => setNewLead({...newLead, region: e.target.value})}
-                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
-                  />
-                  <datalist id="lead-region-options">
-                    {areasFor(newLead.country).map((area) => (
-                      <option key={area} value={area} />
-                    ))}
-                  </datalist>
-                </div>
-              </div>
+                      <input
+                        type="text"
+                        list="lead-region-options"
+                        placeholder={areasFor(newLead.country)[0] || 'City or area'}
+                        value={newLead.region}
+                        onChange={(e) => setNewLead({ ...newLead, region: e.target.value })}
+                        className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                      />
+                      <datalist id="lead-region-options">
+                        {areasFor(newLead.country).map((area) => (
+                          <option key={area} value={area} />
+                        ))}
+                      </datalist>
+                    </div>
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">IT Solution Interest</label>
-                  <select
-                    value={newLead.solution}
-                    onChange={(e) => setNewLead({...newLead, solution: e.target.value})}
-                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
-                  >
-                    <option value="Website">Website</option>
-                    <option value="Web Portal">Web Portal</option>
-                    <option value="Mobile App">Mobile App</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block z-0 block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Est. Value ($ USD/CAD)</label>
-                  <input
-                    type="number"
-                    value={newLead.value}
-                    onChange={(e) => setNewLead({...newLead, value: Number(e.target.value)})}
-                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
-                  />
-                </div>
-              </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                        IT Solution Interest
+                      </label>
+                      <select
+                        value={newLead.solution}
+                        onChange={(e) => setNewLead({ ...newLead, solution: e.target.value })}
+                        className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                      >
+                        <option value="Website">Website</option>
+                        <option value="Web Portal">Web Portal</option>
+                        <option value="Mobile App">Mobile App</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block z-0 block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                        Est. Value ($ USD/CAD)
+                      </label>
+                      <input
+                        type="number"
+                        value={newLead.value}
+                        onChange={(e) => setNewLead({ ...newLead, value: Number(e.target.value) })}
+                        className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                      />
+                    </div>
+                  </div>
 
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Initial Notes</label>
-                <textarea
-                  rows="3"
-                  placeholder="Notes about business needs..."
-                  value={newLead.notes}
-                  onChange={(e) => setNewLead({...newLead, notes: e.target.value})}
-                  className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white resize-none"
-                ></textarea>
-              </div>
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                      Initial Notes
+                    </label>
+                    <textarea
+                      rows="3"
+                      placeholder="Notes about business needs..."
+                      value={newLead.notes}
+                      onChange={(e) => setNewLead({ ...newLead, notes: e.target.value })}
+                      className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white resize-none"
+                    ></textarea>
+                  </div>
 
-              <div className="flex justify-end space-x-3 pt-3 border-t border-[var(--glass-border)]">
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 glass-soft text-[var(--text-primary)]/80 rounded-xl text-sm font-medium hover:bg-white/15 transition-all"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium shadow-md transition-all"
-                >
-                  Save Lead
-                </button>
-              </div>
-              </form>
+                  <div className="flex justify-end space-x-3 pt-3 border-t border-[var(--glass-border)]">
+                    <button
+                      type="button"
+                      onClick={() => setIsAddModalOpen(false)}
+                      className="px-4 py-2 glass-soft text-[var(--text-primary)]/80 rounded-xl text-sm font-medium hover:bg-white/15 transition-all"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium shadow-md transition-all"
+                    >
+                      Save Lead
+                    </button>
+                  </div>
+                </form>
               </div>
             </div>
           </div>,

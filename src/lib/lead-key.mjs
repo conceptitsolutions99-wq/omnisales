@@ -2,12 +2,14 @@
 // server (lib/leads-store.js): a lead is one business, whichever provider found it.
 
 export const statusRank = (status) =>
-  ({ New: 0, Contacted: 1, Replied: 2, Considering: 2, Qualified: 3, 'Deal Completed': 4, Denied: 4 }[status] ?? 1);
+  ({ New: 0, Contacted: 1, Replied: 2, Considering: 2, Qualified: 3, 'Deal Completed': 4, Denied: 4 })[status] ?? 1;
 
 export const leadKey = (lead) => {
   const digits = String(lead?.phone || '').replace(/\D/g, '');
   if (digits.length >= 7) return `phone:${digits.slice(-10)}`;
-  const email = String(lead?.email || '').trim().toLowerCase();
+  const email = String(lead?.email || '')
+    .trim()
+    .toLowerCase();
   if (email) return `email:${email}`;
   return `id:${String(lead?.id || '').trim()}`;
 };

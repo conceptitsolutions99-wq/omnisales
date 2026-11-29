@@ -179,8 +179,7 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
       (log.channel || 'Call').toLowerCase().includes(query) ||
       (log.notes || '').toLowerCase().includes(query);
     const nameQuery = historyName.trim().toLowerCase();
-    const matchesName =
-      !nameQuery || `${log.leadName || ''} ${log.company || ''}`.toLowerCase().includes(nameQuery);
+    const matchesName = !nameQuery || `${log.leadName || ''} ${log.company || ''}`.toLowerCase().includes(nameQuery);
     // Outreach entries carry a readable "YYYY-MM-DD HH:mm" timestamp and emails an ISO sentAt,
     // so the first ten characters are the day either way
     const logDay = String(log.timestamp || log.sentAt || '').slice(0, 10);
@@ -202,8 +201,7 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
   // entries, not just the ones currently visible
   const selectedLogs = callLogs.filter((log) => selectedLogKeys.includes(logKey(log)));
   const visibleLogKeys = filteredLogs.map(logKey);
-  const allVisibleSelected =
-    visibleLogKeys.length > 0 && visibleLogKeys.every((key) => selectedLogKeys.includes(key));
+  const allVisibleSelected = visibleLogKeys.length > 0 && visibleLogKeys.every((key) => selectedLogKeys.includes(key));
 
   const toggleLogSelection = (log) => {
     const key = logKey(log);
@@ -246,9 +244,7 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
       setUndoSeconds(Math.ceil(UNDO_WINDOW_MS / 1000));
     } catch (err) {
       setHistoryError(
-        err.message === 'Failed to fetch'
-          ? 'Cannot reach the server, so nothing was deleted.'
-          : err.message
+        err.message === 'Failed to fetch' ? 'Cannot reach the server, so nothing was deleted.' : err.message
       );
     } finally {
       setDeletingHistory(false);
@@ -294,9 +290,7 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
       setTimeout(() => setHistoryMessage(''), 8000);
     } catch (err) {
       setHistoryError(
-        err.message === 'Failed to fetch'
-          ? 'Cannot reach the server, so nothing was restored.'
-          : err.message
+        err.message === 'Failed to fetch' ? 'Cannot reach the server, so nothing was restored.' : err.message
       );
     } finally {
       setRestoringHistory(false);
@@ -324,9 +318,13 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
   // The log follows the same rule as the server: an admin sees every send, an agent only the
   // messages they sent. Ownership follows the address stored with the send, so a renamed
   // employee keeps their history; older rows without an address fall back to the display name.
-  const viewerEmail = String(currentUser.email || '').trim().toLowerCase();
+  const viewerEmail = String(currentUser.email || '')
+    .trim()
+    .toLowerCase();
   const isOwnEmail = (entry) => {
-    const owner = String(entry.sentByEmail || '').trim().toLowerCase();
+    const owner = String(entry.sentByEmail || '')
+      .trim()
+      .toLowerCase();
     if (owner) return owner === viewerEmail;
     return String(entry.sentBy || '') === currentUser.name;
   };
@@ -335,7 +333,9 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
   // Legacy rows without an address fall back to their display name; label each option with the
   // latest display name seen for that key.
   const employeeKeyOf = (entry) => {
-    const email = String(entry.sentByEmail || '').trim().toLowerCase();
+    const email = String(entry.sentByEmail || '')
+      .trim()
+      .toLowerCase();
     return email || String(entry.sentBy || '').trim();
   };
   const emailLogSenders = [
@@ -371,9 +371,7 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
 
   const toggleEmailSelection = (entry) => {
     const id = String(entry.id);
-    setSelectedEmailIds((prev) =>
-      prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id]
-    );
+    setSelectedEmailIds((prev) => (prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id]));
   };
 
   const toggleSelectAllVisibleEmails = () => {
@@ -416,9 +414,7 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
       setTimeout(() => setEmailLogMessage(''), 8000);
     } catch (err) {
       setEmailLogError(
-        err.message === 'Failed to fetch'
-          ? 'Cannot reach the server, so nothing was deleted.'
-          : err.message
+        err.message === 'Failed to fetch' ? 'Cannot reach the server, so nothing was deleted.' : err.message
       );
     } finally {
       setDeletingEmails(false);
@@ -466,8 +462,7 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
           Outreach History
         </h1>
         <p className="text-sm text-muted mt-1">
-          Every call, WhatsApp contact and email recorded by the team, with the delivery path each message
-          took.
+          Every call, WhatsApp contact and email recorded by the team, with the delivery path each message took.
         </p>
       </div>
 
@@ -490,7 +485,11 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
                 {deletingHistory ? 'Deleting…' : `Delete Selected (${selectedLogs.length})`}
               </button>
             )}
-            <div className="flex items-center gap-1 p-1 rounded-xl glass-soft" role="group" aria-label="Filter history by channel">
+            <div
+              className="flex items-center gap-1 p-1 rounded-xl glass-soft"
+              role="group"
+              aria-label="Filter history by channel"
+            >
               {['All', 'Calls', 'Emails', 'WhatsApp'].map((option) => {
                 const isActive = channelFilter === option;
                 return (
@@ -584,8 +583,8 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
           <div className="p-3 rounded-xl border border-amber-300/60 bg-amber-50/70 dark:border-amber-900 dark:bg-amber-950/20 text-[11px] flex flex-wrap items-center justify-between gap-3">
             <span className="flex items-center gap-2 font-medium text-amber-800 dark:text-amber-300">
               <Undo2 className="w-4 h-4" />
-              Deleted {deletedHistory.length} history {deletedHistory.length === 1 ? 'entry' : 'entries'} for the
-              whole team. Undo available for {undoSeconds}s.
+              Deleted {deletedHistory.length} history {deletedHistory.length === 1 ? 'entry' : 'entries'} for the whole
+              team. Undo available for {undoSeconds}s.
             </span>
             <button
               onClick={handleUndoDeleteHistory}
@@ -677,30 +676,29 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
                         {log.channel === 'Email' ? 'Email' : log.channel === 'WhatsApp' ? 'WhatsApp' : 'Call'}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-xs font-medium text-[var(--text-primary)]/80">
-                      {log.caller}
-                    </td>
+                    <td className="py-3.5 px-4 text-xs font-medium text-[var(--text-primary)]/80">{log.caller}</td>
                     <td className="py-3.5 px-4">
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                        log.outcome === 'Emailed' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' :
-                        log.outcome === 'WhatsApped' ? 'bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300' :
-                        log.outcome === 'Deal Completed' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' :
-                        log.outcome === 'Considering' ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300' :
-                        log.outcome === 'Call Back Later' ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' :
-                        'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
-                      }`}>
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+                          log.outcome === 'Emailed'
+                            ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+                            : log.outcome === 'WhatsApped'
+                              ? 'bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300'
+                              : log.outcome === 'Deal Completed'
+                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                                : log.outcome === 'Considering'
+                                  ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
+                                  : log.outcome === 'Call Back Later'
+                                    ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                                    : 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
+                        }`}
+                      >
                         {log.outcome}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-xs text-[var(--text-primary)]/80">
-                      {log.duration}
-                    </td>
-                    <td className="py-3.5 px-4 text-xs text-muted">
-                      {log.timestamp}
-                    </td>
-                    <td className="py-3.5 px-4 text-xs text-[var(--text-secondary)] max-w-xs truncate">
-                      {log.notes}
-                    </td>
+                    <td className="py-3.5 px-4 font-mono text-xs text-[var(--text-primary)]/80">{log.duration}</td>
+                    <td className="py-3.5 px-4 text-xs text-muted">{log.timestamp}</td>
+                    <td className="py-3.5 px-4 text-xs text-[var(--text-secondary)] max-w-xs truncate">{log.notes}</td>
                   </tr>
                 ))
               )}
@@ -746,8 +744,8 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
             </div>
             {emailConfigured && emailFromOverridden && (
               <p className="text-amber-500 mt-0.5 max-w-xs">
-                MAIL_FROM was ignored: Gmail only sends as the signed-in account. Set
-                GMAIL_FROM_ALIAS_VERIFIED=true once that address is a verified “send mail as” alias.
+                MAIL_FROM was ignored: Gmail only sends as the signed-in account. Set GMAIL_FROM_ALIAS_VERIFIED=true
+                once that address is a verified “send mail as” alias.
               </p>
             )}
           </div>
@@ -815,7 +813,10 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
               </option>
             ))}
           </select>
-          {[{ key: 'All', label: 'All sends' }, ...Object.entries(SENDER_MODES).map(([key, mode]) => ({ key, label: mode.label }))]
+          {[
+            { key: 'All', label: 'All sends' },
+            ...Object.entries(SENDER_MODES).map(([key, mode]) => ({ key, label: mode.label }))
+          ]
             .concat(senderCounts.unknown > 0 ? [{ key: 'unknown', label: 'Sender not recorded' }] : [])
             .map((chip) => {
               const count = chip.key === 'All' ? emailLogForEmployee.length : senderCounts[chip.key] || 0;
@@ -915,7 +916,10 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
                       <div className="font-semibold text-[var(--text-primary)]">{entry.leadName || entry.to}</div>
                       <div className="text-xs text-muted font-mono">{entry.to}</div>
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-[var(--text-secondary)] max-w-xs truncate" title={entry.subject}>
+                    <td
+                      className="py-3.5 px-4 text-xs text-[var(--text-secondary)] max-w-xs truncate"
+                      title={entry.subject}
+                    >
                       {entry.subject}
                     </td>
                     <td className="py-3.5 px-4 text-xs">
@@ -954,8 +958,8 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
                           entry.status === 'sent'
                             ? 'bg-emerald-400/15 text-emerald-300'
                             : entry.status === 'failed'
-                            ? 'bg-rose-400/15 text-rose-300'
-                            : 'bg-amber-400/15 text-amber-300'
+                              ? 'bg-rose-400/15 text-rose-300'
+                              : 'bg-amber-400/15 text-amber-300'
                         }`}
                         title={entry.error || entry.providerId || ''}
                       >

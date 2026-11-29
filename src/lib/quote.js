@@ -29,7 +29,9 @@ export function buildQuote(request, prices = {}, preparedBy = '') {
   const total = priced.reduce((sum, line) => sum + line.amount, 0);
 
   const today = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
-  const customer = [details.fullName || request.leadName, details.company || request.company].filter(Boolean).join(' · ');
+  const customer = [details.fullName || request.leadName, details.company || request.company]
+    .filter(Boolean)
+    .join(' · ');
 
   const text = [
     `QUOTE — ${form.title.replace(' Requirements', '')} project`,

@@ -46,9 +46,9 @@ export const listRequirementLinksForLead = (lead = {}) => {
   const params = new URLSearchParams();
   if (lead.id !== null && lead.id !== undefined && String(lead.id) !== '') params.set('leadId', String(lead.id));
   if (lead.email) params.set('leadEmail', String(lead.email));
-  return json(
-    fetch(`/api/requirements?${params.toString()}`, { credentials: 'same-origin' })
-  ).then((data) => data.links || []);
+  return json(fetch(`/api/requirements?${params.toString()}`, { credentials: 'same-origin' })).then(
+    (data) => data.links || []
+  );
 };
 
 // Admin only: the server refuses this for anyone else

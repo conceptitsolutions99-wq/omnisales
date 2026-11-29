@@ -67,7 +67,7 @@ function Sparkline({ points, stroke, id }) {
 
   const coords = points.map((value, index) => ({
     x: (index / Math.max(points.length - 1, 1)) * width,
-    y: height - ((value - min) / span) * (height - 10) - 5,
+    y: height - ((value - min) / span) * (height - 10) - 5
   }));
 
   const line = coords
@@ -92,12 +92,7 @@ function Sparkline({ points, stroke, id }) {
       <path d={area} fill={`url(#fill-${id})`} />
       <path d={line} fill="none" stroke={stroke} strokeWidth="2.2" strokeLinecap="round" />
       {coords.length > 0 && (
-        <circle
-          cx={coords[coords.length - 1].x}
-          cy={coords[coords.length - 1].y}
-          r="3.4"
-          fill={stroke}
-        />
+        <circle cx={coords[coords.length - 1].x} cy={coords[coords.length - 1].y} r="3.4" fill={stroke} />
       )}
     </svg>
   );
@@ -174,35 +169,39 @@ export default function MainOverview({
 }) {
   const isAdmin = currentUser.role === 'Admin' || currentUser.permissions.admin;
 
-  const userCallLogs = isAdmin ? callLogs : callLogs.filter(log => isOwnActivity(log, currentUser));
+  const userCallLogs = isAdmin ? callLogs : callLogs.filter((log) => isOwnActivity(log, currentUser));
   const userFollowups = isAdmin
     ? followups
-    : followups.filter(f =>
+    : followups.filter((f) =>
         f.assignedToEmail
           ? String(f.assignedToEmail).toLowerCase() === String(currentUser.email || '').toLowerCase()
           : f.assignedTo === currentUser.name
       );
 
-  const userLeadIds = new Set(userCallLogs.map(log => log.leadId));
-  const userLeads = isAdmin ? leads : leads.filter(l => userLeadIds.has(l.id));
+  const userLeadIds = new Set(userCallLogs.map((log) => log.leadId));
+  const userLeads = isAdmin ? leads : leads.filter((l) => userLeadIds.has(l.id));
 
   const totalLeads = userLeads.length;
-  const dealsCompleted = userLeads.filter(l => l.status === 'Deal Completed').length;
-  const pendingFollowups = userFollowups.filter(f => f.status !== 'Completed').length;
+  const dealsCompleted = userLeads.filter((l) => l.status === 'Deal Completed').length;
+  const pendingFollowups = userFollowups.filter((f) => f.status !== 'Completed').length;
   const totalPipeline = userLeads.reduce((acc, l) => acc + (l.value || 0), 0);
-  const wonPipeline = userLeads.filter(l => l.status === 'Deal Completed').reduce((acc, l) => acc + (l.value || 0), 0);
+  const wonPipeline = userLeads
+    .filter((l) => l.status === 'Deal Completed')
+    .reduce((acc, l) => acc + (l.value || 0), 0);
   const conversionRate = userLeads.length ? (dealsCompleted / userLeads.length) * 100 : 0;
 
   // Seven-day call + lead velocity, derived from real records
   const days = lastSevenDays();
-  const callSeries = days.map(day => userCallLogs.filter(log => (log.timestamp || '').startsWith(day)).length);
-  const leadSeries = days.map(day => userLeads.filter(lead => lead.createdAt === day).length);
+  const callSeries = days.map((day) => userCallLogs.filter((log) => (log.timestamp || '').startsWith(day)).length);
+  const leadSeries = days.map((day) => userLeads.filter((lead) => lead.createdAt === day).length);
 
-  const pipelineStages = ['New', 'Contacted', 'Replied', 'Qualified', 'Considering', 'Deal Completed', 'Denied'].map(status => ({
-    status,
-    count: userLeads.filter(lead => lead.status === status).length,
-  }));
-  const maxStage = Math.max(...pipelineStages.map(stage => stage.count), 1);
+  const pipelineStages = ['New', 'Contacted', 'Replied', 'Qualified', 'Considering', 'Deal Completed', 'Denied'].map(
+    (status) => ({
+      status,
+      count: userLeads.filter((lead) => lead.status === status).length
+    })
+  );
+  const maxStage = Math.max(...pipelineStages.map((stage) => stage.count), 1);
 
   const recentActivity = userCallLogs.slice(0, 4);
 
@@ -214,7 +213,7 @@ export default function MainOverview({
       tint: 'from-indigo-500 to-violet-500',
       hint: 'Canada & USA active',
       series: leadSeries,
-      stroke: '#818cf8',
+      stroke: '#818cf8'
     },
     {
       label: 'Deals Completed',
@@ -223,7 +222,7 @@ export default function MainOverview({
       tint: 'from-emerald-400 to-teal-500',
       hint: `$${wonPipeline.toLocaleString()} won`,
       series: callSeries,
-      stroke: '#34d399',
+      stroke: '#34d399'
     },
     {
       label: 'Pending Follow-ups',
@@ -232,7 +231,7 @@ export default function MainOverview({
       tint: 'from-amber-400 to-orange-500',
       hint: 'Action required',
       series: callSeries,
-      stroke: '#fbbf24',
+      stroke: '#fbbf24'
     },
     {
       label: 'Pipeline Value',
@@ -242,8 +241,8 @@ export default function MainOverview({
       tint: 'from-cyan-400 to-sky-500',
       hint: 'IT solutions market',
       series: leadSeries,
-      stroke: '#22d3ee',
-    },
+      stroke: '#22d3ee'
+    }
   ];
 
   const handleHeroMove = (event) => {
@@ -254,7 +253,6 @@ export default function MainOverview({
 
   return (
     <div className="space-y-5 sm:space-y-6">
-
       {/* ── Hero ── */}
       <section
         onMouseMove={handleHeroMove}
@@ -345,7 +343,9 @@ export default function MainOverview({
                     {stat.hint}
                   </p>
                 </div>
-                <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${stat.tint} text-white flex items-center justify-center shadow-lg shrink-0`}>
+                <div
+                  className={`w-10 h-10 rounded-xl bg-gradient-to-br ${stat.tint} text-white flex items-center justify-center shadow-lg shrink-0`}
+                >
                   <Icon className="w-5 h-5" />
                 </div>
               </div>
@@ -423,7 +423,10 @@ export default function MainOverview({
                   ))}
               </ul>
             )}
-            <button onClick={onOpenRequirements} className="mt-3 text-[11px] font-semibold text-indigo-400 hover:underline">
+            <button
+              onClick={onOpenRequirements}
+              className="mt-3 text-[11px] font-semibold text-indigo-400 hover:underline"
+            >
               Open all forms
             </button>
           </div>
@@ -447,7 +450,9 @@ export default function MainOverview({
               return (
                 <div key={stage.status} className="group">
                   <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
-                    <span className="text-muted group-hover:text-[var(--text-primary)] transition-colors">{stage.status}</span>
+                    <span className="text-muted group-hover:text-[var(--text-primary)] transition-colors">
+                      {stage.status}
+                    </span>
                     <span className="tabular-nums">{stage.count}</span>
                   </div>
                   <div className="track h-2.5 rounded-full overflow-hidden">
@@ -485,9 +490,11 @@ export default function MainOverview({
             </div>
           ) : (
             <ul className="space-y-3 flex-1">
-              {recentActivity.map(log => (
+              {recentActivity.map((log) => (
                 <li key={log.id} className="flex items-start gap-3">
-                  <span className={`mt-1 w-2 h-2 rounded-full shrink-0 ${outcomeTone(log.outcome).split(' ')[1].replace('/15', '')}`} />
+                  <span
+                    className={`mt-1 w-2 h-2 rounded-full shrink-0 ${outcomeTone(log.outcome).split(' ')[1].replace('/15', '')}`}
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="text-[13px] font-semibold truncate">{log.leadName}</span>
@@ -495,7 +502,9 @@ export default function MainOverview({
                     </div>
                     <div className="text-[11px] text-muted truncate">{log.company}</div>
                     <div className="mt-1 flex items-center gap-2">
-                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${outcomeTone(log.outcome)}`}>
+                      <span
+                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${outcomeTone(log.outcome)}`}
+                      >
                         {log.outcome}
                       </span>
                       <span className="text-[10px] text-muted">{log.timestamp}</span>
@@ -518,7 +527,7 @@ export default function MainOverview({
             action: 'leads',
             cta: 'Open leads generator',
             tint: 'from-indigo-500 to-blue-500',
-            Icon: Users,
+            Icon: Users
           },
           {
             step: '02',
@@ -527,7 +536,7 @@ export default function MainOverview({
             action: 'dialler',
             cta: 'Open the dialler',
             tint: 'from-emerald-400 to-teal-500',
-            Icon: PhoneCall,
+            Icon: PhoneCall
           },
           {
             step: '03',
@@ -536,8 +545,8 @@ export default function MainOverview({
             action: 'analytics',
             cta: 'Open analytics',
             tint: 'from-violet-500 to-fuchsia-500',
-            Icon: Activity,
-          },
+            Icon: Activity
+          }
         ].map((card, index) => (
           <article
             key={card.title}
@@ -546,7 +555,9 @@ export default function MainOverview({
           >
             <div>
               <div className="flex items-center justify-between mb-4">
-                <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${card.tint} text-white flex items-center justify-center shadow-lg`}>
+                <div
+                  className={`w-10 h-10 rounded-xl bg-gradient-to-br ${card.tint} text-white flex items-center justify-center shadow-lg`}
+                >
                   <card.Icon className="w-5 h-5" />
                 </div>
                 <span className="text-[11px] font-black tracking-widest text-muted opacity-60">{card.step}</span>
@@ -570,11 +581,29 @@ export default function MainOverview({
         <h3 className="font-bold text-base mb-4">Supported IT solutions portfolio</h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           {[
-            { Icon: Monitor, title: 'Websites & E-Commerce', copy: 'High-converting corporate sites and online stores for US & CA businesses.', tint: 'text-blue-400' },
-            { Icon: Laptop, title: 'Web Portals & Dashboards', copy: 'Custom client portals, logistics trackers and secure enterprise software.', tint: 'text-indigo-400' },
-            { Icon: Smartphone, title: 'Mobile Applications', copy: 'Native iOS and Android apps for customer engagement and operations.', tint: 'text-fuchsia-400' },
-          ].map(item => (
-            <div key={item.title} className="p-4 glass-soft flex items-start gap-3 hover:border-[var(--accent)]/35 transition-colors">
+            {
+              Icon: Monitor,
+              title: 'Websites & E-Commerce',
+              copy: 'High-converting corporate sites and online stores for US & CA businesses.',
+              tint: 'text-blue-400'
+            },
+            {
+              Icon: Laptop,
+              title: 'Web Portals & Dashboards',
+              copy: 'Custom client portals, logistics trackers and secure enterprise software.',
+              tint: 'text-indigo-400'
+            },
+            {
+              Icon: Smartphone,
+              title: 'Mobile Applications',
+              copy: 'Native iOS and Android apps for customer engagement and operations.',
+              tint: 'text-fuchsia-400'
+            }
+          ].map((item) => (
+            <div
+              key={item.title}
+              className="p-4 glass-soft flex items-start gap-3 hover:border-[var(--accent)]/35 transition-colors"
+            >
               <div className={`w-9 h-9 rounded-lg glass-soft flex items-center justify-center ${item.tint} shrink-0`}>
                 <item.Icon className="w-[18px] h-[18px]" />
               </div>

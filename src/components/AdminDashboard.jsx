@@ -56,7 +56,9 @@ export default function AdminDashboard({
     }
   }, []);
 
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
 
   const runAction = async (email, work) => {
     setBusyEmail(email);
@@ -220,7 +222,8 @@ export default function AdminDashboard({
             Admin Control & Access Management
           </h1>
           <p className="text-sm text-muted mt-1">
-            Create staff accounts here. Each new account gets a one-time temporary password that the employee must replace the first time they sign in.
+            Create staff accounts here. Each new account gets a one-time temporary password that the employee must
+            replace the first time they sign in.
           </p>
         </div>
 
@@ -246,8 +249,8 @@ export default function AdminDashboard({
         <div className="p-4 rounded-2xl border border-amber-300/60 bg-amber-50/70 dark:border-amber-900 dark:bg-amber-950/20 text-xs flex flex-wrap items-center justify-between gap-3">
           <span className="flex items-center gap-2 font-medium text-amber-800 dark:text-amber-300">
             <Undo2 className="w-4 h-4" />
-            Cleared {clearedHistoryCount} history {clearedHistoryCount === 1 ? 'entry' : 'entries'} for the whole
-            team. Undo available for {historyUndoSeconds}s.
+            Cleared {clearedHistoryCount} history {clearedHistoryCount === 1 ? 'entry' : 'entries'} for the whole team.
+            Undo available for {historyUndoSeconds}s.
           </span>
           <button
             onClick={onUndoClearHistory}
@@ -263,7 +266,9 @@ export default function AdminDashboard({
       <div className="p-4 accent-pill rounded-2xl border border-blue-200 dark:border-blue-900 flex items-start space-x-3 text-xs text-blue-800 dark:text-blue-300">
         <Shield className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
         <div>
-          <strong>Admin Privilege Center:</strong> The <strong>Clear Database</strong> button removes every shared lead, call and email history entry, and follow-up task for the whole team, so every device starts fresh. The call and email history can be put back for 30 seconds from this screen; leads and follow-ups cannot.
+          <strong>Admin Privilege Center:</strong> The <strong>Clear Database</strong> button removes every shared lead,
+          call and email history entry, and follow-up task for the whole team, so every device starts fresh. The call
+          and email history can be put back for 30 seconds from this screen; leads and follow-ups cannot.
         </div>
       </div>
 
@@ -271,8 +276,8 @@ export default function AdminDashboard({
         <div className="flex items-start gap-2 p-3 rounded-xl border border-amber-400/30 bg-amber-500/10 text-xs font-medium text-amber-600 dark:text-amber-400">
           <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-px" />
           <span>
-            Accounts created here are held in memory only: they disappear when the server restarts or redeploys.
-            Set DATABASE_URL to keep them.
+            Accounts created here are held in memory only: they disappear when the server restarts or redeploys. Set
+            DATABASE_URL to keep them.
           </span>
         </div>
       )}
@@ -287,7 +292,9 @@ export default function AdminDashboard({
       {/* Users Table */}
       <div className="glass overflow-hidden">
         <div className="p-5 border-b border-[var(--glass-border)] flex items-center justify-between">
-          <h3 className="font-bold text-[var(--text-primary)] text-base">Authorized Staff & Credentials ({users.length})</h3>
+          <h3 className="font-bold text-[var(--text-primary)] text-base">
+            Authorized Staff & Credentials ({users.length})
+          </h3>
           <span className="text-xs text-muted">Security & Permissions Control</span>
         </div>
 
@@ -321,12 +328,17 @@ export default function AdminDashboard({
                 </tr>
               )}
               {users.map((user) => (
-                <tr key={user.email} className={`row-hover ${user.status === 'Suspended' ? 'opacity-60 bg-red-50/30 dark:bg-red-950/10' : ''}`}>
+                <tr
+                  key={user.email}
+                  className={`row-hover ${user.status === 'Suspended' ? 'opacity-60 bg-red-50/30 dark:bg-red-950/10' : ''}`}
+                >
                   <td className="py-4 px-4">
                     <div className="font-semibold text-[var(--text-primary)] flex items-center">
                       {user.name}
                       {user.email === currentUser?.email && (
-                        <span className="ml-2 px-2 py-0.5 bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 text-xs rounded-full font-semibold">You</span>
+                        <span className="ml-2 px-2 py-0.5 bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 text-xs rounded-full font-semibold">
+                          You
+                        </span>
                       )}
                     </div>
                     <div className="text-xs text-muted">{user.email}</div>
@@ -341,9 +353,13 @@ export default function AdminDashboard({
                       {user.role}
                     </span>
                     <div>
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                        user.status === 'Suspended' ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                      }`}>
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          user.status === 'Suspended'
+                            ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
+                            : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                        }`}
+                      >
                         {user.status || 'Active'}
                       </span>
                     </div>
@@ -361,7 +377,11 @@ export default function AdminDashboard({
                         }`}
                         title={`Toggle ${permKey} permission`}
                       >
-                        {user.permissions[permKey] ? <Check className="w-4 h-4 mx-auto" /> : <X className="w-4 h-4 mx-auto" />}
+                        {user.permissions[permKey] ? (
+                          <Check className="w-4 h-4 mx-auto" />
+                        ) : (
+                          <X className="w-4 h-4 mx-auto" />
+                        )}
                       </button>
                     </td>
                   ))}
@@ -398,14 +418,20 @@ export default function AdminDashboard({
                       }`}
                       title={user.status === 'Suspended' ? 'Unsuspend Account' : 'Suspend Account'}
                     >
-                      {user.status === 'Suspended' ? <UserCheck className="w-3.5 h-3.5" /> : <UserX className="w-3.5 h-3.5" />}
+                      {user.status === 'Suspended' ? (
+                        <UserCheck className="w-3.5 h-3.5" />
+                      ) : (
+                        <UserX className="w-3.5 h-3.5" />
+                      )}
                       <span>{user.status === 'Suspended' ? 'Unsuspend' : 'Suspend'}</span>
                     </button>
                     <button
                       onClick={() => handleDeleteUser(user)}
                       disabled={busyEmail === user.email || user.email === currentUser?.email}
                       className="px-2.5 py-1.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 rounded-lg text-xs font-medium transition-all inline-flex items-center space-x-1 disabled:opacity-40"
-                      title={user.email === currentUser?.email ? 'You cannot delete your own account' : 'Delete Account'}
+                      title={
+                        user.email === currentUser?.email ? 'You cannot delete your own account' : 'Delete Account'
+                      }
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Delete</span>
@@ -423,207 +449,227 @@ export default function AdminDashboard({
           against that wrapper and its z-50 is painted below the bar. */}
       {editingUser &&
         createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xl p-4">
-          <div className="w-full max-w-md goldpanel overflow-hidden">
-            <div className="goldhead p-6">
-              <h3 className="text-lg font-bold">Edit Employee Profile</h3>
-              <p className="goldhead-sub text-xs mt-0.5">Update full name or username (email) for {editingUser.name}</p>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xl p-4">
+            <div className="w-full max-w-md goldpanel overflow-hidden">
+              <div className="goldhead p-6">
+                <h3 className="text-lg font-bold">Edit Employee Profile</h3>
+                <p className="goldhead-sub text-xs mt-0.5">
+                  Update full name or username (email) for {editingUser.name}
+                </p>
+              </div>
+
+              <form onSubmit={handleEditUserSubmit} className="p-6 space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editNameInput}
+                    onChange={(e) => setEditNameInput(e.target.value)}
+                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                    Username / Email *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={editEmailInput}
+                    onChange={(e) => setEditEmailInput(e.target.value)}
+                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                  />
+                </div>
+
+                <div className="flex justify-end space-x-3 pt-3 border-t border-[var(--glass-border)]">
+                  <button
+                    type="button"
+                    onClick={() => setEditingUser(null)}
+                    className="px-4 py-2 glass-soft text-[var(--text-primary)]/80 rounded-xl text-sm font-medium"
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" className="px-5 py-2 goldbtn rounded-xl text-sm font-semibold">
+                    Save Changes
+                  </button>
+                </div>
+              </form>
             </div>
-
-            <form onSubmit={handleEditUserSubmit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Full Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={editNameInput}
-                  onChange={(e) => setEditNameInput(e.target.value)}
-                  className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Username / Email *</label>
-                <input
-                  type="email"
-                  required
-                  value={editEmailInput}
-                  onChange={(e) => setEditEmailInput(e.target.value)}
-                  className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
-                />
-              </div>
-
-              <div className="flex justify-end space-x-3 pt-3 border-t border-[var(--glass-border)]">
-                <button
-                  type="button"
-                  onClick={() => setEditingUser(null)}
-                  className="px-4 py-2 glass-soft text-[var(--text-primary)]/80 rounded-xl text-sm font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 goldbtn rounded-xl text-sm font-semibold"
-                >
-                  Save Changes
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>,
-        document.body
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* Add User Modal. On the body for the same reason: the tab's transform would otherwise
           become the containing block and the navbar would cover the form. */}
       {isAddUserModalOpen &&
         createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xl p-4">
-          <div className="w-full max-w-md goldpanel overflow-hidden">
-            <div className="goldhead p-6">
-              <h3 className="text-lg font-bold">Create New Staff Account</h3>
-              <p className="goldhead-sub text-xs mt-0.5">Add a staff record. Sign-in accounts are managed on the server.</p>
-            </div>
-
-            <form onSubmit={handleAddUser} className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Full Name *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. David Miller"
-                  value={newUser.name}
-                  onChange={(e) => setNewUser({...newUser, name: e.target.value})}
-                  className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
-                />
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xl p-4">
+            <div className="w-full max-w-md goldpanel overflow-hidden">
+              <div className="goldhead p-6">
+                <h3 className="text-lg font-bold">Create New Staff Account</h3>
+                <p className="goldhead-sub text-xs mt-0.5">
+                  Add a staff record. Sign-in accounts are managed on the server.
+                </p>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Email Address *</label>
-                <input
-                  type="email"
-                  required
-                  placeholder="david@sales.com"
-                  value={newUser.email}
-                  onChange={(e) => setNewUser({...newUser, email: e.target.value})}
-                  className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Role Title</label>
-                <select
-                  value={newUser.role}
-                  onChange={(e) => setNewUser({...newUser, role: e.target.value})}
-                  className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
-                >
-                  <option value="Admin">Admin</option>
-                  <option value="Sales Agent">Sales Agent</option>
-                  <option value="Follow-up Agent">Follow-up Agent</option>
-                  <option value="Analyst">Analyst</option>
-                </select>
-              </div>
-
-              <div className="space-y-2 pt-2">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted">Initial Sub-System Permissions</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {Object.keys(newUser.permissions).map((key) => (
-                    <label key={key} className="flex items-center space-x-2 text-xs font-medium text-[var(--text-primary)]/80">
-                      <input
-                        type="checkbox"
-                        checked={newUser.permissions[key]}
-                        onChange={(e) => setNewUser({
-                          ...newUser,
-                          permissions: { ...newUser.permissions, [key]: e.target.checked }
-                        })}
-                        className="rounded border-white/20 text-blue-600 focus:ring-blue-500"
-                      />
-                      <span className="capitalize">{key}</span>
-                    </label>
-                  ))}
+              <form onSubmit={handleAddUser} className="p-6 space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. David Miller"
+                    value={newUser.name}
+                    onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
+                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                  />
                 </div>
-              </div>
 
-              <div className="flex justify-end space-x-3 pt-3 border-t border-[var(--glass-border)]">
-                <button
-                  type="button"
-                  onClick={closeAddUser}
-                  className="px-4 py-2 glass-soft text-[var(--text-primary)]/80 rounded-xl text-sm font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={creating}
-                  className="px-5 py-2 goldbtn rounded-xl text-sm font-semibold inline-flex items-center gap-2"
-                >
-                  {creating && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {creating ? 'Creating…' : 'Create Account'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>,
-        document.body
-      )}
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                    Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="david@sales.com"
+                    value={newUser.email}
+                    onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
+                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                    Role Title
+                  </label>
+                  <select
+                    value={newUser.role}
+                    onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
+                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                  >
+                    <option value="Admin">Admin</option>
+                    <option value="Sales Agent">Sales Agent</option>
+                    <option value="Follow-up Agent">Follow-up Agent</option>
+                    <option value="Analyst">Analyst</option>
+                  </select>
+                </div>
+
+                <div className="space-y-2 pt-2">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted">
+                    Initial Sub-System Permissions
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {Object.keys(newUser.permissions).map((key) => (
+                      <label
+                        key={key}
+                        className="flex items-center space-x-2 text-xs font-medium text-[var(--text-primary)]/80"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={newUser.permissions[key]}
+                          onChange={(e) =>
+                            setNewUser({
+                              ...newUser,
+                              permissions: { ...newUser.permissions, [key]: e.target.checked }
+                            })
+                          }
+                          className="rounded border-white/20 text-blue-600 focus:ring-blue-500"
+                        />
+                        <span className="capitalize">{key}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex justify-end space-x-3 pt-3 border-t border-[var(--glass-border)]">
+                  <button
+                    type="button"
+                    onClick={closeAddUser}
+                    className="px-4 py-2 glass-soft text-[var(--text-primary)]/80 rounded-xl text-sm font-medium"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={creating}
+                    className="px-5 py-2 goldbtn rounded-xl text-sm font-semibold inline-flex items-center gap-2"
+                  >
+                    {creating && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {creating ? 'Creating…' : 'Create Account'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* Temporary password handover. Portalled like the other two, so the password panel fills
           the viewport instead of the tab's transformed box and stays above the navbar. */}
       {handover &&
         createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xl p-4">
-          <div className="w-full max-w-md goldpanel overflow-hidden">
-            <div className="goldhead p-6">
-              <h3 className="text-lg font-bold">Temporary password ready</h3>
-              <p className="goldhead-sub text-xs mt-0.5">
-                Give this to {handover.name}. It is shown once and must be replaced at first sign-in.
-              </p>
-            </div>
-
-            <div className="p-6 space-y-4">
-              <div>
-                <div className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Email</div>
-                <div className="font-mono text-sm text-[var(--text-primary)]">{handover.email}</div>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xl p-4">
+            <div className="w-full max-w-md goldpanel overflow-hidden">
+              <div className="goldhead p-6">
+                <h3 className="text-lg font-bold">Temporary password ready</h3>
+                <p className="goldhead-sub text-xs mt-0.5">
+                  Give this to {handover.name}. It is shown once and must be replaced at first sign-in.
+                </p>
               </div>
 
-              <div>
-                <div className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Temporary password</div>
-                <div className="flex items-center gap-2">
-                  <code className="flex-1 p-3 rounded-xl glass-input font-mono text-sm tracking-wider text-[var(--text-primary)] select-all">
-                    {handover.password}
-                  </code>
+              <div className="p-6 space-y-4">
+                <div>
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Email</div>
+                  <div className="font-mono text-sm text-[var(--text-primary)]">{handover.email}</div>
+                </div>
+
+                <div>
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1">
+                    Temporary password
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <code className="flex-1 p-3 rounded-xl glass-input font-mono text-sm tracking-wider text-[var(--text-primary)] select-all">
+                      {handover.password}
+                    </code>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard?.writeText(handover.password);
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 2000);
+                      }}
+                      className="p-2.5 glass-soft rounded-xl text-[var(--text-primary)]/80 hover:bg-white/15"
+                      title="Copy password"
+                    >
+                      {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <p className="text-[11px] text-muted leading-relaxed">
+                  The employee signs in with this password and is taken straight to a screen where they choose their
+                  own. If it is lost, issue a new one from the staff table.
+                </p>
+
+                <div className="flex justify-end pt-2 border-t border-[var(--glass-border)]">
                   <button
-                    onClick={() => {
-                      navigator.clipboard?.writeText(handover.password);
-                      setCopied(true);
-                      setTimeout(() => setCopied(false), 2000);
-                    }}
-                    className="p-2.5 glass-soft rounded-xl text-[var(--text-primary)]/80 hover:bg-white/15"
-                    title="Copy password"
+                    onClick={() => setHandover(null)}
+                    className="px-5 py-2 goldbtn rounded-xl text-sm font-semibold"
                   >
-                    {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                    Done
                   </button>
                 </div>
               </div>
-
-              <p className="text-[11px] text-muted leading-relaxed">
-                The employee signs in with this password and is taken straight to a screen where they choose their own.
-                If it is lost, issue a new one from the staff table.
-              </p>
-
-              <div className="flex justify-end pt-2 border-t border-[var(--glass-border)]">
-                <button
-                  onClick={() => setHandover(null)}
-                  className="px-5 py-2 goldbtn rounded-xl text-sm font-semibold"
-                >
-                  Done
-                </button>
-              </div>
             </div>
-          </div>
-        </div>,
-        document.body
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

@@ -28,8 +28,7 @@ import WhatsAppProofModal from './WhatsAppProofModal';
 
 // The outreach copy names the market the prospect is in, so an Egyptian lead is not told about
 // work "across Canada and the USA"
-const marketLine = (lead) =>
-  /egypt/i.test(String(lead?.country || '')) ? 'Egypt' : 'Canada and the USA';
+const marketLine = (lead) => (/egypt/i.test(String(lead?.country || '')) ? 'Egypt' : 'Canada and the USA');
 const EMAIL_LOG_KEY = 'cit_email_delivery_log';
 
 // Both send paths report the same two log copies; this is the one place that decides what the
@@ -117,7 +116,11 @@ const EMAIL_TEMPLATES = [
     hint: 'First touch',
     icon: Mail,
     build: (lead, agent) => {
-      const firstName = (lead?.name || 'there').replace(/\(.*?\)/g, '').trim().split(/\s+/)[0] || 'there';
+      const firstName =
+        (lead?.name || 'there')
+          .replace(/\(.*?\)/g, '')
+          .trim()
+          .split(/\s+/)[0] || 'there';
       const offer = offerFor(lead);
       const company = lead?.company || 'your business';
 
@@ -130,10 +133,10 @@ const EMAIL_TEMPLATES = [
           '',
           `I had a quick idea for ${company}: a modern ${offer.noun} that brings in qualified inbound leads and removes some of the manual work your team does today.`,
           '',
-          'Would you be open to a 10-minute walkthrough of a tailored prototype next week?',
-        ].join('\n'),
+          'Would you be open to a 10-minute walkthrough of a tailored prototype next week?'
+        ].join('\n')
       };
-    },
+    }
   },
   {
     id: 'followup',
@@ -141,7 +144,11 @@ const EMAIL_TEMPLATES = [
     hint: 'Second touch',
     icon: History,
     build: (lead, agent) => {
-      const firstName = (lead?.name || 'there').replace(/\(.*?\)/g, '').trim().split(/\s+/)[0] || 'there';
+      const firstName =
+        (lead?.name || 'there')
+          .replace(/\(.*?\)/g, '')
+          .trim()
+          .split(/\s+/)[0] || 'there';
       const offer = offerFor(lead);
       const company = lead?.company || 'your business';
 
@@ -156,10 +163,10 @@ const EMAIL_TEMPLATES = [
           '- fewer manual steps for your team',
           '- more qualified inbound enquiries',
           '',
-          'Is next week better for a short 10-minute walkthrough? If someone else on your team owns this, I’m happy to be pointed their way.',
-        ].join('\n'),
+          'Is next week better for a short 10-minute walkthrough? If someone else on your team owns this, I’m happy to be pointed their way.'
+        ].join('\n')
       };
-    },
+    }
   },
   {
     id: 'quote',
@@ -167,7 +174,11 @@ const EMAIL_TEMPLATES = [
     hint: 'Pricing',
     icon: FileText,
     build: (lead, agent) => {
-      const firstName = (lead?.name || 'there').replace(/\(.*?\)/g, '').trim().split(/\s+/)[0] || 'there';
+      const firstName =
+        (lead?.name || 'there')
+          .replace(/\(.*?\)/g, '')
+          .trim()
+          .split(/\s+/)[0] || 'there';
       const offer = offerFor(lead);
       const company = lead?.company || 'your business';
       const value = Number(lead?.value) || 0;
@@ -181,18 +192,22 @@ const EMAIL_TEMPLATES = [
           `Thanks for the conversation about ${company}. Here is the estimate we discussed:`,
           '',
           `- Scope: a custom ${offer.noun}`,
-          value ? `- Estimated investment: $${value.toLocaleString()}` : '- Estimated investment: to be scoped after the discovery call',
-          value ? `- Deposit to start: $${deposit.toLocaleString()} (40%)` : '- Payment terms: 40% to start, balance on launch',
+          value
+            ? `- Estimated investment: $${value.toLocaleString()}`
+            : '- Estimated investment: to be scoped after the discovery call',
+          value
+            ? `- Deposit to start: $${deposit.toLocaleString()} (40%)`
+            : '- Payment terms: 40% to start, balance on launch',
           '- Delivery window: 4–6 weeks from sign-off',
           '- Included: design, build, launch support and 30 days of post-launch fixes',
           '',
           'This quote is valid for 30 days, and I’ll revise it with you if the scope shifts before any work starts.',
           '',
-          'Happy to walk through the breakdown on a short call.',
-        ].join('\n'),
+          'Happy to walk through the breakdown on a short call.'
+        ].join('\n')
       };
-    },
-  },
+    }
+  }
 ];
 
 export default function Dialler({
@@ -299,7 +314,7 @@ export default function Dialler({
   useEffect(() => {
     if (!isCalling) return undefined;
     const interval = setInterval(() => {
-      setCallDuration(prev => prev + 1);
+      setCallDuration((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(interval);
   }, [isCalling]);
@@ -325,7 +340,6 @@ export default function Dialler({
     }
   };
 
-
   // A usable WhatsApp number is 8–15 digits and never starts with the 0 trunk prefix
   const usableWhatsAppNumber = (number) => /^[1-9]\d{7,14}$/.test(number);
 
@@ -338,7 +352,7 @@ export default function Dialler({
     if (!activeLead) return;
     const tagged = tagSolution(activeLead, solution, currentUser?.name || '');
     setActiveLead(tagged);
-    setLeads(prev => prev.map(item => (String(item.id) === String(tagged.id) ? tagged : item)));
+    setLeads((prev) => prev.map((item) => (String(item.id) === String(tagged.id) ? tagged : item)));
   };
 
   const buildWhatsAppMessage = (lead) => {
@@ -379,9 +393,7 @@ export default function Dialler({
 
     // Only when the tab was blocked does the agent need links to the same chat by hand
     setWhatsAppFallback(
-      popup
-        ? null
-        : { webLink, deepLink, blocked: true, leadName: activeLead?.name || activeLead?.company || '' }
+      popup ? null : { webLink, deepLink, blocked: true, leadName: activeLead?.name || activeLead?.company || '' }
     );
 
     // The chat opens first, then the screenshot step: the contact is only recorded once the
@@ -428,23 +440,27 @@ export default function Dialler({
     markLeadContacted(setLeads, { leadId: lead.id, email: lead.email, by: currentUser.name });
     // The first agent to reach a prospect owns it in this browser too, so it shows immediately
     if (lead.owner) return;
-    const address = String(lead.email || '').trim().toLowerCase();
-    setLeads(prev => prev.map(item => {
-      const matchesId = String(item.id) === String(lead.id);
-      const matchesEmail = Boolean(address) && String(item.email || '').toLowerCase() === address;
-      if (!(matchesId || matchesEmail) || item.owner) return item;
-      return {
-        ...item,
-        owner: currentUser.name,
-        ownerEmail: currentUser.email || '',
-        ownedAt: new Date().toISOString()
-      };
-    }));
+    const address = String(lead.email || '')
+      .trim()
+      .toLowerCase();
+    setLeads((prev) =>
+      prev.map((item) => {
+        const matchesId = String(item.id) === String(lead.id);
+        const matchesEmail = Boolean(address) && String(item.email || '').toLowerCase() === address;
+        if (!(matchesId || matchesEmail) || item.owner) return item;
+        return {
+          ...item,
+          owner: currentUser.name,
+          ownerEmail: currentUser.email || '',
+          ownedAt: new Date().toISOString()
+        };
+      })
+    );
   };
 
   // Build a ready-to-send outreach draft from the active lead and a template
   const buildEmailDraft = (lead, templateId = 'intro') => {
-    const template = EMAIL_TEMPLATES.find(item => item.id === templateId) || EMAIL_TEMPLATES[0];
+    const template = EMAIL_TEMPLATES.find((item) => item.id === templateId) || EMAIL_TEMPLATES[0];
     const draft = template.build(lead, currentUser);
     return { subject: draft.subject, body: `${draft.body}\n\n${buildSignature(currentUser, companySignature)}` };
   };
@@ -581,22 +597,22 @@ export default function Dialler({
   const pacingWaitSeconds = sendPacing?.nextAllowedAt
     ? Math.max(0, Math.ceil((new Date(sendPacing.nextAllowedAt).getTime() - pacingClock) / 1000))
     : 0;
-  const sendPacingBlocked = Boolean(sendPacing) &&
-    (sendPacing.unavailable || sendPacing.remaining <= 0 || pacingWaitSeconds > 0);
+  const sendPacingBlocked =
+    Boolean(sendPacing) && (sendPacing.unavailable || sendPacing.remaining <= 0 || pacingWaitSeconds > 0);
 
   // An email sent before this rule existed still leaves its lead on New, so the delivery log is
   // replayed once on mount and those leads catch up
   useEffect(() => {
     const sentNames = new Set(
       readLocalEmailLog()
-        .filter(entry => entry.status === 'sent' && entry.leadName)
-        .map(entry => String(entry.leadName).toLowerCase())
+        .filter((entry) => entry.status === 'sent' && entry.leadName)
+        .map((entry) => String(entry.leadName).toLowerCase())
     );
     if (sentNames.size === 0) return;
 
-    setLeads(prev => {
+    setLeads((prev) => {
       let changed = false;
-      const next = prev.map(lead => {
+      const next = prev.map((lead) => {
         if (lead.status && lead.status !== 'New') return lead;
         if (!sentNames.has(String(lead.name || '').toLowerCase())) return lead;
         changed = true;
@@ -634,7 +650,7 @@ export default function Dialler({
       notes: `Subject: ${subject}`,
       providerId: data.email?.providerId || null
     };
-    setCallLogs(prev => [emailLogEntry, ...prev]);
+    setCallLogs((prev) => [emailLogEntry, ...prev]);
     markContacted(lead);
 
     writeLocalEmailLog([
@@ -718,9 +734,7 @@ export default function Dialler({
 
       recordEmailSend(data, { to: emailTo.trim(), subject: emailSubject, lead: activeLead });
       // Remembered so this lead can be written to again later without rebuilding the message
-      setLastDrafts(
-        rememberLastDraft(activeLead, { to: emailTo.trim(), subject: emailSubject, body: emailBody })
-      );
+      setLastDrafts(rememberLastDraft(activeLead, { to: emailTo.trim(), subject: emailSubject, body: emailBody }));
     } catch (err) {
       setEmailStatus({
         type: 'error',
@@ -840,7 +854,7 @@ export default function Dialler({
     setCallLogs([newLog, ...callLogs]);
 
     // Update lead status
-    const updatedLeads = leads.map(l => {
+    const updatedLeads = leads.map((l) => {
       if (String(l.id) === String(activeLead.id)) {
         const at = new Date().toISOString();
         return {
@@ -870,7 +884,8 @@ export default function Dialler({
         scheduledDate: new Date(Date.now() + 86400000 * 2).toISOString().replace('T', ' ').substring(0, 16),
         assignedTo: currentUser.name,
         assignedToEmail: currentUser.email || '',
-        notes: callNotes || (callOutcome === 'Deal Completed' ? 'Awaiting initial funds transfer.' : 'Requested call back.'),
+        notes:
+          callNotes || (callOutcome === 'Deal Completed' ? 'Awaiting initial funds transfer.' : 'Requested call back.'),
         value: activeLead.value
       };
       setFollowups([newFollowup, ...followups]);
@@ -891,14 +906,16 @@ export default function Dialler({
   // so the compose card says when this lead was last written to
   const lastEmailToLead = activeLead
     ? callLogs.find(
-        log =>
+        (log) =>
           (log.channel || 'Call') === 'Email' &&
-          (String(log.leadId) === String(activeLead.id) ||
-            (log.leadName && log.leadName === activeLead.name))
+          (String(log.leadId) === String(activeLead.id) || (log.leadName && log.leadName === activeLead.name))
       )
     : null;
   const minutesSinceLastEmail = lastEmailToLead
-    ? Math.max(0, Math.round((Date.now() - new Date(String(lastEmailToLead.timestamp).replace(' ', 'T')).getTime()) / 60000))
+    ? Math.max(
+        0,
+        Math.round((Date.now() - new Date(String(lastEmailToLead.timestamp).replace(' ', 'T')).getTime()) / 60000)
+      )
     : null;
 
   // What the lead was last written, when this browser wrote it; that is what Resend sends
@@ -913,7 +930,8 @@ export default function Dialler({
           The Dialler Sub-System
         </h1>
         <p className="text-sm text-muted mt-1">
-          Call from your device (Windows Phone Link, WhatsApp or your mobile carrier) with a full call timer and outcome logging — or send a ready-written email draft straight from your own mail app.
+          Call from your device (Windows Phone Link, WhatsApp or your mobile carrier) with a full call timer and outcome
+          logging — or send a ready-written email draft straight from your own mail app.
         </p>
       </div>
 
@@ -936,7 +954,7 @@ export default function Dialler({
                 onChange={(e) => {
                   // Generated leads carry string ids (osm-node-…, geoapify-…), so the value is
                   // compared as text or they could never be picked
-                  const lead = leads.find(l => String(l.id) === e.target.value);
+                  const lead = leads.find((l) => String(l.id) === e.target.value);
                   if (lead) setActiveLead(lead);
                 }}
                 className="w-full p-3 glass-input rounded-xl text-sm font-medium dark:text-white disabled:opacity-50"
@@ -963,7 +981,9 @@ export default function Dialler({
                     </div>
                   </div>
                   <div className="text-left sm:text-right">
-                    <div className="text-xl font-mono font-bold text-emerald-600 dark:text-emerald-400">{activeLead.displayPhone || activeLead.phone}</div>
+                    <div className="text-xl font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      {activeLead.displayPhone || activeLead.phone}
+                    </div>
                     <div className="text-xs text-muted flex items-center sm:justify-end mt-0.5">
                       <Globe className="w-3 h-3 mr-1 text-blue-500" /> {activeLead.country} • {activeLead.region}
                     </div>
@@ -982,16 +1002,16 @@ export default function Dialler({
                     >
                       <option value="">Not specified</option>
                       {SOLUTION_OPTIONS.map((option) => (
-                        <option key={option} value={option}>{option}</option>
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
                       ))}
                     </select>
                     <span className="text-xs text-muted">(${activeLead.value?.toLocaleString()})</span>
                   </div>
                   <div>
                     <span className="text-xs text-muted">Current Status:</span>
-                    <span className="ml-1.5 font-semibold text-xs text-[var(--text-primary)]">
-                      {activeLead.status}
-                    </span>
+                    <span className="ml-1.5 font-semibold text-xs text-[var(--text-primary)]">{activeLead.status}</span>
                   </div>
                 </div>
 
@@ -1091,8 +1111,7 @@ export default function Dialler({
 
                   {activeLastDraft && !resendStatus && (
                     <p className="text-[11px] text-muted">
-                      Resend sends “{activeLastDraft.subject}” to {activeLastDraft.to} again, exactly as it was
-                      written.
+                      Resend sends “{activeLastDraft.subject}” to {activeLastDraft.to} again, exactly as it was written.
                     </p>
                   )}
 
@@ -1106,20 +1125,20 @@ export default function Dialler({
                     </p>
                   )}
 
-                  {whatsAppIssue && (
-                    <p className="text-[11px] text-amber-500 max-w-md mx-auto">{whatsAppIssue}</p>
-                  )}
+                  {whatsAppIssue && <p className="text-[11px] text-amber-500 max-w-md mx-auto">{whatsAppIssue}</p>}
 
                   <WhatsAppFallback fallback={whatsAppFallback} />
 
                   {activeLead && !activePhoneDigits && (
-                    <p className="text-[11px] text-amber-500">This lead has no phone number on file, so only email is available.</p>
+                    <p className="text-[11px] text-amber-500">
+                      This lead has no phone number on file, so only email is available.
+                    </p>
                   )}
 
                   {activeLead && !activeLead.email && (
                     <p className="text-[11px] text-amber-500">
-                      No email on file for this lead — use “Find email” in the Leads list, or type the address into
-                      the email card.
+                      No email on file for this lead — use “Find email” in the Leads list, or type the address into the
+                      email card.
                     </p>
                   )}
 
@@ -1128,8 +1147,8 @@ export default function Dialler({
                       <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium flex items-start gap-1.5">
                         <ImagePlus className="w-3.5 h-3.5 mt-px shrink-0" />
                         <span>
-                          Screenshots of the WhatsApp conversation are required for every contact. Nothing is
-                          logged until at least one is attached, and the admin and analyst review them.
+                          Screenshots of the WhatsApp conversation are required for every contact. Nothing is logged
+                          until at least one is attached, and the admin and analyst review them.
                         </span>
                       </p>
                       <button
@@ -1143,9 +1162,9 @@ export default function Dialler({
                   )}
 
                   <p className="text-[11px] text-muted max-w-md mx-auto">
-                    WhatsApp opens the chat with a message already written for this lead. WhatsApp does not
-                    let a website see whether a number is registered on it, so if the chat does not open, use
-                    the phone button.
+                    WhatsApp opens the chat with a message already written for this lead. WhatsApp does not let a
+                    website see whether a number is registered on it, so if the chat does not open, use the phone
+                    button.
                   </p>
                 </div>
               )}
@@ -1164,25 +1183,30 @@ export default function Dialler({
             <div className="space-y-4 text-xs text-[var(--text-secondary)] leading-relaxed">
               <div className="p-3 glass-soft border-emerald-400/25 rounded-xl border border-emerald-100 dark:border-emerald-900/50">
                 <strong className="text-emerald-700 dark:text-emerald-300 block mb-1">1. Introduction & Hook</strong>
-                "Hello {activeLead?.name || 'there'}, my name is {currentUser.name}, {currentUser.title || currentUser.role} at Concept IT Solutions. We specialize in empowering {activeLead?.country || 'North American'} businesses like {activeLead?.company || 'your company'} with high-performance {offerFor(activeLead).plural}."
+                "Hello {activeLead?.name || 'there'}, my name is {currentUser.name},{' '}
+                {currentUser.title || currentUser.role} at Concept IT Solutions. We specialize in empowering{' '}
+                {activeLead?.country || 'North American'} businesses like {activeLead?.company || 'your company'} with
+                high-performance {offerFor(activeLead).plural}."
               </div>
 
               <div className="p-3 glass-soft">
                 <strong className="text-[var(--text-primary)] block mb-1">2. Value Proposition</strong>
-                "We noticed your current online presence could be modernized to drive 3x more inbound customer leads, streamline workflow operations, and boost revenue."
+                "We noticed your current online presence could be modernized to drive 3x more inbound customer leads,
+                streamline workflow operations, and boost revenue."
               </div>
 
               <div className="p-3 glass-soft">
                 <strong className="text-[var(--text-primary)] block mb-1">3. Closing Call to Action</strong>
-                "Would you be open to a 10-minute technical walkthrough of a tailored prototype for {activeLead?.company} next Tuesday?"
+                "Would you be open to a 10-minute technical walkthrough of a tailored prototype for{' '}
+                {activeLead?.company} next Tuesday?"
               </div>
 
               <div className="p-3 glass-soft rounded-xl border border-indigo-100 dark:border-indigo-900/50">
                 <strong className="text-indigo-700 dark:text-indigo-300 block mb-1">4. Requirements Form Links</strong>
                 <p className="mb-2">
-                  Copy the form {activeLead?.company || 'the customer'} needs and paste the link into WhatsApp or
-                  your own email draft. A form this lead was already sent keeps its link — marked “sent” — so
-                  the Requirements panel never lists the same project twice.
+                  Copy the form {activeLead?.company || 'the customer'} needs and paste the link into WhatsApp or your
+                  own email draft. A form this lead was already sent keeps its link — marked “sent” — so the
+                  Requirements panel never lists the same project twice.
                 </p>
                 <div className="space-y-2">
                   {REQUIREMENT_FORM_OPTIONS.map((option) => {
@@ -1231,381 +1255,397 @@ export default function Dialler({
       {/* Outcome Modal */}
       {showOutcomeModal &&
         createPortal(
-        <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/60 p-4">
-          <div className="my-auto w-full max-w-md goldpanel overflow-hidden">
-            <div className="goldhead p-6">
-              <h3 className="text-lg font-bold">Call Completed</h3>
-              <p className="goldhead-sub text-xs mt-0.5">Select outcome and add notes for {activeLead?.name} ({activeLead?.company})</p>
+          <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/60 p-4">
+            <div className="my-auto w-full max-w-md goldpanel overflow-hidden">
+              <div className="goldhead p-6">
+                <h3 className="text-lg font-bold">Call Completed</h3>
+                <p className="goldhead-sub text-xs mt-0.5">
+                  Select outcome and add notes for {activeLead?.name} ({activeLead?.company})
+                </p>
+              </div>
+
+              <form onSubmit={handleSaveCallOutcome} className="p-6 space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">
+                    Call Outcome *
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {['Considering', 'Deal Completed', 'Denied', 'Call Back Later', 'No Answer'].map((outcome) => (
+                      <button
+                        type="button"
+                        key={outcome}
+                        onClick={() => setCallOutcome(outcome)}
+                        className={`p-3 rounded-xl border text-xs font-semibold text-left transition-all ${
+                          callOutcome === outcome
+                            ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 shadow-sm'
+                            : 'border-[var(--glass-border)] text-[var(--text-primary)]/80 hover:border-white/20'
+                        }`}
+                      >
+                        {outcome}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                    Call Notes & Next Steps
+                  </label>
+                  <textarea
+                    rows="3"
+                    placeholder="Summarize conversation discussion, client objections, or requirements..."
+                    value={callNotes}
+                    onChange={(e) => setCallNotes(e.target.value)}
+                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white resize-none"
+                  ></textarea>
+                </div>
+
+                {callOutcome === 'Deal Completed' && (
+                  <div className="p-3 glass-soft border-emerald-400/25 rounded-xl border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-800 dark:text-emerald-300">
+                    🎉 Selecting <strong>Deal Completed</strong> will automatically create a follow-up task for wire
+                    transfer verification (${activeLead?.value?.toLocaleString()}).
+                  </div>
+                )}
+
+                <div className="flex justify-end space-x-3 pt-2">
+                  <button
+                    type="submit"
+                    className="w-full py-3 goldbtn font-semibold rounded-xl transition-all flex items-center justify-center space-x-2"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>Save Call Log & Update Lead</span>
+                  </button>
+                </div>
+              </form>
             </div>
-
-            <form onSubmit={handleSaveCallOutcome} className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">
-                  Call Outcome *
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {['Considering', 'Deal Completed', 'Denied', 'Call Back Later', 'No Answer'].map((outcome) => (
-                    <button
-                      type="button"
-                      key={outcome}
-                      onClick={() => setCallOutcome(outcome)}
-                      className={`p-3 rounded-xl border text-xs font-semibold text-left transition-all ${
-                        callOutcome === outcome
-                          ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 shadow-sm'
-                          : 'border-[var(--glass-border)] text-[var(--text-primary)]/80 hover:border-white/20'
-                      }`}
-                    >
-                      {outcome}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
-                  Call Notes & Next Steps
-                </label>
-                <textarea
-                  rows="3"
-                  placeholder="Summarize conversation discussion, client objections, or requirements..."
-                  value={callNotes}
-                  onChange={(e) => setCallNotes(e.target.value)}
-                  className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white resize-none"
-                ></textarea>
-              </div>
-
-              {callOutcome === 'Deal Completed' && (
-                <div className="p-3 glass-soft border-emerald-400/25 rounded-xl border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-800 dark:text-emerald-300">
-                  🎉 Selecting <strong>Deal Completed</strong> will automatically create a follow-up task for wire transfer verification (${activeLead?.value?.toLocaleString()}).
-                </div>
-              )}
-
-              <div className="flex justify-end space-x-3 pt-2">
-                <button
-                  type="submit"
-                  className="w-full py-3 goldbtn font-semibold rounded-xl transition-all flex items-center justify-center space-x-2"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Save Call Log & Update Lead</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>,
-        document.body
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* Email Compose Modal */}
       {showEmailCompose &&
         createPortal(
-        <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/60 p-4">
-          <div className="my-auto w-full max-w-xl goldpanel overflow-hidden">
-            <div className="goldhead p-6">
-              <h3 className="text-lg font-bold flex items-center gap-2">
-                <Mail className="w-4 h-4" /> Email {activeLead?.name}
-              </h3>
-              <p className="goldhead-sub text-xs mt-0.5">
-                {activeLead?.company} · {activeLead?.country} · {solutionOf(activeLead) || 'no offer tagged'}
-              </p>
-              {activeLead?.owner && (
-                <p className="goldhead-sub text-[11px] opacity-75 mt-1">
-                  Owned by {activeLead.owner}
-                  {activeLead.ownedAt ? ` since ${new Date(activeLead.ownedAt).toLocaleDateString()}` : ''}
+          <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/60 p-4">
+            <div className="my-auto w-full max-w-xl goldpanel overflow-hidden">
+              <div className="goldhead p-6">
+                <h3 className="text-lg font-bold flex items-center gap-2">
+                  <Mail className="w-4 h-4" /> Email {activeLead?.name}
+                </h3>
+                <p className="goldhead-sub text-xs mt-0.5">
+                  {activeLead?.company} · {activeLead?.country} · {solutionOf(activeLead) || 'no offer tagged'}
                 </p>
-              )}
-            </div>
-
-            {minutesSinceLastEmail !== null && minutesSinceLastEmail <= 1440 && (
-              <div className="px-6 py-2 bg-amber-400/10 border-b border-amber-400/25 text-[11px] text-amber-600 dark:text-amber-300">
-                Already emailed {minutesSinceLastEmail <= 1 ? 'less than a minute ago' : `${minutesSinceLastEmail} minutes ago`}. The
-                same subject and wording again this soon usually ends up in spam — change the subject or wait before sending.
-              </div>
-            )}
-
-            {leadReplyCheck && (
-              <div className="px-6 py-2 bg-emerald-400/10 border-b border-emerald-400/25 text-[11px] text-emerald-600 dark:text-emerald-300 flex items-start gap-1.5">
-                <Mail className="w-3.5 h-3.5 mt-px shrink-0" />
-                <span>
-                  <strong>{leadReplyCheck.from || 'This prospect'}</strong> replied
-                  {leadReplyCheck.repliedAt ? ` on ${new Date(leadReplyCheck.repliedAt).toLocaleString()}` : ''}
-                  {leadReplyCheck.subject ? ` about "${leadReplyCheck.subject}"` : ''} — outreach is paused until you
-                  answer them. Sending again needs confirmation.
-                </span>
-              </div>
-            )}
-
-            {leadContactCheck && (
-              <div className="px-6 py-2 bg-amber-400/10 border-b border-amber-400/25 text-[11px] text-amber-600 dark:text-amber-300 flex items-start gap-1.5">
-                <AlertCircle className="w-3.5 h-3.5 mt-px shrink-0" />
-                <span>
-                  <strong>{leadContactCheck.agent}</strong> already wrote to this prospect in the last{' '}
-                  {leadContactCheck.windowHours || 24} hours ({leadContactCheck.label}) — the send will need
-                  confirmation to avoid two agents on one company.
-                </span>
-              </div>
-            )}
-
-            <form onSubmit={handleSendEmail} className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
-                  Template
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {EMAIL_TEMPLATES.map((template) => {
-                    const Icon = template.icon;
-                    const isActive = emailTemplate === template.id;
-                    return (
-                      <button
-                        type="button"
-                        key={template.id}
-                        onClick={() => applyEmailTemplate(template.id)}
-                        className={`p-2.5 rounded-xl text-left transition-all ${
-                          isActive
-                            ? 'accent-pill shadow-sm'
-                            : 'border border-[var(--glass-border)] hover:border-white/20'
-                        }`}
-                      >
-                        <Icon className={`w-3.5 h-3.5 mb-1 ${isActive ? 'text-[var(--accent)]' : 'text-muted'}`} />
-                        <div className="text-[11px] font-semibold">{template.label}</div>
-                        <div className="text-[10px] text-muted">{template.hint}</div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
-                  To <span className="normal-case tracking-normal font-medium">(recipient email)</span>
-                </label>
-                <div className="relative">
-                  <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-                  <input
-                    type="email"
-                    required
-                    value={emailTo}
-                    onChange={(e) => setEmailTo(e.target.value)}
-                    placeholder="name@company.com"
-                    className="w-full pl-9 pr-3 py-2.5 glass-input rounded-xl text-sm"
-                  />
-                </div>
-                {!activeLead?.email && (
-                  <p className="text-[11px] text-amber-500 mt-1.5 flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" />
-                    No email on file for this lead — add one above before sending.
+                {activeLead?.owner && (
+                  <p className="goldhead-sub text-[11px] opacity-75 mt-1">
+                    Owned by {activeLead.owner}
+                    {activeLead.ownedAt ? ` since ${new Date(activeLead.ownedAt).toLocaleDateString()}` : ''}
                   </p>
                 )}
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Subject</label>
-                <input
-                  type="text"
-                  required
-                  value={emailSubject}
-                  onChange={(e) => setEmailSubject(e.target.value)}
-                  className="w-full px-3 py-2.5 glass-input rounded-xl text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
-                  Requirements forms
-                </label>
-                <div className="rounded-xl glass-input p-2.5 space-y-1.5">
-                  {REQUIREMENT_FORM_OPTIONS.map((option) => (
-                    <label key={option.value} className="flex items-center gap-2 text-sm dark:text-white cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={emailRequirements.includes(option.value)}
-                        onChange={() => toggleEmailRequirement(option.value)}
-                        className="accent-blue-600"
-                      />
-                      <span>{option.label}</span>
-                    </label>
-                  ))}
-                </div>
-                <p className="mt-1.5 text-[11px] text-muted leading-relaxed">
-                  Each ticked form travels as its own link, so the customer can answer one per project. Their answers
-                  appear under Requirements, ready for a quote.
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Message</label>
-                <textarea
-                  rows="9"
-                  required
-                  value={emailBody}
-                  onChange={(e) => setEmailBody(e.target.value)}
-                  className="w-full p-3 glass-input rounded-xl text-sm resize-none leading-relaxed"
-                ></textarea>
-              </div>
-
-              <div className="p-3 glass-soft rounded-xl text-[11px] leading-relaxed">
-                <span className="text-muted font-bold uppercase tracking-widest text-[9px] block mb-1.5">
-                  Signature · added automatically
-                </span>
-                Best regards,<br />
-                <strong>{currentUser.name}</strong> · {currentUser.role}<br />
-                Concept IT Solutions — {SIGNATURE_SERVICE_LINE}<br />
-                Our own site: {COMPANY_SITE}
-                {companySignature.optOut && (
-                  <>
-                    <br />
-                    {companySignature.disclosure} {companySignature.optOut}
-                  </>
-                )}
-              </div>
-
-              {emailStatus && (
-                <div
-                  className={`p-3 rounded-xl border text-xs font-medium flex items-start gap-2 ${
-                    emailStatus.type === 'success'
-                      ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
-                      : emailStatus.type === 'warning'
-                        ? 'border-amber-400/30 bg-amber-400/10 text-amber-300'
-                        : 'border-rose-400/30 bg-rose-500/10 text-rose-300'
-                  }`}
-                >
-                  {emailStatus.type === 'success' ? (
-                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-px" />
-                  ) : (
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
-                  )}
-                  <span>{emailStatus.message}</span>
+              {minutesSinceLastEmail !== null && minutesSinceLastEmail <= 1440 && (
+                <div className="px-6 py-2 bg-amber-400/10 border-b border-amber-400/25 text-[11px] text-amber-600 dark:text-amber-300">
+                  Already emailed{' '}
+                  {minutesSinceLastEmail <= 1 ? 'less than a minute ago' : `${minutesSinceLastEmail} minutes ago`}. The
+                  same subject and wording again this soon usually ends up in spam — change the subject or wait before
+                  sending.
                 </div>
               )}
 
-              {sendConflict && (
-                <div className="p-3 rounded-xl border border-amber-400/30 bg-amber-400/10 text-[11px] text-amber-300 space-y-2">
-                  <p>
-                    <strong>{sendConflict.agent}</strong> contacted{' '}
-                    <strong>{sendConflict.to}</strong> on{' '}
-                    {sendConflict.sentAt ? new Date(sendConflict.sentAt).toLocaleString() : 'a recent day'} — matched
-                    by {sendConflict.label}. A second message to the same company is usually a duplicate.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => sendEmail({ confirmSharedContact: true })}
-                    className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-[11px] font-bold"
-                  >
-                    Send anyway
-                  </button>
-                </div>
-              )}
-
-              {replyBlock && (
-                <div className="p-3 rounded-xl border border-emerald-400/30 bg-emerald-400/10 text-[11px] text-emerald-300 space-y-2">
-                  <p>
-                    <strong>{replyBlock.from || 'This prospect'}</strong> replied on{' '}
-                    {replyBlock.repliedAt ? new Date(replyBlock.repliedAt).toLocaleString() : 'a recent day'}
-                    {replyBlock.subject ? ` about "${replyBlock.subject}"` : ''}. Sending now continues outreach after
-                    they answered.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => sendEmail({ confirmRepliedContact: true })}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-[11px] font-bold"
-                  >
-                    Send anyway
-                  </button>
-                </div>
-              )}
-
-              {sendPacing && (
-                <div
-                  title={
-                    sendPacing.resetsAt
-                      ? `Today's allowance resets ${new Date(sendPacing.resetsAt).toLocaleString()} (UTC day). Sends stay capped at ${sendPacing.limit} in any rolling 24 hours; the next slot opens ${sendPacing.rollingResetsAt ? new Date(sendPacing.rollingResetsAt).toLocaleString() : 'when older sends leave the window'}.`
-                      : undefined
-                  }
-                  className={`p-3 rounded-xl border text-[11px] font-medium flex items-start gap-2 ${ 
-                    sendPacing.unavailable || sendPacingBlocked
-                      ? 'border-amber-400/30 bg-amber-400/10 text-amber-300'
-                      : 'border-[var(--glass-border)] bg-white/[0.03] text-muted'
-                  }`}
-                >
-                  <Clock className="w-4 h-4 shrink-0 mt-px" />
+              {leadReplyCheck && (
+                <div className="px-6 py-2 bg-emerald-400/10 border-b border-emerald-400/25 text-[11px] text-emerald-600 dark:text-emerald-300 flex items-start gap-1.5">
+                  <Mail className="w-3.5 h-3.5 mt-px shrink-0" />
                   <span>
-                    {sendPacing.unavailable ? (
-                      'Send limiter unavailable — sending is paused to protect the shared mailbox.'
-                    ) : sendPacing.remaining <= 0 ? (
-                      sendPacing.rollingRemaining <= 0 && sendPacing.used < sendPacing.limit ? (
-                        <>
-                          Rolling 24-hour cap reached: <strong>{sendPacing.rollingUsed}</strong> of {sendPacing.limit}{' '}
-                          sends in the last 24 hours
-                          {sendPacing.warmup?.active ? ` (warm-up day ${sendPacing.warmup.day})` : ''}. Next slot{' '}
-                          {sendPacing.rollingResetsAt
-                            ? new Date(sendPacing.rollingResetsAt).toLocaleString()
-                            : 'when older sends leave the window'}
-                          {` · ${sendPacing.used} of ${sendPacing.limit} sent today`}.
-                        </>
-                      ) : (
-                        <>
-                          Daily limit reached: <strong>{sendPacing.used}</strong> of {sendPacing.limit} sent today
-                          {sendPacing.warmup?.active ? ` (warm-up day ${sendPacing.warmup.day})` : ''}. Sends also
-                          stay capped at {sendPacing.limit} in any rolling 24 hours; next slot{' '}
-                          {sendPacing.rollingResetsAt
-                            ? new Date(sendPacing.rollingResetsAt).toLocaleString()
-                            : 'when older sends leave the window'}.
-                        </>
-                      )
-                    ) : (
-                      <>
-                        <strong>{sendPacing.used}</strong> of {sendPacing.limit} sent today
-                        {sendPacing.warmup?.active ? ` · warm-up day ${sendPacing.warmup.day}` : ''}
-                        {` · ${sendPacing.remaining} left · ${sendPacing.rollingUsed || 0} in the last 24h · one message every ${sendPacing.minGapSeconds}s`}
-                        {pacingWaitSeconds > 0 ? ` · next in ${pacingWaitSeconds}s` : ''}
-                      </>
-                    )}
+                    <strong>{leadReplyCheck.from || 'This prospect'}</strong> replied
+                    {leadReplyCheck.repliedAt ? ` on ${new Date(leadReplyCheck.repliedAt).toLocaleString()}` : ''}
+                    {leadReplyCheck.subject ? ` about "${leadReplyCheck.subject}"` : ''} — outreach is paused until you
+                    answer them. Sending again needs confirmation.
                   </span>
                 </div>
               )}
 
-              <p className="text-[11px] text-muted">
-                Sent through your Gmail account from Concept IT Solutions, and recorded in the delivery log on this screen.
-              </p>
+              {leadContactCheck && (
+                <div className="px-6 py-2 bg-amber-400/10 border-b border-amber-400/25 text-[11px] text-amber-600 dark:text-amber-300 flex items-start gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 mt-px shrink-0" />
+                  <span>
+                    <strong>{leadContactCheck.agent}</strong> already wrote to this prospect in the last{' '}
+                    {leadContactCheck.windowHours || 24} hours ({leadContactCheck.label}) — the send will need
+                    confirmation to avoid two agents on one company.
+                  </span>
+                </div>
+              )}
 
-              <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-[var(--glass-border)]">
-                <button
-                  type="button"
-                  onClick={() => setShowEmailCompose(false)}
-                  className="px-4 py-2.5 glass-soft rounded-xl text-sm font-medium hover:border-white/25 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="px-4 py-2.5 glass-soft rounded-xl text-sm font-medium hover:border-white/25 transition-colors flex items-center space-x-2"
-                >
-                  {emailCopied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-                  <span>{emailCopied ? 'Copied' : 'Copy draft'}</span>
-                </button>
-                <button
-                  type="submit"
-                  disabled={!emailTo.trim() || emailSending || sendPacingBlocked}
-                  title={
-                    sendPacingBlocked
-                      ? sendPacing?.unavailable
-                        ? 'Sending is paused while the send limiter is unavailable'
-                        : sendPacing?.remaining <= 0
-                          ? 'The shared mailbox has used its daily allowance'
-                          : `The mailbox sends one message every ${sendPacing?.minGapSeconds || 30}s`
-                      : undefined
-                  }
-                  className="px-5 py-2.5 goldbtn font-semibold rounded-xl transition-all flex items-center space-x-2 text-sm"
-                >
-                  <Send className={`w-4 h-4 ${emailSending ? 'animate-pulse' : ''}`} />
-                  <span>{emailSending ? 'Sending…' : 'Send email'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>,
-        document.body
-      )}
+              <form onSubmit={handleSendEmail} className="p-6 space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                    Template
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {EMAIL_TEMPLATES.map((template) => {
+                      const Icon = template.icon;
+                      const isActive = emailTemplate === template.id;
+                      return (
+                        <button
+                          type="button"
+                          key={template.id}
+                          onClick={() => applyEmailTemplate(template.id)}
+                          className={`p-2.5 rounded-xl text-left transition-all ${
+                            isActive
+                              ? 'accent-pill shadow-sm'
+                              : 'border border-[var(--glass-border)] hover:border-white/20'
+                          }`}
+                        >
+                          <Icon className={`w-3.5 h-3.5 mb-1 ${isActive ? 'text-[var(--accent)]' : 'text-muted'}`} />
+                          <div className="text-[11px] font-semibold">{template.label}</div>
+                          <div className="text-[10px] text-muted">{template.hint}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                    To <span className="normal-case tracking-normal font-medium">(recipient email)</span>
+                  </label>
+                  <div className="relative">
+                    <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
+                    <input
+                      type="email"
+                      required
+                      value={emailTo}
+                      onChange={(e) => setEmailTo(e.target.value)}
+                      placeholder="name@company.com"
+                      className="w-full pl-9 pr-3 py-2.5 glass-input rounded-xl text-sm"
+                    />
+                  </div>
+                  {!activeLead?.email && (
+                    <p className="text-[11px] text-amber-500 mt-1.5 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" />
+                      No email on file for this lead — add one above before sending.
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                    Subject
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={emailSubject}
+                    onChange={(e) => setEmailSubject(e.target.value)}
+                    className="w-full px-3 py-2.5 glass-input rounded-xl text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                    Requirements forms
+                  </label>
+                  <div className="rounded-xl glass-input p-2.5 space-y-1.5">
+                    {REQUIREMENT_FORM_OPTIONS.map((option) => (
+                      <label
+                        key={option.value}
+                        className="flex items-center gap-2 text-sm dark:text-white cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={emailRequirements.includes(option.value)}
+                          onChange={() => toggleEmailRequirement(option.value)}
+                          className="accent-blue-600"
+                        />
+                        <span>{option.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-muted leading-relaxed">
+                    Each ticked form travels as its own link, so the customer can answer one per project. Their answers
+                    appear under Requirements, ready for a quote.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                    Message
+                  </label>
+                  <textarea
+                    rows="9"
+                    required
+                    value={emailBody}
+                    onChange={(e) => setEmailBody(e.target.value)}
+                    className="w-full p-3 glass-input rounded-xl text-sm resize-none leading-relaxed"
+                  ></textarea>
+                </div>
+
+                <div className="p-3 glass-soft rounded-xl text-[11px] leading-relaxed">
+                  <span className="text-muted font-bold uppercase tracking-widest text-[9px] block mb-1.5">
+                    Signature · added automatically
+                  </span>
+                  Best regards,
+                  <br />
+                  <strong>{currentUser.name}</strong> · {currentUser.role}
+                  <br />
+                  Concept IT Solutions — {SIGNATURE_SERVICE_LINE}
+                  <br />
+                  Our own site: {COMPANY_SITE}
+                  {companySignature.optOut && (
+                    <>
+                      <br />
+                      {companySignature.disclosure} {companySignature.optOut}
+                    </>
+                  )}
+                </div>
+
+                {emailStatus && (
+                  <div
+                    className={`p-3 rounded-xl border text-xs font-medium flex items-start gap-2 ${
+                      emailStatus.type === 'success'
+                        ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
+                        : emailStatus.type === 'warning'
+                          ? 'border-amber-400/30 bg-amber-400/10 text-amber-300'
+                          : 'border-rose-400/30 bg-rose-500/10 text-rose-300'
+                    }`}
+                  >
+                    {emailStatus.type === 'success' ? (
+                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-px" />
+                    ) : (
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
+                    )}
+                    <span>{emailStatus.message}</span>
+                  </div>
+                )}
+
+                {sendConflict && (
+                  <div className="p-3 rounded-xl border border-amber-400/30 bg-amber-400/10 text-[11px] text-amber-300 space-y-2">
+                    <p>
+                      <strong>{sendConflict.agent}</strong> contacted <strong>{sendConflict.to}</strong> on{' '}
+                      {sendConflict.sentAt ? new Date(sendConflict.sentAt).toLocaleString() : 'a recent day'} — matched
+                      by {sendConflict.label}. A second message to the same company is usually a duplicate.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => sendEmail({ confirmSharedContact: true })}
+                      className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-[11px] font-bold"
+                    >
+                      Send anyway
+                    </button>
+                  </div>
+                )}
+
+                {replyBlock && (
+                  <div className="p-3 rounded-xl border border-emerald-400/30 bg-emerald-400/10 text-[11px] text-emerald-300 space-y-2">
+                    <p>
+                      <strong>{replyBlock.from || 'This prospect'}</strong> replied on{' '}
+                      {replyBlock.repliedAt ? new Date(replyBlock.repliedAt).toLocaleString() : 'a recent day'}
+                      {replyBlock.subject ? ` about "${replyBlock.subject}"` : ''}. Sending now continues outreach after
+                      they answered.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => sendEmail({ confirmRepliedContact: true })}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-[11px] font-bold"
+                    >
+                      Send anyway
+                    </button>
+                  </div>
+                )}
+
+                {sendPacing && (
+                  <div
+                    title={
+                      sendPacing.resetsAt
+                        ? `Today's allowance resets ${new Date(sendPacing.resetsAt).toLocaleString()} (UTC day). Sends stay capped at ${sendPacing.limit} in any rolling 24 hours; the next slot opens ${sendPacing.rollingResetsAt ? new Date(sendPacing.rollingResetsAt).toLocaleString() : 'when older sends leave the window'}.`
+                        : undefined
+                    }
+                    className={`p-3 rounded-xl border text-[11px] font-medium flex items-start gap-2 ${
+                      sendPacing.unavailable || sendPacingBlocked
+                        ? 'border-amber-400/30 bg-amber-400/10 text-amber-300'
+                        : 'border-[var(--glass-border)] bg-white/[0.03] text-muted'
+                    }`}
+                  >
+                    <Clock className="w-4 h-4 shrink-0 mt-px" />
+                    <span>
+                      {sendPacing.unavailable ? (
+                        'Send limiter unavailable — sending is paused to protect the shared mailbox.'
+                      ) : sendPacing.remaining <= 0 ? (
+                        sendPacing.rollingRemaining <= 0 && sendPacing.used < sendPacing.limit ? (
+                          <>
+                            Rolling 24-hour cap reached: <strong>{sendPacing.rollingUsed}</strong> of {sendPacing.limit}{' '}
+                            sends in the last 24 hours
+                            {sendPacing.warmup?.active ? ` (warm-up day ${sendPacing.warmup.day})` : ''}. Next slot{' '}
+                            {sendPacing.rollingResetsAt
+                              ? new Date(sendPacing.rollingResetsAt).toLocaleString()
+                              : 'when older sends leave the window'}
+                            {` · ${sendPacing.used} of ${sendPacing.limit} sent today`}.
+                          </>
+                        ) : (
+                          <>
+                            Daily limit reached: <strong>{sendPacing.used}</strong> of {sendPacing.limit} sent today
+                            {sendPacing.warmup?.active ? ` (warm-up day ${sendPacing.warmup.day})` : ''}. Sends also
+                            stay capped at {sendPacing.limit} in any rolling 24 hours; next slot{' '}
+                            {sendPacing.rollingResetsAt
+                              ? new Date(sendPacing.rollingResetsAt).toLocaleString()
+                              : 'when older sends leave the window'}
+                            .
+                          </>
+                        )
+                      ) : (
+                        <>
+                          <strong>{sendPacing.used}</strong> of {sendPacing.limit} sent today
+                          {sendPacing.warmup?.active ? ` · warm-up day ${sendPacing.warmup.day}` : ''}
+                          {` · ${sendPacing.remaining} left · ${sendPacing.rollingUsed || 0} in the last 24h · one message every ${sendPacing.minGapSeconds}s`}
+                          {pacingWaitSeconds > 0 ? ` · next in ${pacingWaitSeconds}s` : ''}
+                        </>
+                      )}
+                    </span>
+                  </div>
+                )}
+
+                <p className="text-[11px] text-muted">
+                  Sent through your Gmail account from Concept IT Solutions, and recorded in the delivery log on this
+                  screen.
+                </p>
+
+                <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-[var(--glass-border)]">
+                  <button
+                    type="button"
+                    onClick={() => setShowEmailCompose(false)}
+                    className="px-4 py-2.5 glass-soft rounded-xl text-sm font-medium hover:border-white/25 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="px-4 py-2.5 glass-soft rounded-xl text-sm font-medium hover:border-white/25 transition-colors flex items-center space-x-2"
+                  >
+                    {emailCopied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                    <span>{emailCopied ? 'Copied' : 'Copy draft'}</span>
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={!emailTo.trim() || emailSending || sendPacingBlocked}
+                    title={
+                      sendPacingBlocked
+                        ? sendPacing?.unavailable
+                          ? 'Sending is paused while the send limiter is unavailable'
+                          : sendPacing?.remaining <= 0
+                            ? 'The shared mailbox has used its daily allowance'
+                            : `The mailbox sends one message every ${sendPacing?.minGapSeconds || 30}s`
+                        : undefined
+                    }
+                    className="px-5 py-2.5 goldbtn font-semibold rounded-xl transition-all flex items-center space-x-2 text-sm"
+                  >
+                    <Send className={`w-4 h-4 ${emailSending ? 'animate-pulse' : ''}`} />
+                    <span>{emailSending ? 'Sending…' : 'Send email'}</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* Every WhatsApp contact is stored with its conversation screenshots. Its own overlay is
           portalled for the same reason: this tab is inside a transformed wrapper */}

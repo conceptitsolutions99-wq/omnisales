@@ -44,8 +44,8 @@ export default function ForcePasswordChange({ user, onChanged, onSignOut }) {
           </div>
           <h2 className="text-lg font-bold text-[var(--text-primary)]">Choose your own password</h2>
           <p className="text-[12px] text-muted mt-1">
-            {user?.name || 'Your account'} is still using the temporary password from your administrator.
-            Replace it to open the workspace.
+            {user?.name || 'Your account'} is still using the temporary password from your administrator. Replace it to
+            open the workspace.
           </p>
         </div>
 

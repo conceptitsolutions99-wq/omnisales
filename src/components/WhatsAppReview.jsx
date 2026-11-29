@@ -86,7 +86,9 @@ export default function WhatsAppReview({ open, onClose, currentUser }) {
             <div>
               <h2 className="text-[15px] font-bold text-[var(--text-primary)] leading-tight">
                 WhatsApp proof review
-                <span className="ml-2 text-[11px] font-semibold text-muted">{proofs.length} contact{proofs.length === 1 ? '' : 's'}</span>
+                <span className="ml-2 text-[11px] font-semibold text-muted">
+                  {proofs.length} contact{proofs.length === 1 ? '' : 's'}
+                </span>
               </h2>
               <p className="text-[11px] text-muted">
                 Every WhatsApp contact with a customer, with the screenshots the employee attached
@@ -119,7 +121,9 @@ export default function WhatsAppReview({ open, onClose, currentUser }) {
             className="px-3 py-2 glass-input rounded-xl text-xs dark:text-white"
           >
             {agents.map((agent) => (
-              <option key={agent} value={agent}>{agent === 'All' ? 'All employees' : agent}</option>
+              <option key={agent} value={agent}>
+                {agent === 'All' ? 'All employees' : agent}
+              </option>
             ))}
           </select>
           <input
@@ -139,7 +143,9 @@ export default function WhatsAppReview({ open, onClose, currentUser }) {
         )}
 
         <div className="p-3 sm:p-4 space-y-2 max-h-[65vh] overflow-y-auto">
-          {loading && proofs.length === 0 && <p className="text-center py-10 text-sm text-muted">Loading WhatsApp proofs…</p>}
+          {loading && proofs.length === 0 && (
+            <p className="text-center py-10 text-sm text-muted">Loading WhatsApp proofs…</p>
+          )}
 
           {!loading && visible.length === 0 && (
             <p className="text-center py-10 text-sm text-muted">
@@ -168,11 +174,19 @@ export default function WhatsAppReview({ open, onClose, currentUser }) {
                     )}
                   </div>
                   <div className="flex items-center gap-3 mt-1 text-[11px] text-muted flex-wrap">
-                    <span className="inline-flex items-center gap-1"><User className="w-3 h-3" />{proof.agent || 'Unknown employee'}</span>
-                    <span className="inline-flex items-center gap-1"><Camera className="w-3 h-3" />{proof.imageCount} screenshot{proof.imageCount === 1 ? '' : 's'}</span>
+                    <span className="inline-flex items-center gap-1">
+                      <User className="w-3 h-3" />
+                      {proof.agent || 'Unknown employee'}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Camera className="w-3 h-3" />
+                      {proof.imageCount} screenshot{proof.imageCount === 1 ? '' : 's'}
+                    </span>
                     <span>{timeAgo(proof.createdAt)}</span>
                   </div>
-                  {proof.note && <p className="mt-1.5 text-[11px] text-[var(--text-secondary)] line-clamp-2">{proof.note}</p>}
+                  {proof.note && (
+                    <p className="mt-1.5 text-[11px] text-[var(--text-secondary)] line-clamp-2">{proof.note}</p>
+                  )}
                 </div>
                 <span className="text-[11px] font-semibold text-emerald-500 shrink-0">
                   {openingId === proof.id ? 'Opening…' : 'Review'}
@@ -184,7 +198,10 @@ export default function WhatsAppReview({ open, onClose, currentUser }) {
       </div>
 
       {selected && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4" onClick={() => setSelected(null)}>
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4"
+          onClick={() => setSelected(null)}
+        >
           <div className="w-full max-w-3xl glass-strong overflow-hidden" onClick={(event) => event.stopPropagation()}>
             <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-white/10">
               <div className="min-w-0">
@@ -214,7 +231,9 @@ export default function WhatsAppReview({ open, onClose, currentUser }) {
             </div>
 
             {selected.note && (
-              <p className="px-5 py-2 text-[11px] text-[var(--text-secondary)] border-t border-white/10">{selected.note}</p>
+              <p className="px-5 py-2 text-[11px] text-[var(--text-secondary)] border-t border-white/10">
+                {selected.note}
+              </p>
             )}
 
             <div className="flex gap-2 p-3 overflow-x-auto border-t border-white/10">

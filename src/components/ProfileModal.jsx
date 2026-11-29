@@ -35,7 +35,9 @@ export default function ProfileModal({ user, onClose, onSaved }) {
             <h3 className="text-base font-bold flex items-center gap-2">
               <UserRound className="w-4 h-4" /> My profile
             </h3>
-            <p className="goldhead-sub text-xs mt-0.5">{user.email} · {user.role}</p>
+            <p className="goldhead-sub text-xs mt-0.5">
+              {user.email} · {user.role}
+            </p>
           </div>
           <button type="button" onClick={onClose} className="text-black/45 hover:text-black" title="Close">
             <X className="w-4 h-4" />
@@ -74,7 +76,8 @@ export default function ProfileModal({ user, onClose, onSaved }) {
               className="w-full px-3 py-2.5 glass-input rounded-xl text-sm"
             />
             <p className="text-[11px] text-muted mt-1.5">
-              Printed under your name in emails, e.g. Founder or Account Manager. Leave it blank to use your role, {user.role}.
+              Printed under your name in emails, e.g. Founder or Account Manager. Leave it blank to use your role,{' '}
+              {user.role}.
             </p>
           </div>
 
@@ -92,11 +95,7 @@ export default function ProfileModal({ user, onClose, onSaved }) {
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-4 py-2 rounded-xl text-sm font-semibold goldbtn"
-            >
+            <button type="submit" disabled={saving} className="px-4 py-2 rounded-xl text-sm font-semibold goldbtn">
               {saving ? 'Saving…' : 'Save profile'}
             </button>
           </div>

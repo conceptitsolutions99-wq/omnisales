@@ -53,8 +53,8 @@ export default function PublicRequirementPage({ token }) {
             </div>
           </div>
           <p className="text-[12px] text-muted mb-5">
-            Tick the boxes for what you want. Unticked items are not part of the order — and you can send the
-            form again if you change your mind.
+            Tick the boxes for what you want. Unticked items are not part of the order — and you can send the form again
+            if you change your mind.
           </p>
 
           {state.loading && (

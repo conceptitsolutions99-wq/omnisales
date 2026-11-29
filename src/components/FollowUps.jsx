@@ -36,7 +36,7 @@ export default function FollowUps({ followups, setFollowups, leads, currentUser 
   }, [isModalOpen]);
 
   const handleStatusChange = (id, newStatus) => {
-    const updated = followups.map(f => {
+    const updated = followups.map((f) => {
       if (f.id === id) {
         return { ...f, status: newStatus };
       }
@@ -47,7 +47,7 @@ export default function FollowUps({ followups, setFollowups, leads, currentUser 
 
   const handleAddFollowup = (e) => {
     e.preventDefault();
-    const selectedLead = leads.find(l => l.id === Number(newFollowup.leadId));
+    const selectedLead = leads.find((l) => l.id === Number(newFollowup.leadId));
     if (!selectedLead) return;
 
     const followupToAdd = {
@@ -68,7 +68,7 @@ export default function FollowUps({ followups, setFollowups, leads, currentUser 
   };
 
   // Role-based filtering: Admin sees all, employees see only their own assigned follow-ups
-  const filteredFollowups = followups.filter(f => {
+  const filteredFollowups = followups.filter((f) => {
     const isAdmin = currentUser.role === 'Admin' || currentUser.permissions.admin;
     const assignedEmail = String(f.assignedToEmail || '').toLowerCase();
     const isAssignedToUser = assignedEmail
@@ -143,12 +143,17 @@ export default function FollowUps({ followups, setFollowups, leads, currentUser 
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                    item.status === 'Pending Transfer' ? 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300' :
-                    item.status === 'Completed' ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' :
-                    item.status === 'Cancelled' ? 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300' :
-                    'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
-                  }`}>
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+                      item.status === 'Pending Transfer'
+                        ? 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300'
+                        : item.status === 'Completed'
+                          ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+                          : item.status === 'Cancelled'
+                            ? 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                            : 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
+                    }`}
+                  >
                     {item.status}
                   </span>
                   <span className="text-xs font-mono font-bold text-[var(--text-primary)]/80">
@@ -178,9 +183,7 @@ export default function FollowUps({ followups, setFollowups, leads, currentUser 
                   </div>
                 </div>
 
-                <p className="text-xs text-[var(--text-secondary)] italic">
-                  "{item.notes}"
-                </p>
+                <p className="text-xs text-[var(--text-secondary)] italic">"{item.notes}"</p>
               </div>
 
               {/* Status Action Buttons */}
@@ -208,87 +211,99 @@ export default function FollowUps({ followups, setFollowups, leads, currentUser 
           <div className="fixed inset-0 z-[60] overflow-y-auto bg-black/70 p-4">
             <div className="flex min-h-full items-start justify-center">
               <div className="my-2 w-full max-w-md overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl">
-            <div className="p-6 border-b border-[var(--glass-border)] bg-gradient-to-r from-amber-600 to-orange-600 text-white">
-              <h3 className="text-lg font-bold">Schedule Customer Follow-up</h3>
-              <p className="text-xs text-amber-100 mt-0.5">Assign callback or money transfer task</p>
-            </div>
-
-            <form onSubmit={handleAddFollowup} className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Select Lead *</label>
-                <select
-                  value={newFollowup.leadId}
-                  onChange={(e) => setNewFollowup({...newFollowup, leadId: e.target.value})}
-                  className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
-                >
-                  {leads.map((lead) => (
-                    <option key={lead.id} value={lead.id}>{lead.name} — {lead.company}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Task Type</label>
-                  <select
-                    value={newFollowup.type}
-                    onChange={(e) => setNewFollowup({...newFollowup, type: e.target.value})}
-                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
-                  >
-                    <option value="Payment Transfer">Payment Transfer</option>
-                    <option value="Call Back">Call Back</option>
-                    <option value="Quote Review">Quote Review</option>
-                  </select>
+                <div className="p-6 border-b border-[var(--glass-border)] bg-gradient-to-r from-amber-600 to-orange-600 text-white">
+                  <h3 className="text-lg font-bold">Schedule Customer Follow-up</h3>
+                  <p className="text-xs text-amber-100 mt-0.5">Assign callback or money transfer task</p>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Initial Status</label>
-                  <select
-                    value={newFollowup.status}
-                    onChange={(e) => setNewFollowup({...newFollowup, status: e.target.value})}
-                    className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
-                  >
-                    <option value="Pending Transfer">Pending Transfer</option>
-                    <option value="Scheduled">Scheduled</option>
-                  </select>
-                </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Scheduled Date & Time</label>
-                <input
-                  type="datetime-local"
-                  value={newFollowup.scheduledDate}
-                  onChange={(e) => setNewFollowup({...newFollowup, scheduledDate: e.target.value})}
-                  className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
-                />
-              </div>
+                <form onSubmit={handleAddFollowup} className="p-6 space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                      Select Lead *
+                    </label>
+                    <select
+                      value={newFollowup.leadId}
+                      onChange={(e) => setNewFollowup({ ...newFollowup, leadId: e.target.value })}
+                      className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                    >
+                      {leads.map((lead) => (
+                        <option key={lead.id} value={lead.id}>
+                          {lead.name} — {lead.company}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Follow-up Notes</label>
-                <textarea
-                  rows="3"
-                  value={newFollowup.notes}
-                  onChange={(e) => setNewFollowup({...newFollowup, notes: e.target.value})}
-                  className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white resize-none"
-                ></textarea>
-              </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                        Task Type
+                      </label>
+                      <select
+                        value={newFollowup.type}
+                        onChange={(e) => setNewFollowup({ ...newFollowup, type: e.target.value })}
+                        className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                      >
+                        <option value="Payment Transfer">Payment Transfer</option>
+                        <option value="Call Back">Call Back</option>
+                        <option value="Quote Review">Quote Review</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                        Initial Status
+                      </label>
+                      <select
+                        value={newFollowup.status}
+                        onChange={(e) => setNewFollowup({ ...newFollowup, status: e.target.value })}
+                        className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                      >
+                        <option value="Pending Transfer">Pending Transfer</option>
+                        <option value="Scheduled">Scheduled</option>
+                      </select>
+                    </div>
+                  </div>
 
-              <div className="flex justify-end space-x-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 glass-soft text-[var(--text-primary)]/80 rounded-xl text-sm font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-medium shadow-md"
-                >
-                  Create Task
-                </button>
-              </div>
-            </form>
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                      Scheduled Date & Time
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={newFollowup.scheduledDate}
+                      onChange={(e) => setNewFollowup({ ...newFollowup, scheduledDate: e.target.value })}
+                      className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                      Follow-up Notes
+                    </label>
+                    <textarea
+                      rows="3"
+                      value={newFollowup.notes}
+                      onChange={(e) => setNewFollowup({ ...newFollowup, notes: e.target.value })}
+                      className="w-full p-2.5 glass-input rounded-xl text-sm dark:text-white resize-none"
+                    ></textarea>
+                  </div>
+
+                  <div className="flex justify-end space-x-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsModalOpen(false)}
+                      className="px-4 py-2 glass-soft text-[var(--text-primary)]/80 rounded-xl text-sm font-medium"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-medium shadow-md"
+                    >
+                      Create Task
+                    </button>
+                  </div>
+                </form>
               </div>
             </div>
           </div>,

@@ -12,10 +12,7 @@ import { leadPhoneFor } from './manual-phone.mjs';
 const JSON_HEADERS = { Accept: 'application/json' };
 
 // osm.ch only carries Swiss data, so it is deliberately excluded
-const OVERPASS_ENDPOINTS = [
-  'https://overpass-api.de/api/interpreter',
-  'https://lz4.overpass-api.de/api/interpreter'
-];
+const OVERPASS_ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://lz4.overpass-api.de/api/interpreter'];
 
 // The public Overpass instances regularly take 15–25s for a city-sized query, so a short ceiling
 // abandoned searches that would have succeeded and pushed every request onto the paid provider.
@@ -227,11 +224,15 @@ const mapOverpassLead = (element, fallbackCity, country) => {
 };
 
 const askOverpass = async (endpoint, query) => {
-  const response = await requestWithTimeout(endpoint, {
-    method: 'POST',
-    headers: { ...JSON_HEADERS, 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: `data=${encodeURIComponent(query)}`
-  }, OVERPASS_TIMEOUT_MS);
+  const response = await requestWithTimeout(
+    endpoint,
+    {
+      method: 'POST',
+      headers: { ...JSON_HEADERS, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `data=${encodeURIComponent(query)}`
+    },
+    OVERPASS_TIMEOUT_MS
+  );
 
   if ([429, 502, 503, 504].includes(response.status)) {
     throw new Error('The map service is busy right now. Please try again in a minute.');
@@ -372,7 +373,17 @@ const isAlreadySaved = (place, knownIds, knownPlaces, knownPhones) => {
   );
 };
 
-const searchWithGeoapify = async ({ city, category, limit, country, bbox, offset = 0, knownIds, knownPlaces, knownPhones }) => {
+const searchWithGeoapify = async ({
+  city,
+  category,
+  limit,
+  country,
+  bbox,
+  offset = 0,
+  knownIds,
+  knownPlaces,
+  knownPhones
+}) => {
   if (!GEOAPIFY_KEY) return [];
 
   const area = bbox || (await geocodeWithGeoapify(city, country));
@@ -458,44 +469,51 @@ const searchWithGeoapify = async ({ city, category, limit, country, bbox, offset
     return Boolean(email) || hasReachableNumber(phone);
   };
 
-  const leads = expanded
-    .filter(reachable)
-    .map((place) => {
+  const leads = expanded.filter(reachable).map((place) => {
     const raw = rawTags(place);
     const mobile = String(raw.mobile || raw['contact:mobile'] || '');
     const whatsapp = String(raw['contact:whatsapp'] || raw.whatsapp || '');
     const phone = place.contact?.phone || raw.phone || raw['contact:phone'] || mobile || whatsapp || '';
     const leadCountry = country || countryFromCode(place.country_code);
     return {
-    id: `geoapify-${place.place_id || place.formatted}`,
-    name: place.name || place.address_line1 || 'Unnamed business',
-    company: place.name || place.address_line1 || 'Unnamed business',
-    phone: leadPhoneFor(phone, leadCountry),
-    displayPhone: phone || 'No phone on file',
-    mobile: leadPhoneFor(mobile, leadCountry),
-    whatsapp: leadPhoneFor(whatsapp, leadCountry),
-    email: place.contact?.email || raw.email || raw['contact:email'] || '',
-    website: place.website || '',
-    facebook: place.contact?.facebook || raw['contact:facebook'] || '',
-    instagram: place.contact?.instagram || raw['contact:instagram'] || '',
-    address: [place.address_line1, place.address_line2].filter(Boolean).join(', '),
-    country: leadCountry,
-    region: place.city || place.state || city,
-    size: 'Unknown',
-    solution: '',
-    status: 'New',
-    value: 0,
-    notes: `Verified listing via Geoapify${place.website ? ' · website on file' : ' · no website listed'}${whatsapp || mobile ? ' · mobile/WhatsApp number on file' : ''}`,
-    createdAt: new Date().toISOString().split('T')[0],
-    lat: place.lat ?? null,
-    lon: place.lon ?? null
+      id: `geoapify-${place.place_id || place.formatted}`,
+      name: place.name || place.address_line1 || 'Unnamed business',
+      company: place.name || place.address_line1 || 'Unnamed business',
+      phone: leadPhoneFor(phone, leadCountry),
+      displayPhone: phone || 'No phone on file',
+      mobile: leadPhoneFor(mobile, leadCountry),
+      whatsapp: leadPhoneFor(whatsapp, leadCountry),
+      email: place.contact?.email || raw.email || raw['contact:email'] || '',
+      website: place.website || '',
+      facebook: place.contact?.facebook || raw['contact:facebook'] || '',
+      instagram: place.contact?.instagram || raw['contact:instagram'] || '',
+      address: [place.address_line1, place.address_line2].filter(Boolean).join(', '),
+      country: leadCountry,
+      region: place.city || place.state || city,
+      size: 'Unknown',
+      solution: '',
+      status: 'New',
+      value: 0,
+      notes: `Verified listing via Geoapify${place.website ? ' · website on file' : ' · no website listed'}${whatsapp || mobile ? ' · mobile/WhatsApp number on file' : ''}`,
+      createdAt: new Date().toISOString().split('T')[0],
+      lat: place.lat ?? null,
+      lon: place.lon ?? null
     };
-    });
+  });
 
   return { leads, skippedKnown, skippedNonProspects, hadResults: places.length > 0 };
 };
 
-export async function searchLeads({ city, category = 'offices', limit = 30, country = '', offset = 0, knownIds, knownPlaces, knownPhones }) {
+export async function searchLeads({
+  city,
+  category = 'offices',
+  limit = 30,
+  country = '',
+  offset = 0,
+  knownIds,
+  knownPlaces,
+  knownPhones
+}) {
   const bbox = await geocodeCity(city, country);
   const resolvedCountry = country || countryFromLabel(bbox?.label);
   const areaLimited = Boolean(bbox?.limited);

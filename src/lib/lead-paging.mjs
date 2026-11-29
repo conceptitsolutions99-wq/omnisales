@@ -20,8 +20,7 @@ export const sortNewestFirst = (leads = []) => [...leads].sort((a, b) => leadTim
 export const pageCountFor = (total) => Math.max(1, Math.ceil(Math.max(0, total) / LEADS_PER_PAGE));
 
 // A filter can shrink the list under the page the table is on, and the page follows the list
-export const clampPage = (page, pageCount) =>
-  Math.min(Math.max(1, Number(page) || 1), Math.max(1, pageCount));
+export const clampPage = (page, pageCount) => Math.min(Math.max(1, Number(page) || 1), Math.max(1, pageCount));
 
 export const pageSlice = (leads = [], page = 1) => {
   const current = clampPage(page, pageCountFor(leads.length));

@@ -54,8 +54,7 @@ export const windowFromNominatim = (results) => {
 // Without format=json Geoapify answers a GeoJSON FeatureCollection, which has no `results`:
 // reading only that shape silently returned nothing and left every US search empty. Both shapes
 // are accepted, so a change on their side cannot break the fallback again.
-export const firstGeoapifyResult = (data) =>
-  data?.results?.[0] || data?.features?.[0]?.properties || null;
+export const firstGeoapifyResult = (data) => data?.results?.[0] || data?.features?.[0]?.properties || null;
 
 export const windowFromGeoapify = (result) => {
   const box = result?.bbox;

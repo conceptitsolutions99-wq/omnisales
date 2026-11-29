@@ -131,15 +131,13 @@ export default function RepliesPanel({
                   <p className="mt-1 text-[13px] text-[var(--text-secondary)] truncate" title={reply.subject}>
                     {reply.subject || '(no subject)'}
                   </p>
-                  {reply.leadName && (
-                    <p className="mt-0.5 text-[11px] text-muted">Lead: {reply.leadName}</p>
-                  )}
+                  {reply.leadName && <p className="mt-0.5 text-[11px] text-muted">Lead: {reply.leadName}</p>}
                   {!reply.matched && (
                     <p className="mt-1 flex items-start gap-1.5 text-[11px] text-amber-300">
                       <AlertTriangle className="w-3 h-3 shrink-0 mt-px" />
                       <span>
-                        Not an answer to an outreach email we sent, so the lead's status stays as it was and outreach
-                        to it is not paused.
+                        Not an answer to an outreach email we sent, so the lead's status stays as it was and outreach to
+                        it is not paused.
                       </span>
                     </p>
                   )}

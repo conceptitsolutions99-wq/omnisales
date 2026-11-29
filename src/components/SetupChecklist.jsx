@@ -105,9 +105,7 @@ const Row = ({ icon: Icon, title, description, status, fix }) => (
           {status.detail && (
             <p className="text-[11px] mt-1 text-[var(--text-secondary)] break-words">{status.detail}</p>
           )}
-          {status.state === 'missing' && fix && (
-            <p className="text-[11px] mt-1.5 text-amber-300/90">{fix}</p>
-          )}
+          {status.state === 'missing' && fix && <p className="text-[11px] mt-1.5 text-amber-300/90">{fix}</p>}
         </div>
       </div>
       <StatusPill state={status.state} />

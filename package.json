@@ -9,7 +9,9 @@
     "start": "node server.js",
     "lint": "oxlint",
     "test": "node --test tests/delivery-log.test.js tests/send-pacing.test.js tests/reply-attribution.test.js tests/session-invalidation.test.js tests/signin-failures.test.js tests/signin-timeout.test.js tests/signin-throttle.test.js tests/signin-throttle-login.test.js tests/signin-notify-status.test.js tests/signin-notify-types.test.js tests/db-pooler.test.js tests/activity-delete.test.js tests/signin-suspended.test.js tests/signin-notify-admin.test.js tests/geo-window.test.js tests/lead-markets.test.js tests/lead-filters.test.js tests/requirements-email.test.js tests/email-log-delete.test.js tests/leads-store.test.js tests/requirements-reuse.test.js tests/requirements-notify.test.js tests/replies-own-mail.test.js tests/kv-update.test.js tests/manual-phone.test.js tests/dial-codes.test.js tests/lead-paging.test.js tests/lead-solutions.test.js tests/shared-stores.test.js tests/requirements-phone.test.js tests/email-address.test.js tests/leads-phone-backfill.test.js tests/find-email-ssrf.test.js tests/requirements-submit-guard.test.js tests/emails-send-slot.test.js",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "format": "prettier --write lib src",
+    "format:check": "prettier --check lib src"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -28,6 +30,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "oxlint": "^1.90.0",
+    "prettier": "^3.10.1",
     "vite": "^8.3.6"
   }
 }

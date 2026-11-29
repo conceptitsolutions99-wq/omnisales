@@ -7,8 +7,7 @@ const parse = async (pending) => {
   return Array.isArray(data.followups) ? data.followups : [];
 };
 
-export const listFollowups = async () =>
-  parse(fetch('/api/activity?followups=1', { credentials: 'same-origin' }));
+export const listFollowups = async () => parse(fetch('/api/activity?followups=1', { credentials: 'same-origin' }));
 
 export const pushFollowups = async (followups) =>
   parse(

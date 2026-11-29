@@ -85,10 +85,7 @@ export default function RequirementFormView({ form, leadName, company, submittin
         <h3 className="text-[13px] font-bold text-[var(--text-primary)]">Your details</h3>
         <div className="grid sm:grid-cols-2 gap-3">
           {REQUIREMENT_DETAILS.map((field) => (
-            <label
-              key={field.id}
-              className={`block ${field.type === 'textarea' ? 'sm:col-span-2' : ''}`}
-            >
+            <label key={field.id} className={`block ${field.type === 'textarea' ? 'sm:col-span-2' : ''}`}>
               <span className="block text-[11px] font-semibold text-muted mb-1">
                 {field.label}
                 {field.required && <span className="text-rose-400"> *</span>}

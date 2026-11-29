@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -65,10 +65,19 @@
   body {
     background-color: var(--page-bg);
     color: var(--text-primary);
-    font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system,
-      BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+    font-family:
+      'Segoe UI Variable Display',
+      'Segoe UI',
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      Roboto,
+      'Helvetica Neue',
+      sans-serif;
     letter-spacing: -0.011em;
-    transition: background-color 0.4s ease, color 0.4s ease;
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease;
     overflow-x: hidden;
   }
 
@@ -117,10 +126,11 @@
 }
 
 .ambient::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 75%);
@@ -163,16 +173,31 @@
 }
 
 @keyframes drift-a {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(6rem, 5rem, 0) scale(1.12); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6rem, 5rem, 0) scale(1.12);
+  }
 }
 @keyframes drift-b {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
-  50% { transform: translate3d(-7rem, 7rem, 0) scale(0.92); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(-7rem, 7rem, 0) scale(0.92);
+  }
 }
 @keyframes drift-c {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(-5rem, -6rem, 0) scale(1.15); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-5rem, -6rem, 0) scale(1.15);
+  }
 }
 
 /* ─────────────────────────  Glass surfaces  ───────────────────────── */
@@ -208,7 +233,7 @@
 /* hairline sheen along the top edge of every glass card */
 .glass::before,
 .glass-strong::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0 0 auto 0;
   height: 1px;
@@ -225,7 +250,9 @@
 }
 
 .glass-hover {
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease,
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
     border-color 0.35s ease;
 }
 
@@ -254,7 +281,10 @@
   border: 1px solid var(--input-border);
   border-radius: 0.8rem;
   color: var(--text-primary);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
   appearance: none;
 }
 
@@ -269,10 +299,15 @@
 }
 
 select.glass-input {
-  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
     linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position: calc(100% - 18px) calc(50% + 1px), calc(100% - 13px) calc(50% + 1px);
-  background-size: 5px 5px, 5px 5px;
+  background-position:
+    calc(100% - 18px) calc(50% + 1px),
+    calc(100% - 13px) calc(50% + 1px);
+  background-size:
+    5px 5px,
+    5px 5px;
   background-repeat: no-repeat;
   padding-right: 2.25rem;
   cursor: pointer;
@@ -309,7 +344,8 @@ select.glass-input option {
 }
 
 .glow-ring {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent),
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent),
     0 10px 30px -12px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
@@ -350,8 +386,12 @@ select.glass-input option {
 }
 
 @keyframes grow-x {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 .grow-x {
@@ -360,9 +400,15 @@ select.glass-input option {
 }
 
 @keyframes live-pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, #10b981 65%, transparent); }
-  70% { box-shadow: 0 0 0 9px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, #10b981 65%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
 }
 
 .live-dot {
@@ -404,18 +450,12 @@ select.glass-input option {
 
 /* gold hairline running along the top edge */
 .goldbar::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0 14% auto 14%;
   height: 1px;
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(246, 215, 122, 0.9),
-    rgba(212, 175, 55, 0.22),
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, rgba(246, 215, 122, 0.9), rgba(212, 175, 55, 0.22), transparent);
 }
 
 /* Dialog chrome: the same obsidian and gold as the top bar, so a dialog reads as part of the app
@@ -456,7 +496,9 @@ select.glass-input option {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
     0 10px 24px -14px rgba(212, 175, 55, 0.9);
-  transition: filter 0.22s ease, box-shadow 0.22s ease;
+  transition:
+    filter 0.22s ease,
+    box-shadow 0.22s ease;
 }
 .goldbtn:hover:not(:disabled) {
   filter: brightness(1.07);
@@ -477,7 +519,10 @@ select.glass-input option {
 
 .goldbar-link {
   color: rgba(244, 244, 245, 0.7);
-  transition: color 0.24s ease, background-color 0.24s ease, box-shadow 0.24s ease;
+  transition:
+    color 0.24s ease,
+    background-color 0.24s ease,
+    box-shadow 0.24s ease;
 }
 .goldbar-link:hover {
   color: #ffffff;
@@ -499,7 +544,10 @@ select.glass-input option {
   border: 1px solid rgba(255, 255, 255, 0.09);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.028));
   color: rgba(244, 244, 245, 0.76);
-  transition: color 0.22s ease, border-color 0.22s ease, background-color 0.22s ease,
+  transition:
+    color 0.22s ease,
+    border-color 0.22s ease,
+    background-color 0.22s ease,
     box-shadow 0.22s ease;
 }
 .goldbar-action:hover {
@@ -556,9 +604,15 @@ select.glass-input option {
 }
 
 @keyframes gold-live-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7); }
-  70% { box-shadow: 0 0 0 8px rgba(212, 175, 55, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(212, 175, 55, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0);
+  }
 }
 
 .goldbar-live {

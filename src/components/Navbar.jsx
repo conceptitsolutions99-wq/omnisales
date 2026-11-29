@@ -26,11 +26,27 @@ const initialsOf = (name = '') =>
     .trim()
     .split(/\s+/)
     .slice(0, 2)
-    .map(part => part[0])
+    .map((part) => part[0])
     .join('')
     .toUpperCase();
 
-export default function Navbar({ activeTab, setActiveTab, currentUser, onLogout, onOpenProfile, darkMode, setDarkMode, onOpenPalette, repliesUnread = 0, onOpenReplies, onOpenRequirements,   requirementsPending = 0, requirementsAnswers = 0, onOpenWhatsAppProofs, onOpenSetup }) {
+export default function Navbar({
+  activeTab,
+  setActiveTab,
+  currentUser,
+  onLogout,
+  onOpenProfile,
+  darkMode,
+  setDarkMode,
+  onOpenPalette,
+  repliesUnread = 0,
+  onOpenReplies,
+  onOpenRequirements,
+  requirementsPending = 0,
+  requirementsAnswers = 0,
+  onOpenWhatsAppProofs,
+  onOpenSetup
+}) {
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, permission: true },
     { id: 'leads', label: 'Leads', icon: Users, permission: currentUser.permissions.leads },
@@ -38,8 +54,8 @@ export default function Navbar({ activeTab, setActiveTab, currentUser, onLogout,
     { id: 'history', label: 'History', icon: History, permission: currentUser.permissions.dialler },
     { id: 'analytics', label: 'Analytics', icon: BarChart3, permission: currentUser.permissions.analytics },
     { id: 'followups', label: 'Follow-ups', icon: Clock, permission: currentUser.permissions.followups },
-    { id: 'admin', label: 'Admin', icon: ShieldAlert, permission: currentUser.permissions.admin },
-  ].filter(item => item.permission);
+    { id: 'admin', label: 'Admin', icon: ShieldAlert, permission: currentUser.permissions.admin }
+  ].filter((item) => item.permission);
 
   // The admin and the analyst review the WhatsApp proof trail; agents only file their own
   const canReviewWhatsApp =
@@ -57,7 +73,6 @@ export default function Navbar({ activeTab, setActiveTab, currentUser, onLogout,
                 labelled tabs plus eight controls cannot share the bar's 1400px with the brand, and
                 squeezing them is what left the active pill on top of the wordmark */}
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 min-h-14">
-
               {/* Identity */}
               <div className="flex items-center gap-3 min-w-0">
                 <div className="goldbar-logo relative w-10 h-10 rounded-xl overflow-hidden shrink-0">
@@ -65,7 +80,10 @@ export default function Navbar({ activeTab, setActiveTab, currentUser, onLogout,
                     src="/logo-mark.png"
                     alt="Concept IT Solutions logo"
                     className="w-full h-full object-cover"
-                    onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/logo-mark.svg'; }}
+                    onError={(event) => {
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.src = '/logo-mark.svg';
+                    }}
                   />
                   <span className="goldbar-live absolute right-0.5 bottom-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#0a0a0b]" />
                 </div>
@@ -90,7 +108,11 @@ export default function Navbar({ activeTab, setActiveTab, currentUser, onLogout,
                 <button
                   onClick={onOpenReplies}
                   className="goldbar-action relative w-9 h-9 flex items-center justify-center"
-                  title={repliesUnread > 0 ? `${repliesUnread} new customer ${repliesUnread === 1 ? 'reply' : 'replies'}` : 'Customer replies'}
+                  title={
+                    repliesUnread > 0
+                      ? `${repliesUnread} new customer ${repliesUnread === 1 ? 'reply' : 'replies'}`
+                      : 'Customer replies'
+                  }
                 >
                   <MailOpen className="w-4 h-4" />
                   {repliesUnread > 0 && (
@@ -194,7 +216,6 @@ export default function Navbar({ activeTab, setActiveTab, currentUser, onLogout,
                   <LogOut className="w-4 h-4" />
                 </button>
               </div>
-
             </div>
 
             {/* Desktop segmented navigation, its own line so every label fits */}
