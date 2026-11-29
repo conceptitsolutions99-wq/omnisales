@@ -65,8 +65,10 @@ export default function Navbar({
 
   return (
     <>
-      {/* Floating top bar: obsidian, white type and gold accents in either theme */}
-      <div className="sticky top-0 z-40 pt-3 sm:pt-4 px-3 sm:px-6 lg:px-8">
+      {/* Floating top bar: obsidian, white type and gold accents in either theme. The wrapper
+          sticks by its padding, so while the page scrolls the gap above the bar closes and content
+          cannot show through it — on the light theme that strip of text was clearly visible. */}
+      <div className="sticky -top-3 sm:-top-4 z-40 pt-3 sm:pt-4 px-3 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1400px]">
           <header className="goldbar px-3 sm:px-4 py-2">
             {/* Identity and controls share the top line and the seven tabs sit under them. Seven
@@ -243,8 +245,10 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* Mobile floating dock, styled as the same black/white/gold chrome */}
-      <div className="lg:hidden fixed bottom-3 inset-x-3 z-40">
+      {/* Mobile floating dock, styled as the same black/white/gold chrome. It meets the bottom
+          edge: a gap under it let the last line of a long page show through in that strip, which
+          was obvious on the light theme. */}
+      <div className="lg:hidden fixed bottom-0 inset-x-3 z-40">
         <div className="goldbar px-1.5 py-1.5 flex items-center justify-around">
           {navItems.map((item) => {
             const Icon = item.icon;
