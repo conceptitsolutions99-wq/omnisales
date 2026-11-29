@@ -173,7 +173,7 @@ function QuoteBuilder({ request, currentUser, setLeads }) {
           <button
             onClick={email}
             disabled={sending}
-            className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60"
+            className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold goldbtn disabled:opacity-60"
           >
             {sending ? 'Sending…' : 'Email quote'}
           </button>

@@ -731,7 +731,7 @@ export default function HistoryLog({ callLogs, currentUser, onDeleteActivity, on
                 onClick={handleSendTestEmail}
                 disabled={testEmailBusy || !emailConfigured}
                 title="Send one real test through the configured mail path, addressed only to your own account"
-                className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-[11px] font-semibold inline-flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg glass-soft hover:bg-white/15 disabled:opacity-50 text-[var(--text-primary)]/80 text-[11px] font-semibold inline-flex items-center gap-1.5"
               >
                 <Send className="w-3.5 h-3.5" />
                 {testEmailBusy ? 'Sending test…' : 'Send test to myself'}

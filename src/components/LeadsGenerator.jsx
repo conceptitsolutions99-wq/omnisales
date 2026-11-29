@@ -1017,7 +1017,7 @@ export default function LeadsGenerator({
           <button
             onClick={handleFetchLiveLeads}
             disabled={isFetchingLive}
-            className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-medium rounded-xl shadow-md transition-all flex items-center space-x-2 text-sm"
+            className="px-4 py-2.5 goldbtn font-semibold rounded-xl transition-all flex items-center space-x-2 text-sm"
           >
             <RefreshCw className={`w-4 h-4 ${isFetchingLive ? 'animate-spin' : ''}`} />
             <span>{isFetchingLive ? 'Searching...' : 'Fetch Real Business Leads'}</span>
@@ -1026,14 +1026,14 @@ export default function LeadsGenerator({
             onClick={handleFindMissingEmails}
             disabled={missingContactCount === 0}
             title="Read each lead's own website for an email address, social pages and a WhatsApp link"
-            className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-medium rounded-xl shadow-md transition-all flex items-center space-x-2 text-sm"
+            className="px-4 py-2.5 glass-soft hover:bg-white/15 disabled:opacity-50 text-[var(--text-primary)]/85 font-medium rounded-xl transition-all flex items-center space-x-2 text-sm"
           >
             <AtSign className="w-4 h-4" />
             <span>Find Emails &amp; Socials ({missingContactCount})</span>
           </button>
           <button
             onClick={openAddModal}
-            className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl shadow-md transition-all flex items-center space-x-2 text-sm"
+            className="px-4 py-2.5 glass-soft hover:bg-white/15 text-[var(--text-primary)]/85 font-medium rounded-xl transition-all flex items-center space-x-2 text-sm"
           >
             <Plus className="w-4 h-4" />
             <span>Add Lead Manually</span>
@@ -1109,7 +1109,7 @@ export default function LeadsGenerator({
               <button
                 type="button"
                 onClick={showNewestSweepLeads}
-                className="whitespace-nowrap rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white transition-colors hover:bg-blue-700"
+                className="whitespace-nowrap rounded-lg glass-soft px-3 py-1.5 font-semibold text-[var(--text-primary)]/85 transition-colors hover:bg-white/15"
               >
                 Show newest {sweepNewCount}
               </button>
@@ -1552,7 +1552,7 @@ export default function LeadsGenerator({
                           onSelectLeadForCall(lead);
                           setActiveTab('dialler');
                         }}
-                        className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition-all inline-flex items-center space-x-1.5 shadow-sm"
+                        className="px-3 py-1.5 glass-soft hover:bg-white/15 text-[var(--text-primary)]/80 rounded-lg text-xs font-medium transition-all inline-flex items-center space-x-1.5"
                       >
                         <PhoneCall className="w-3.5 h-3.5" />
                         <span>Call Now</span>
@@ -1849,10 +1849,7 @@ export default function LeadsGenerator({
                     >
                       Cancel
                     </button>
-                    <button
-                      type="submit"
-                      className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium shadow-md transition-all"
-                    >
+                    <button type="submit" className="px-5 py-2 goldbtn rounded-xl text-sm font-semibold transition-all">
                       Save Lead
                     </button>
                   </div>

@@ -237,7 +237,7 @@ export default function AdminDashboard({
           </button>
           <button
             onClick={() => setIsAddUserModalOpen(true)}
-            className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-medium rounded-xl shadow-md transition-all flex items-center space-x-2 text-sm"
+            className="px-4 py-2.5 goldbtn font-semibold rounded-xl transition-all flex items-center space-x-2 text-sm"
           >
             <UserPlus className="w-4 h-4" />
             <span>Create New Account</span>
