@@ -51,12 +51,12 @@ test('eight failures for one address keep the IP throttle but do not send the IP
       assert.equal(await attempt(ip, 'typo@example.com'), 401);
     }
 
-    assert.equal(auth.throttled(ip), true, 'the request throttle remains active');
+    assert.equal(await auth.throttledShared(ip), true, 'the request throttle remains active');
     assert.equal(calls.filter((call) => call.type === 'ip').length, 0, 'one account is not an IP spray');
   } finally {
     signinNotify.notifyThrottledIp = originalIpAlert;
     signinNotify.notifyFailedSignIns = originalAccountAlert;
-    auth.clearFailures(ip);
+    await auth.clearFailuresShared(ip);
     await signinFailures.clearFailures('typo@example.com');
   }
 });
@@ -91,7 +91,7 @@ test('eight failures across three addresses send one IP alert with the distinct 
   } finally {
     signinNotify.notifyThrottledIp = originalIpAlert;
     signinNotify.notifyFailedSignIns = originalAccountAlert;
-    auth.clearFailures(ip);
+    await auth.clearFailuresShared(ip);
     for (const email of new Set(emails)) await signinFailures.clearFailures(email);
   }
 });

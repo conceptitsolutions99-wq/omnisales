@@ -43,7 +43,6 @@ test('attempts recorded on one instance throttle a second instance', async () =>
 
   // This instance has never seen an attempt, so the answer can only come from the shared row
   const second = newInstance();
-  assert.equal(second.throttled('198.51.100.201'), false, 'its own memory is empty');
   assert.equal(await second.throttledShared('198.51.100.201'), true);
   assert.equal(await second.throttledShared('198.51.100.202'), false, 'another address is untouched');
 });
@@ -94,8 +93,13 @@ test('an unreachable database falls back to this instance, never to no throttle'
   row.value = {};
   const instance = newInstance();
   const originalUpdate = kv.update;
+  const originalRead = kv.read;
   const originalError = console.error;
+  // Both the read and the write fail, the way an unreachable database fails them
   kv.update = async () => {
+    throw new Error('database is down');
+  };
+  kv.read = async () => {
     throw new Error('database is down');
   };
   console.error = () => {};
@@ -105,9 +109,10 @@ test('an unreachable database falls back to this instance, never to no throttle'
 
     assert.equal(last.count, 8);
     assert.equal(last.tripped, true);
-    assert.equal(instance.throttled('198.51.100.241'), true, 'the memory fallback still counts');
+    assert.equal(await instance.throttledShared('198.51.100.241'), true, 'the memory fallback still counts');
   } finally {
     kv.update = originalUpdate;
+    kv.read = originalRead;
     console.error = originalError;
   }
 });

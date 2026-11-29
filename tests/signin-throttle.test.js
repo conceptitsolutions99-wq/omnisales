@@ -8,36 +8,39 @@ const notify = require('../lib/signin-notify');
 
 const NOW = Date.parse('2026-11-20T10:00:00.000Z');
 
-test('one IP trying many accounts trips the throttle and carries the addresses', () => {
+// No database is configured here, so the shared calls take the memory fallback they use in
+// production when the store is missing. A route can only reach the shared entry points.
+test('one IP trying many accounts trips the throttle and carries the addresses', async () => {
   const ip = '198.51.100.41';
   const emails = Array.from({ length: 8 }, (_, index) => `spray.${index}@example.com`);
 
   let last = null;
-  for (const email of emails) last = auth.recordFailure(ip, email);
+  for (const email of emails) last = await auth.recordFailureShared(ip, email);
 
   assert.equal(last.count, 8);
   assert.equal(last.tripped, true, 'the eighth attempt is the one that trips the limit');
   assert.equal(last.distinctAccounts, 8);
-  assert.equal(auth.throttled(ip), true);
+  assert.equal(await auth.throttledShared(ip), true);
   assert.deepEqual([...last.emails].sort(), [...emails].sort(), 'every address it tried is listed');
   assert.ok(last.first > 0, 'the window start travels with the alert');
 });
 
-test('the alert fires once per window, not on every later attempt', () => {
+test('the alert fires once per window, not on every later attempt', async () => {
   const ip = '198.51.100.42';
   let last = null;
-  for (let index = 0; index < 8; index += 1) last = auth.recordFailure(ip, `once.${index}@example.com`);
+  for (let index = 0; index < 8; index += 1)
+    last = await auth.recordFailureShared(ip, `once.${index}@example.com`);
   assert.equal(last.tripped, true);
 
-  const later = auth.recordFailure(ip, 'later@example.com');
+  const later = await auth.recordFailureShared(ip, 'later@example.com');
   assert.equal(later.tripped, false, 'the IP has already been reported');
   assert.equal(later.count, 9);
 });
 
-test('a repeat of the same address is listed once and counts as one account', () => {
+test('a repeat of the same address is listed once and counts as one account', async () => {
   const ip = '198.51.100.43';
   let last = null;
-  for (let index = 0; index < 8; index += 1) last = auth.recordFailure(ip, 'repeat@example.com');
+  for (let index = 0; index < 8; index += 1) last = await auth.recordFailureShared(ip, 'repeat@example.com');
 
   assert.deepEqual(last.emails, ['repeat@example.com']);
   assert.equal(last.distinctAccounts, 1);
