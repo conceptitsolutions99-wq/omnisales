@@ -26,9 +26,11 @@ const dropTrunkZeroAfterCode = (digits) => {
 
 export const whatsappNumber = (value) => dropTrunkZeroAfterCode(digitsOf(value));
 
-// The links to the same chat: wa.me for a browser or the desktop app, whatsapp:// for a device
-// that has WhatsApp installed. Returns null when the number cannot be opened, so the caller can
-// say so instead of handing the agent a link that goes nowhere.
+// The link to the chat. It is always the https wa.me page and never a whatsapp:// deep link: with
+// no app registered for the scheme a browser opens a blank tab that stays, while wa.me is an
+// ordinary page that the phone, the desktop app (when installed) and WhatsApp Web all open.
+// Returns null when the number cannot be opened, so the caller can say so instead of handing the
+// agent a link that goes nowhere.
 export const whatsappLinkFor = (value, message) => {
   const number = whatsappNumber(value);
   if (!usableWhatsAppNumber(number)) return null;
@@ -38,7 +40,6 @@ export const whatsappLinkFor = (value, message) => {
   return {
     number,
     text,
-    webLink: `https://wa.me/${number}?text=${encoded}`,
-    deepLink: `whatsapp://send?phone=${number}&text=${encoded}`
+    webLink: `https://wa.me/${number}?text=${encoded}`
   };
 };

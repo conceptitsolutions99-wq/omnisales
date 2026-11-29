@@ -34,8 +34,8 @@ const EMAIL_LOG_KEY = 'cit_email_delivery_log';
 
 // Both send paths report the same two log copies; this is the one place that decides what the
 // agent is told when either copy could not be written
-// The last resort when the browser blocks the WhatsApp tab: the same chat as a plain link, so a
-// blocked popup is never a dead end
+// The last resort when the browser blocks the WhatsApp tab: the same chat as a plain wa.me link,
+// so a blocked popup is never a dead end
 const WhatsAppFallback = ({ fallback }) => {
   if (!fallback) return null;
   const label = fallback.leadName ? ` for ${fallback.leadName}` : '';
@@ -47,21 +47,16 @@ const WhatsAppFallback = ({ fallback }) => {
           : 'WhatsApp did not open. Open the chat yourself:'}
       </p>
       <a
-        href={fallback.deepLink}
-        className="block text-[11px] font-semibold text-emerald-600 dark:text-emerald-300 underline"
-      >
-        Open WhatsApp Desktop{label}
-      </a>
-      <a
         href={fallback.webLink}
         target="_blank"
         rel="noreferrer noopener"
         className="block text-[11px] font-semibold text-emerald-600 dark:text-emerald-300 underline break-all"
       >
-        Open this chat in WhatsApp Web
+        Open this chat in WhatsApp{label}
       </a>
       <p className="text-[10px] text-muted">
-        The message is already written, so either link opens the conversation with it filled in.
+        The message is already written, so the link opens the conversation with it filled in. It is a wa.me page: the
+        desktop app opens if it is installed, otherwise WhatsApp Web.
       </p>
     </div>
   );
@@ -379,7 +374,7 @@ export default function Dialler({
     }
 
     setWhatsAppIssue('');
-    const { webLink, deepLink } = links;
+    const { webLink } = links;
 
     // wa.me first, opened from the click itself so the browser allows the tab. It is an ordinary
     // https page, which a phone, WhatsApp Desktop when installed and WhatsApp Web all know how to
@@ -390,7 +385,7 @@ export default function Dialler({
 
     // Only when the tab was blocked does the agent need links to the same chat by hand
     setWhatsAppFallback(
-      popup ? null : { webLink, deepLink, blocked: true, leadName: activeLead?.name || activeLead?.company || '' }
+      popup ? null : { webLink, blocked: true, leadName: activeLead?.name || activeLead?.company || '' }
     );
 
     // The chat opens first, then the screenshot step: the contact is only recorded once the

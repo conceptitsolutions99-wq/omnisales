@@ -70,14 +70,23 @@ test('a message is encoded once, so it survives the URL', async () => {
   const parsed = new URL(link.webLink);
   assert.equal(parsed.searchParams.get('text'), message);
   assert.equal(link.text, message);
-  assert.ok(link.deepLink.startsWith('whatsapp://send?phone=14165550192&text='));
-  assert.equal(new URL(link.deepLink.replace('whatsapp://', 'https://')).searchParams.get('text'), message);
+
+  // Nothing in the link asks the browser for the whatsapp:// scheme, which opens a blank tab
+  // when no app is registered for it
+  assert.ok(!JSON.stringify(link).includes('whatsapp:'));
 });
 
-test('the deep link and the web link point at the same chat', async () => {
+test('every link is an https wa.me page, never a whatsapp:// deep link', async () => {
   const { whatsappLinkFor } = await links();
 
-  const link = whatsappLinkFor('+20 10 1234 5678', 'Hi & welcome');
-  assert.equal(link.deepLink, `whatsapp://send?phone=201012345678&text=${encodeURIComponent('Hi & welcome')}`);
-  assert.equal(link.webLink, `https://wa.me/201012345678?text=${encodeURIComponent('Hi & welcome')}`);
+  for (const typed of ['+20 10 1234 5678', '+1 (416) 555-0192', '+971 50 123 4567']) {
+    const link = whatsappLinkFor(typed, 'Hi & welcome');
+    assert.equal(Object.keys(link).sort().join(','), 'number,text,webLink');
+    assert.match(link.webLink, /^https:\/\/wa\.me\/[1-9]\d{7,14}\?text=/);
+  }
+
+  assert.equal(
+    whatsappLinkFor('+20 10 1234 5678', 'Hi & welcome').webLink,
+    `https://wa.me/201012345678?text=${encodeURIComponent('Hi & welcome')}`
+  );
 });
