@@ -14,11 +14,18 @@ const row = { value: {} };
 
 kv.configured = () => true;
 kv.read = async (key, fallback) => (row.value === undefined || row.value === null ? fallback : row.value);
-kv.update = async (key, fallback, mutator) => {
-  const current = row.value === undefined || row.value === null ? fallback : row.value;
-  const next = await mutator(current, { read: async (otherKey, otherFallback = null) => otherFallback });
-  if (next !== null && next !== undefined) row.value = next;
-  return next;
+// The real update is a locked transaction, so calls are run one after another here as well: that
+// serialisation is what makes simultaneous attempts take consecutive slots
+let updates = Promise.resolve();
+kv.update = (key, fallback, mutator) => {
+  const run = async () => {
+    const current = row.value === undefined || row.value === null ? fallback : row.value;
+    const next = await mutator(current, { read: async (otherKey, otherFallback = null) => otherFallback });
+    if (next !== null && next !== undefined) row.value = next;
+    return next;
+  };
+  updates = updates.then(run, run);
+  return updates;
 };
 
 // A fresh module is a fresh instance: its in-memory map starts empty
@@ -34,7 +41,7 @@ test('attempts recorded on one instance throttle a second instance', async () =>
   const first = newInstance();
 
   let last = null;
-  for (const email of emails(8)) last = await first.recordFailureShared('198.51.100.201', email);
+  for (const email of emails(8)) last = await first.countAttemptShared('198.51.100.201', email);
 
   assert.equal(last.count, 8);
   assert.equal(last.tripped, true);
@@ -52,10 +59,10 @@ test('seven on one instance plus one on another reaches the limit', async () => 
   const first = newInstance();
   const second = newInstance();
 
-  for (const email of emails(7)) await first.recordFailureShared('198.51.100.211', email);
+  for (const email of emails(7)) await first.countAttemptShared('198.51.100.211', email);
   assert.equal(await second.throttledShared('198.51.100.211'), false);
 
-  const eighth = await second.recordFailureShared('198.51.100.211', 'spray.7@example.com');
+  const eighth = await second.countAttemptShared('198.51.100.211', 'spray.7@example.com');
   assert.equal(eighth.count, 8);
   assert.equal(eighth.tripped, true, 'the eighth attempt trips it wherever it arrives');
   assert.equal(await first.throttledShared('198.51.100.211'), true);
@@ -65,8 +72,8 @@ test('a successful sign-in clears the shared count for that address only', async
   row.value = {};
   const instance = newInstance();
 
-  for (const email of emails(4)) await instance.recordFailureShared('198.51.100.221', email);
-  await instance.recordFailureShared('198.51.100.222', 'other@example.com');
+  for (const email of emails(4)) await instance.countAttemptShared('198.51.100.221', email);
+  await instance.countAttemptShared('198.51.100.222', 'other@example.com');
 
   await instance.clearFailuresShared('198.51.100.221');
   assert.equal(row.value['198.51.100.221'], undefined);
@@ -84,7 +91,7 @@ test('the window is per address and old counts do not carry over', async () => {
   };
   assert.equal(await instance.throttledShared('198.51.100.231'), false);
 
-  const fresh = await instance.recordFailureShared('198.51.100.231', 'fresh@example.com');
+  const fresh = await instance.countAttemptShared('198.51.100.231', 'fresh@example.com');
   assert.equal(fresh.count, 1);
   assert.deepEqual(fresh.emails, ['fresh@example.com']);
 });
@@ -105,7 +112,7 @@ test('an unreachable database falls back to this instance, never to no throttle'
   console.error = () => {};
   try {
     let last = null;
-    for (const email of emails(8)) last = await instance.recordFailureShared('198.51.100.241', email);
+    for (const email of emails(8)) last = await instance.countAttemptShared('198.51.100.241', email);
 
     assert.equal(last.count, 8);
     assert.equal(last.tripped, true);
@@ -115,4 +122,26 @@ test('an unreachable database falls back to this instance, never to no throttle'
     kv.read = originalRead;
     console.error = originalError;
   }
+});
+
+test('a burst of simultaneous attempts takes its slots before any password is checked', async () => {
+  row.value = {};
+  const instance = newInstance();
+
+  // All twelve arrive before any of them has been counted, the way a spray split over instances
+  // does: each still takes the next slot in the shared row instead of reading the same count
+  const burst = await Promise.all(
+    Array.from({ length: 12 }, (_, index) =>
+      instance.countAttemptShared('198.51.100.251', `burst.${index}@example.com`)
+    )
+  );
+
+  assert.deepEqual(
+    burst.map((attempt) => attempt.count).sort((a, b) => a - b),
+    Array.from({ length: 12 }, (_, index) => index + 1),
+    'every attempt takes the next slot'
+  );
+  assert.equal(burst.filter((attempt) => !attempt.blocked).length, 8, 'eight slots are the allowance');
+  assert.equal(burst.filter((attempt) => attempt.blocked).length, 4, 'the rest are past it');
+  assert.equal(row.value['198.51.100.251'].count, 12, 'the shared row holds every attempt');
 });

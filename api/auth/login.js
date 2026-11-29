@@ -19,6 +19,9 @@ module.exports = async (req, res) => {
   }
 
   const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket?.remoteAddress || 'unknown';
+
+  // An address that is already over the limit is refused from the shared row alone, so a spray
+  // cannot make every blocked request pay for a locked write.
   if (await auth.throttledShared(ip)) {
     return res.status(429).json({ error: 'Too many sign-in attempts. Wait a few minutes and try again.' });
   }
@@ -26,6 +29,14 @@ module.exports = async (req, res) => {
   const { email, password } = req.body || {};
   if (!email || !password) {
     return res.status(400).json({ error: 'Email and password are required.' });
+  }
+
+  // The slot is taken before the password is checked: requests arriving together each increment the
+  // shared count under its lock, so eight of them use up the allowance between them and the ninth is
+  // refused without its password ever being read. A successful sign-in clears the slot again.
+  const attempt = await auth.countAttemptShared(ip, email);
+  if (attempt.blocked) {
+    return res.status(429).json({ error: 'Too many sign-in attempts. Wait a few minutes and try again.' });
   }
 
   const account = await auth.resolveAccount(email);
@@ -37,20 +48,18 @@ module.exports = async (req, res) => {
 
   // Same answer for an unknown account and a wrong password
   if (!account || suspended || !passwordOk) {
-    const throttle = await auth.recordFailureShared(ip, email);
-
     // A run of wrong passwords for a single account is the per-account alert's business. This one
     // covers the other shape: one source trying many addresses, which that alert cannot see. The
     // attempt that reaches the limit reports every address the IP tried, and no password.
     // One person mistyping repeatedly is handled by the per-account alert, not the IP spray
     // alert. Require at least three distinct addresses before notifying about an IP throttle.
-    if (throttle.tripped && throttle.distinctAccounts >= 3) {
+    if (attempt.tripped && attempt.distinctAccounts >= 3) {
       await signinNotify.notifyThrottledIp({
         ip,
-        emails: throttle.emails,
-        distinctAccounts: throttle.distinctAccounts,
-        attempts: throttle.count,
-        first: throttle.first,
+        emails: attempt.emails,
+        distinctAccounts: attempt.distinctAccounts,
+        attempts: attempt.count,
+        first: attempt.first,
         req
       });
     }

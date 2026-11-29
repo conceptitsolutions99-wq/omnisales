@@ -95,3 +95,20 @@ test('eight failures across three addresses send one IP alert with the distinct 
     for (const email of new Set(emails)) await signinFailures.clearFailures(email);
   }
 });
+
+test('a burst of simultaneous attempts gets only the allowance through the password check', async () => {
+  const ip = '198.51.100.160';
+  try {
+    // Twelve requests arrive together. While the count only happened after a wrong password, all
+    // twelve passed the check first and got a password checked; now eight take the slots and four
+    // are refused before their password is read.
+    const statuses = await Promise.all(
+      Array.from({ length: 12 }, (_, index) => attempt(ip, `burst.${index}@example.com`))
+    );
+
+    assert.equal(statuses.filter((status) => status === 401).length, 8, 'eight wrong passwords');
+    assert.equal(statuses.filter((status) => status === 429).length, 4, 'four refused at the door');
+  } finally {
+    await auth.clearFailuresShared(ip);
+  }
+});

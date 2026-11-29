@@ -15,7 +15,7 @@ test('one IP trying many accounts trips the throttle and carries the addresses',
   const emails = Array.from({ length: 8 }, (_, index) => `spray.${index}@example.com`);
 
   let last = null;
-  for (const email of emails) last = await auth.recordFailureShared(ip, email);
+  for (const email of emails) last = await auth.countAttemptShared(ip, email);
 
   assert.equal(last.count, 8);
   assert.equal(last.tripped, true, 'the eighth attempt is the one that trips the limit');
@@ -29,10 +29,10 @@ test('the alert fires once per window, not on every later attempt', async () => 
   const ip = '198.51.100.42';
   let last = null;
   for (let index = 0; index < 8; index += 1)
-    last = await auth.recordFailureShared(ip, `once.${index}@example.com`);
+    last = await auth.countAttemptShared(ip, `once.${index}@example.com`);
   assert.equal(last.tripped, true);
 
-  const later = await auth.recordFailureShared(ip, 'later@example.com');
+  const later = await auth.countAttemptShared(ip, 'later@example.com');
   assert.equal(later.tripped, false, 'the IP has already been reported');
   assert.equal(later.count, 9);
 });
@@ -40,7 +40,7 @@ test('the alert fires once per window, not on every later attempt', async () => 
 test('a repeat of the same address is listed once and counts as one account', async () => {
   const ip = '198.51.100.43';
   let last = null;
-  for (let index = 0; index < 8; index += 1) last = await auth.recordFailureShared(ip, 'repeat@example.com');
+  for (let index = 0; index < 8; index += 1) last = await auth.countAttemptShared(ip, 'repeat@example.com');
 
   assert.deepEqual(last.emails, ['repeat@example.com']);
   assert.equal(last.distinctAccounts, 1);
