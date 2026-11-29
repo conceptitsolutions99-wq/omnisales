@@ -580,7 +580,7 @@ export default function AdminDashboard({
                               permissions: { ...newUser.permissions, [key]: e.target.checked }
                             })
                           }
-                          className="rounded border-white/20 text-blue-600 focus:ring-blue-500"
+                          className="rounded border-white/20"
                         />
                         <span className="capitalize">{key}</span>
                       </label>
