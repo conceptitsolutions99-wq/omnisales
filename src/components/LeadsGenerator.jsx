@@ -1502,7 +1502,7 @@ export default function LeadsGenerator({
                           onChange={(e) => setLeadSolution(lead, e.target.value)}
                           title="Choose the offer this lead is a candidate for"
                           aria-label={`Set the IT solution for ${lead.name}`}
-                          className="max-w-[130px] cursor-pointer rounded-full border border-dashed border-[#d4af37]/60 bg-[#d4af37]/10 px-2.5 py-1 text-[11px] font-bold text-muted transition-colors hover:border-[#d4af37] hover:bg-[#d4af37] hover:text-[#0a0a0b] focus:outline-none focus:ring-2 focus:ring-[#d4af37]"
+                          className="max-w-[130px] cursor-pointer rounded-full border border-dashed border-[#d4af37]/80 bg-[#d4af37]/15 px-2.5 py-1 text-[11px] font-bold text-[var(--text-primary)] transition-colors hover:border-[#d4af37] hover:bg-[#d4af37] hover:text-[#0a0a0b] focus:outline-none focus:ring-2 focus:ring-[#d4af37]"
                         >
                           <option value="" disabled>
                             Set offer
