@@ -201,7 +201,9 @@ const handler = async (req, res) => {
   }
 };
 
-module.exports = async (req, res) => {
+const { withDatabaseErrors } = require('../lib/api-errors');
+
+const routeHandler = async (req, res) => {
   try {
     return await handler(req, res);
   } catch (err) {
@@ -217,3 +219,5 @@ module.exports = async (req, res) => {
     return undefined;
   }
 };
+
+module.exports = withDatabaseErrors(routeHandler);

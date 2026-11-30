@@ -100,7 +100,9 @@ const mergeDeliveryLog = (stored, warm) => {
   return [...byId.values()].sort((a, b) => String(b.sentAt || '').localeCompare(String(a.sentAt || '')));
 };
 
-module.exports = async (req, res) => {
+const { withDatabaseErrors } = require('../lib/api-errors');
+
+const routeHandler = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
 
   // The unsubscribe route lives in this function because a deployment on this plan has a fixed
@@ -469,3 +471,5 @@ module.exports = async (req, res) => {
     });
   }
 };
+
+module.exports = withDatabaseErrors(routeHandler);

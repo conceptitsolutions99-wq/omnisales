@@ -4,7 +4,9 @@ const store = require('../../lib/user-store');
 const signinNotify = require('../../lib/signin-notify');
 const signinFailures = require('../../lib/signin-failures');
 
-module.exports = async (req, res) => {
+const { withDatabaseErrors } = require('../../lib/api-errors');
+
+const routeHandler = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
 
   if (req.method !== 'POST') {
@@ -110,3 +112,5 @@ module.exports = async (req, res) => {
     user: { ...store.publicUser(account), mustChangePassword: Boolean(account.mustChangePassword) }
   });
 };
+
+module.exports = withDatabaseErrors(routeHandler);

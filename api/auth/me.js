@@ -1,7 +1,9 @@
 // GET /api/auth/me — who is signed in, according to the session cookie.
 const auth = require('../../lib/auth-core');
 
-module.exports = async (req, res) => {
+const { withDatabaseErrors } = require('../../lib/api-errors');
+
+const routeHandler = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
 
   const session = await auth.getSession(req);
@@ -22,3 +24,5 @@ module.exports = async (req, res) => {
     user: { ...user, mustChangePassword: user.mustChangePassword || session.mustChange }
   });
 };
+
+module.exports = withDatabaseErrors(routeHandler);

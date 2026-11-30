@@ -43,7 +43,9 @@ const cleanDetails = (input) => {
 const SUBMIT_GAP_MS = 20 * 1000;
 const SUBMIT_LIMIT = 10;
 
-module.exports = async (req, res) => {
+const { withDatabaseErrors } = require('../lib/api-errors');
+
+const routeHandler = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
 
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
@@ -208,3 +210,5 @@ module.exports = async (req, res) => {
     return res.status(405).json({ error: 'Use GET, POST or DELETE.' });
   }
 };
+
+module.exports = withDatabaseErrors(routeHandler);

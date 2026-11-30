@@ -62,3 +62,67 @@ test('an sslmode in the connection string cannot downgrade the pool', () => {
   const plain = 'postgresql://user:pass@127.0.0.1:5432/omnisales';
   assert.equal(kv.connectionStringFor(plain), plain);
 });
+
+test('a rejected certificate is named in the log and answered with its fix', async () => {
+  const { withDatabaseErrors } = require('../lib/api-errors');
+
+  // The shape node's TLS layer actually raises when it does not trust the chain
+  const rejected = Object.assign(new Error('self-signed certificate in certificate chain'), {
+    code: 'SELF_SIGNED_CERT_IN_CHAIN'
+  });
+  assert.equal(kv.isCertificateError(rejected), true);
+  assert.equal(kv.isCertificateError(Object.assign(new Error('certificate has expired'), { code: 'CERT_HAS_EXPIRED' })), true);
+  assert.equal(kv.isCertificateError(Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' })), false);
+  assert.equal(kv.isCertificateError(null), false);
+
+  // The log line says it is a certificate problem and names the setting that ends it
+  const line = kv.certificateLogLine(rejected);
+  assert.match(line, /^Database certificate problem: self-signed certificate in certificate chain/);
+  assert.match(line, /rotated its root/);
+  assert.match(line, /DATABASE_CA_CERT/);
+
+  const failure = kv.databaseFailureFor(rejected);
+  assert.equal(failure.status, 503);
+  assert.equal(failure.body.code, 'DATABASE_CERTIFICATE');
+
+  // A route answers with the fix instead of letting the platform return a generic 500
+  const res = {
+    headersSent: false,
+    statusCode: 0,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(body) {
+      this.body = body;
+      return this;
+    }
+  };
+  const originalError = console.error;
+  const logged = [];
+  console.error = (message) => logged.push(String(message));
+  try {
+    await withDatabaseErrors(async () => {
+      throw rejected;
+    })({}, res);
+  } finally {
+    console.error = originalError;
+  }
+
+  assert.equal(res.statusCode, 503);
+  assert.equal(res.body.code, 'DATABASE_CERTIFICATE');
+  assert.match(res.body.error, /certificate/i);
+  assert.match(res.body.error, /DATABASE_CA_CERT/);
+  assert.match(res.body.error, /DATABASE_SSL_VERIFY=off/, 'the temporary way out is named');
+  assert.equal(logged.length, 1, 'the failure is logged once');
+  assert.match(logged[0], /Database certificate problem/);
+
+  // Every other error stays the caller\u2019s, not dressed up as a certificate failure
+  await assert.rejects(
+    () =>
+      withDatabaseErrors(async () => {
+        throw Object.assign(new Error('relation does not exist'), { code: '42P01' });
+      })({}, res),
+    /relation does not exist/
+  );
+});

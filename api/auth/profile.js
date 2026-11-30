@@ -3,7 +3,9 @@
 const auth = require('../../lib/auth-core');
 const store = require('../../lib/user-store');
 
-module.exports = async (req, res) => {
+const { withDatabaseErrors } = require('../../lib/api-errors');
+
+const routeHandler = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
 
   if (req.method !== 'POST') {
@@ -27,3 +29,5 @@ module.exports = async (req, res) => {
 
   return res.status(200).json({ ok: true, user });
 };
+
+module.exports = withDatabaseErrors(routeHandler);

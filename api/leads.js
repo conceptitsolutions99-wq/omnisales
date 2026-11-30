@@ -11,7 +11,9 @@ const payload = async (leads) => ({
   deleted: await store.listDeleted()
 });
 
-module.exports = async (req, res) => {
+const { withDatabaseErrors } = require('../lib/api-errors');
+
+const routeHandler = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
 
   const session = await auth.requireActiveSession(req, res);
@@ -66,3 +68,5 @@ module.exports = async (req, res) => {
   const merged = await store.upsertLeads(leads, actor);
   return res.status(200).json(await payload(merged));
 };
+
+module.exports = withDatabaseErrors(routeHandler);
