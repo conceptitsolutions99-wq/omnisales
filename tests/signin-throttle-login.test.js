@@ -96,16 +96,18 @@ test('eight failures across three addresses send one IP alert with the distinct 
   }
 });
 
-test('nine people signing in at once from one office IP are all let through', async () => {
+test('eight people signing in at once are let through, and the ninth is refused', async () => {
   const ip = '198.51.100.160';
   try {
-    // Nine correct sign-ins ride the same burst. Each takes a place before its password is checked
-    // and gives it back when it succeeds, so the allowance is never touched.
+    // The places are the allowance, so a burst can check eight passwords at most. Eight correct
+    // sign-ins take one place each and give it back on success; the ninth, though correct too, is
+    // refused rather than checked. That is the deliberate cost of capping password checks.
     const statuses = await Promise.all(
       Array.from({ length: 9 }, () => attempt(ip, process.env.ADMIN_EMAIL, process.env.ADMIN_PASSWORD))
     );
 
-    assert.deepEqual(statuses, Array.from({ length: 9 }, () => 200), 'no one is refused');
+    assert.equal(statuses.filter((status) => status === 200).length, 8, 'the eight places are used');
+    assert.equal(statuses.filter((status) => status === 429).length, 1, 'the ninth is refused, not checked');
     assert.equal(await auth.throttledShared(ip), false, 'the burst spent no allowance');
   } finally {
     await auth.clearFailuresShared(ip);
@@ -131,17 +133,18 @@ test('a success gives back only its own place, so earlier failures still count',
   }
 });
 
-test('a burst of wrong passwords is still bounded by the places allowed in flight', async () => {
+test('a burst of wrong passwords checks no more passwords than the allowance', async () => {
   const ip = '198.51.100.162';
   try {
-    // Nothing has failed while these are checked, so the allowance cannot be what stops them; the
-    // in-flight guard does, which keeps one burst from starting an unbounded number of checks.
+    // Nothing has failed while these are checked, so the allowance itself has to bound them: eight
+    // places are taken and the other twelve are refused before their password is looked at. A
+    // separate, larger in-flight ceiling is exactly how a spray gets more checks than the window.
     const statuses = await Promise.all(
       Array.from({ length: 20 }, (_, index) => attempt(ip, `flood.${index}@example.com`))
     );
 
-    assert.equal(statuses.filter((status) => status === 401).length, 16, 'sixteen checks in flight');
-    assert.equal(statuses.filter((status) => status === 429).length, 4, 'the rest are refused at once');
+    assert.equal(statuses.filter((status) => status === 401).length, 8, 'eight passwords are checked');
+    assert.equal(statuses.filter((status) => status === 429).length, 12, 'the rest are refused at once');
     assert.equal(await auth.throttledShared(ip), true, 'the failures close the window afterwards');
   } finally {
     await auth.clearFailuresShared(ip);

@@ -130,19 +130,20 @@ test('an unreachable database falls back to this instance, never to no throttle'
   }
 });
 
-test('a burst takes its places before any password is checked, and only failures spend them', async () => {
+test('a burst takes its places before any password is checked, and the allowance bounds them', async () => {
   row.value = {};
   const instance = newInstance();
 
-  // Nine places are taken at once, then all nine put back, the way nine people behind one office
-  // IP signing in together do: nothing failed, so nothing is counted against the allowance
+  // Eight places are the window's whole allowance: the ninth arrival is refused before its password
+  // is checked. Nothing has failed yet, so a separate in-flight ceiling would be the only thing
+  // between a parallel spray and more than eight password checks.
   const places = await Promise.all(
     Array.from({ length: 9 }, () => instance.reserveAttemptShared('198.51.100.251'))
   );
-  assert.equal(places.filter((place) => place.blocked).length, 0, 'nine places at once are allowed');
-  assert.equal(row.value['198.51.100.251'].pending, 9, 'the places are in the shared row');
+  assert.equal(places.filter((place) => place.blocked).length, 1, 'the ninth place is refused');
+  assert.equal(row.value['198.51.100.251'].pending, 8, 'the places are in the shared row');
 
-  for (let index = 0; index < 9; index += 1) await instance.releaseAttemptShared('198.51.100.251');
+  for (let index = 0; index < 8; index += 1) await instance.releaseAttemptShared('198.51.100.251');
   assert.equal(row.value['198.51.100.251'], undefined, 'every place is given back');
   assert.equal(await instance.throttledShared('198.51.100.251'), false, 'successes spent nothing');
 });

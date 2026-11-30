@@ -34,8 +34,9 @@ const routeHandler = async (req, res) => {
   }
 
   // A place is taken before the password is checked, so a burst cannot all read the same failure
-  // count. Only failures spend the allowance: a success puts its place back, so nine people behind
-  // one office IP signing in at once are all let through.
+  // count. The place is one of the window's eight rather than an extra, so a parallel spray cannot
+  // verify more passwords than a sequential one. A success puts its place back; a source that sends
+  // more than eight sign-ins at once has the extras answered with 429, even when they are correct.
   const slot = await auth.reserveAttemptShared(ip);
   if (slot.blocked) {
     return res.status(429).json({ error: 'Too many sign-in attempts. Wait a few minutes and try again.' });
