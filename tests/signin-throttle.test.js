@@ -89,3 +89,23 @@ test('a newline in an address cannot inject extra alert lines', () => {
   assert.doesNotMatch(notice.text, /\nbcc:/i);
   assert.match(notice.text, /- spray@example\.com bcc: attacker@example\.com\n/);
 });
+
+test('the module exposes the shared throttle calls and not the per-instance counter', () => {
+  // A handler that called the memory trio directly would count per instance, so a spray spread over
+  // instances would slip through. Only the shared entry points may be reachable from outside.
+  const throttleExports = Object.keys(auth)
+    .filter((name) => /throttl|attempt|failures/i.test(name))
+    .sort();
+
+  assert.deepEqual(throttleExports, [
+    'clearFailuresShared',
+    'recordFailureShared',
+    'releaseAttemptShared',
+    'reserveAttemptShared',
+    'throttledShared'
+  ]);
+
+  for (const name of ['throttled', 'recordFailure', 'clearFailures', 'reserveAttempt', 'releaseAttempt']) {
+    assert.equal(name in auth, false, `${name} stays private to the module`);
+  }
+});
