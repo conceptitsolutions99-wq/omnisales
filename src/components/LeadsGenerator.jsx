@@ -180,6 +180,30 @@ export default function LeadsGenerator({
     setIsAddModalOpen(true);
   };
 
+  // What the table asks of a lead. Shared by the table and the add-lead handler, so "the new row
+  // is visible" is the same check in both places.
+  const filterChecksFor = (lead) => ({
+    search:
+      lead.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      lead.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      lead.phone.includes(searchTerm) ||
+      lead.region.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (lead.email || '').toLowerCase().includes(searchTerm.toLowerCase()),
+    country: countryFilter === 'All' || lead.country === countryFilter,
+    // The offer filter is matchesSolution: an untagged lead is listed under its own view rather
+    // than under every offer, so the three offer views do not all show the same list
+    offer: matchesSolution(lead, solutionFilter),
+    status: statusFilter === 'All' || lead.status === statusFilter,
+    website: websiteFilter === 'All' || (websiteFilter === 'NoWebsite' ? !lead.website : Boolean(lead.website)),
+    email: emailFilter === 'All' || (emailFilter === 'WithEmail' ? Boolean(lead.email) : !lead.email),
+    contact:
+      contactFilter === 'All' || (contactFilter === 'None' ? !lead.contactedBy : lead.contactedBy === contactFilter),
+    // The channel filter is the answer to "show me only leads I can actually message"
+    channel: channelFilter === 'All' || Boolean(leadChannels(lead)[channelFilter.toLowerCase()])
+  });
+
+  const leadMatchesFilters = (lead) => Object.values(filterChecksFor(lead)).every(Boolean);
+
   const handleAddLead = (e) => {
     e.preventDefault();
     if (!newLead.name || !newLead.company) return;
@@ -204,7 +228,50 @@ export default function LeadsGenerator({
 
     setLeads([leadToAdd, ...leads]);
     // The list is newest first, so the new row is the first one on page 1: an agent who was on a
-    // later page is taken back there instead of having to find it
+    // later page is taken back there instead of having to find it. Going back to page 1 is not
+    // enough on its own though: a filter that excludes the new lead would keep it hidden, so that
+    // filter is cleared and the message says which, rather than leaving the agent hunting for a
+    // row the table has quietly dropped.
+    const checks = filterChecksFor(leadToAdd);
+    const cleared = [];
+    if (!checks.search) {
+      setSearchTerm('');
+      cleared.push('the search box');
+    }
+    if (!checks.country) {
+      setCountryFilter('All');
+      cleared.push('the country filter');
+    }
+    if (!checks.offer) {
+      setSolutionFilter('All');
+      cleared.push('the offer filter');
+    }
+    if (!checks.status) {
+      setStatusFilter('All');
+      cleared.push('the status filter');
+    }
+    if (!checks.website) {
+      setWebsiteFilter('All');
+      cleared.push('the website filter');
+    }
+    if (!checks.email) {
+      setEmailFilter('All');
+      cleared.push('the email filter');
+    }
+    if (!checks.contact) {
+      setContactFilter('All');
+      cleared.push('the contacted-by filter');
+    }
+    if (!checks.channel) {
+      setChannelFilter('All');
+      cleared.push('the channel filter');
+    }
+    if (cleared.length > 0) {
+      const list =
+        cleared.length === 1 ? cleared[0] : `${cleared.slice(0, -1).join(', ')} and ${cleared[cleared.length - 1]}`;
+      setFetchMessage(`Added ${leadToAdd.name}. Cleared ${list} so the new row is visible.`);
+      setTimeout(() => setFetchMessage(''), 8000);
+    }
     setPage(1);
     setIsAddModalOpen(false);
     setPhoneError('');
@@ -798,39 +865,8 @@ export default function LeadsGenerator({
   // What the one-click cleanup would remove, so the button never invites a click that does nothing
   const { removable: nonProspectLeads } = cleanupSplit(visibleLeads);
 
-  // Filter logic
-  const filteredLeads = visibleLeads.filter((lead) => {
-    const matchesSearch =
-      lead.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      lead.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      lead.phone.includes(searchTerm) ||
-      lead.region.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (lead.email || '').toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCountry = countryFilter === 'All' || lead.country === countryFilter;
-    // The offer filter is matchesSolution: an untagged lead is listed under its own view rather
-    // than under every offer, so the three offer views do not all show the same list
-    const matchesOffer = matchesSolution(lead, solutionFilter);
-    const matchesStatus = statusFilter === 'All' || lead.status === statusFilter;
-    const matchesWebsite =
-      websiteFilter === 'All' || (websiteFilter === 'NoWebsite' ? !lead.website : Boolean(lead.website));
-
-    const matchesEmail = emailFilter === 'All' || (emailFilter === 'WithEmail' ? Boolean(lead.email) : !lead.email);
-    const matchesContact =
-      contactFilter === 'All' || (contactFilter === 'None' ? !lead.contactedBy : lead.contactedBy === contactFilter);
-    // The channel filter is the answer to "show me only leads I can actually message"
-    const matchesChannel = channelFilter === 'All' || Boolean(leadChannels(lead)[channelFilter.toLowerCase()]);
-
-    return (
-      matchesSearch &&
-      matchesCountry &&
-      matchesOffer &&
-      matchesStatus &&
-      matchesWebsite &&
-      matchesEmail &&
-      matchesContact &&
-      matchesChannel
-    );
-  });
+  // Filter logic (the rules themselves live above, beside the add-lead handler that reuses them)
+  const filteredLeads = visibleLeads.filter(leadMatchesFilters);
 
   // Newest first, so page 1 is the top of the list: the lead a sweep just added is the first row
   // instead of being buried on the last page of a long list
