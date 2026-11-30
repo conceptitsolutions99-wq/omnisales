@@ -27,12 +27,12 @@ const makeResponse = () => ({
   }
 });
 
-const attempt = async (ip, email) => {
+const attempt = async (ip, email, password = 'deliberately-wrong') => {
   const req = {
     method: 'POST',
     headers: { 'x-forwarded-for': ip, 'user-agent': 'throttle-test' },
     socket: {},
-    body: { email, password: 'deliberately-wrong' }
+    body: { email, password }
   };
   const res = makeResponse();
   await login(req, res);
@@ -96,18 +96,53 @@ test('eight failures across three addresses send one IP alert with the distinct 
   }
 });
 
-test('a burst of simultaneous attempts gets only the allowance through the password check', async () => {
+test('nine people signing in at once from one office IP are all let through', async () => {
   const ip = '198.51.100.160';
   try {
-    // Twelve requests arrive together. While the count only happened after a wrong password, all
-    // twelve passed the check first and got a password checked; now eight take the slots and four
-    // are refused before their password is read.
+    // Nine correct sign-ins ride the same burst. Each takes a place before its password is checked
+    // and gives it back when it succeeds, so the allowance is never touched.
     const statuses = await Promise.all(
-      Array.from({ length: 12 }, (_, index) => attempt(ip, `burst.${index}@example.com`))
+      Array.from({ length: 9 }, () => attempt(ip, process.env.ADMIN_EMAIL, process.env.ADMIN_PASSWORD))
     );
 
-    assert.equal(statuses.filter((status) => status === 401).length, 8, 'eight wrong passwords');
-    assert.equal(statuses.filter((status) => status === 429).length, 4, 'four refused at the door');
+    assert.deepEqual(statuses, Array.from({ length: 9 }, () => 200), 'no one is refused');
+    assert.equal(await auth.throttledShared(ip), false, 'the burst spent no allowance');
+  } finally {
+    await auth.clearFailuresShared(ip);
+  }
+});
+
+test('a success gives back only its own place, so earlier failures still count', async () => {
+  const ip = '198.51.100.161';
+  try {
+    for (let index = 0; index < 7; index += 1) {
+      assert.equal(await attempt(ip, `typo.${index}@example.com`), 401);
+    }
+
+    assert.equal(await attempt(ip, process.env.ADMIN_EMAIL, process.env.ADMIN_PASSWORD), 200, 'the right password works');
+    assert.equal(await auth.throttledShared(ip), false, 'seven failures are still under the allowance');
+
+    // The next wrong password is the eighth, so the window closes after it
+    assert.equal(await attempt(ip, 'one.more@example.com'), 401);
+    assert.equal(await auth.throttledShared(ip), true);
+    assert.equal(await attempt(ip, 'blocked@example.com'), 429, 'nothing else is checked in this window');
+  } finally {
+    await auth.clearFailuresShared(ip);
+  }
+});
+
+test('a burst of wrong passwords is still bounded by the places allowed in flight', async () => {
+  const ip = '198.51.100.162';
+  try {
+    // Nothing has failed while these are checked, so the allowance cannot be what stops them; the
+    // in-flight guard does, which keeps one burst from starting an unbounded number of checks.
+    const statuses = await Promise.all(
+      Array.from({ length: 20 }, (_, index) => attempt(ip, `flood.${index}@example.com`))
+    );
+
+    assert.equal(statuses.filter((status) => status === 401).length, 16, 'sixteen checks in flight');
+    assert.equal(statuses.filter((status) => status === 429).length, 4, 'the rest are refused at once');
+    assert.equal(await auth.throttledShared(ip), true, 'the failures close the window afterwards');
   } finally {
     await auth.clearFailuresShared(ip);
   }

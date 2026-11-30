@@ -36,12 +36,18 @@ const newInstance = () => {
 
 const emails = (count) => Array.from({ length: count }, (_, index) => `spray.${index}@example.com`);
 
+// What a request does: take a place before the password is checked, then record the failure
+const fail = async (instance, key, email) => {
+  await instance.reserveAttemptShared(key);
+  return instance.recordFailureShared(key, email);
+};
+
 test('attempts recorded on one instance throttle a second instance', async () => {
   row.value = {};
   const first = newInstance();
 
   let last = null;
-  for (const email of emails(8)) last = await first.countAttemptShared('198.51.100.201', email);
+  for (const email of emails(8)) last = await fail(first, '198.51.100.201', email);
 
   assert.equal(last.count, 8);
   assert.equal(last.tripped, true);
@@ -59,10 +65,10 @@ test('seven on one instance plus one on another reaches the limit', async () => 
   const first = newInstance();
   const second = newInstance();
 
-  for (const email of emails(7)) await first.countAttemptShared('198.51.100.211', email);
+  for (const email of emails(7)) await fail(first, '198.51.100.211', email);
   assert.equal(await second.throttledShared('198.51.100.211'), false);
 
-  const eighth = await second.countAttemptShared('198.51.100.211', 'spray.7@example.com');
+  const eighth = await fail(second, '198.51.100.211', 'spray.7@example.com');
   assert.equal(eighth.count, 8);
   assert.equal(eighth.tripped, true, 'the eighth attempt trips it wherever it arrives');
   assert.equal(await first.throttledShared('198.51.100.211'), true);
@@ -72,8 +78,8 @@ test('a successful sign-in clears the shared count for that address only', async
   row.value = {};
   const instance = newInstance();
 
-  for (const email of emails(4)) await instance.countAttemptShared('198.51.100.221', email);
-  await instance.countAttemptShared('198.51.100.222', 'other@example.com');
+  for (const email of emails(4)) await fail(instance, '198.51.100.221', email);
+  await fail(instance, '198.51.100.222', 'other@example.com');
 
   await instance.clearFailuresShared('198.51.100.221');
   assert.equal(row.value['198.51.100.221'], undefined);
@@ -91,7 +97,7 @@ test('the window is per address and old counts do not carry over', async () => {
   };
   assert.equal(await instance.throttledShared('198.51.100.231'), false);
 
-  const fresh = await instance.countAttemptShared('198.51.100.231', 'fresh@example.com');
+  const fresh = await fail(instance, '198.51.100.231', 'fresh@example.com');
   assert.equal(fresh.count, 1);
   assert.deepEqual(fresh.emails, ['fresh@example.com']);
 });
@@ -112,7 +118,7 @@ test('an unreachable database falls back to this instance, never to no throttle'
   console.error = () => {};
   try {
     let last = null;
-    for (const email of emails(8)) last = await instance.countAttemptShared('198.51.100.241', email);
+    for (const email of emails(8)) last = await fail(instance, '198.51.100.241', email);
 
     assert.equal(last.count, 8);
     assert.equal(last.tripped, true);
@@ -124,24 +130,37 @@ test('an unreachable database falls back to this instance, never to no throttle'
   }
 });
 
-test('a burst of simultaneous attempts takes its slots before any password is checked', async () => {
+test('a burst takes its places before any password is checked, and only failures spend them', async () => {
   row.value = {};
   const instance = newInstance();
 
-  // All twelve arrive before any of them has been counted, the way a spray split over instances
-  // does: each still takes the next slot in the shared row instead of reading the same count
-  const burst = await Promise.all(
-    Array.from({ length: 12 }, (_, index) =>
-      instance.countAttemptShared('198.51.100.251', `burst.${index}@example.com`)
-    )
+  // Nine places are taken at once, then all nine put back, the way nine people behind one office
+  // IP signing in together do: nothing failed, so nothing is counted against the allowance
+  const places = await Promise.all(
+    Array.from({ length: 9 }, () => instance.reserveAttemptShared('198.51.100.251'))
   );
+  assert.equal(places.filter((place) => place.blocked).length, 0, 'nine places at once are allowed');
+  assert.equal(row.value['198.51.100.251'].pending, 9, 'the places are in the shared row');
 
-  assert.deepEqual(
-    burst.map((attempt) => attempt.count).sort((a, b) => a - b),
-    Array.from({ length: 12 }, (_, index) => index + 1),
-    'every attempt takes the next slot'
-  );
-  assert.equal(burst.filter((attempt) => !attempt.blocked).length, 8, 'eight slots are the allowance');
-  assert.equal(burst.filter((attempt) => attempt.blocked).length, 4, 'the rest are past it');
-  assert.equal(row.value['198.51.100.251'].count, 12, 'the shared row holds every attempt');
+  for (let index = 0; index < 9; index += 1) await instance.releaseAttemptShared('198.51.100.251');
+  assert.equal(row.value['198.51.100.251'], undefined, 'every place is given back');
+  assert.equal(await instance.throttledShared('198.51.100.251'), false, 'successes spent nothing');
+});
+
+test('a success gives back its own place, not the failures before it', async () => {
+  row.value = {};
+  const instance = newInstance();
+
+  for (const email of emails(7)) await fail(instance, '198.51.100.252', email);
+  assert.equal(row.value['198.51.100.252'].count, 7);
+
+  await instance.reserveAttemptShared('198.51.100.252');
+  await instance.releaseAttemptShared('198.51.100.252');
+
+  assert.equal(row.value['198.51.100.252'].count, 7, 'the seven failures are still there');
+  assert.equal(row.value['198.51.100.252'].pending, 0);
+  assert.equal(await instance.throttledShared('198.51.100.252'), false, 'still under the allowance');
+
+  const eighth = await fail(instance, '198.51.100.252', 'last@example.com');
+  assert.equal(eighth.tripped, true, 'the eighth failure trips it as before');
 });

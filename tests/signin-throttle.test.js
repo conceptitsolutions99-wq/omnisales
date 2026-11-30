@@ -8,6 +8,12 @@ const notify = require('../lib/signin-notify');
 
 const NOW = Date.parse('2026-11-20T10:00:00.000Z');
 
+// What a request does: take a place before the password is checked, then record the failure
+const fail = async (ip, email) => {
+  await auth.reserveAttemptShared(ip);
+  return auth.recordFailureShared(ip, email);
+};
+
 // No database is configured here, so the shared calls take the memory fallback they use in
 // production when the store is missing. A route can only reach the shared entry points.
 test('one IP trying many accounts trips the throttle and carries the addresses', async () => {
@@ -15,7 +21,7 @@ test('one IP trying many accounts trips the throttle and carries the addresses',
   const emails = Array.from({ length: 8 }, (_, index) => `spray.${index}@example.com`);
 
   let last = null;
-  for (const email of emails) last = await auth.countAttemptShared(ip, email);
+  for (const email of emails) last = await fail(ip, email);
 
   assert.equal(last.count, 8);
   assert.equal(last.tripped, true, 'the eighth attempt is the one that trips the limit');
@@ -29,10 +35,10 @@ test('the alert fires once per window, not on every later attempt', async () => 
   const ip = '198.51.100.42';
   let last = null;
   for (let index = 0; index < 8; index += 1)
-    last = await auth.countAttemptShared(ip, `once.${index}@example.com`);
+    last = await fail(ip, `once.${index}@example.com`);
   assert.equal(last.tripped, true);
 
-  const later = await auth.countAttemptShared(ip, 'later@example.com');
+  const later = await fail(ip, 'later@example.com');
   assert.equal(later.tripped, false, 'the IP has already been reported');
   assert.equal(later.count, 9);
 });
@@ -40,7 +46,7 @@ test('the alert fires once per window, not on every later attempt', async () => 
 test('a repeat of the same address is listed once and counts as one account', async () => {
   const ip = '198.51.100.43';
   let last = null;
-  for (let index = 0; index < 8; index += 1) last = await auth.countAttemptShared(ip, 'repeat@example.com');
+  for (let index = 0; index < 8; index += 1) last = await fail(ip, 'repeat@example.com');
 
   assert.deepEqual(last.emails, ['repeat@example.com']);
   assert.equal(last.distinctAccounts, 1);

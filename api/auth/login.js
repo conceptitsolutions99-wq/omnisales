@@ -31,15 +31,23 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: 'Email and password are required.' });
   }
 
-  // The slot is taken before the password is checked: requests arriving together each increment the
-  // shared count under its lock, so eight of them use up the allowance between them and the ninth is
-  // refused without its password ever being read. A successful sign-in clears the slot again.
-  const attempt = await auth.countAttemptShared(ip, email);
-  if (attempt.blocked) {
+  // A place is taken before the password is checked, so a burst cannot all read the same failure
+  // count. Only failures spend the allowance: a success puts its place back, so nine people behind
+  // one office IP signing in at once are all let through.
+  const slot = await auth.reserveAttemptShared(ip);
+  if (slot.blocked) {
     return res.status(429).json({ error: 'Too many sign-in attempts. Wait a few minutes and try again.' });
   }
 
-  const account = await auth.resolveAccount(email);
+  let account;
+  try {
+    account = await auth.resolveAccount(email);
+  } catch (err) {
+    // A request that dies before it can be answered gives its place back, so a failing store
+    // cannot hold places and lock an address out
+    await auth.releaseAttemptShared(ip);
+    throw err;
+  }
   const suspended = Boolean(account) && account.status === 'Suspended';
   // The password is still checked for a suspended account: a correct one proves the credential
   // was never revoked, which is exactly what the admin needs to hear about
@@ -48,6 +56,8 @@ module.exports = async (req, res) => {
 
   // Same answer for an unknown account and a wrong password
   if (!account || suspended || !passwordOk) {
+    const attempt = await auth.recordFailureShared(ip, email);
+
     // A run of wrong passwords for a single account is the per-account alert's business. This one
     // covers the other shape: one source trying many addresses, which that alert cannot see. The
     // attempt that reaches the limit reports every address the IP tried, and no password.
@@ -89,7 +99,7 @@ module.exports = async (req, res) => {
     return res.status(401).json({ error: 'Email or password is incorrect.' });
   }
 
-  await auth.clearFailuresShared(ip);
+  await auth.releaseAttemptShared(ip);
   await signinFailures.clearFailures(account.email);
   // The admin is told when a staff account signs in. The note is best effort: its own failures
   // are swallowed so a mail problem can never keep someone out of the workspace.
