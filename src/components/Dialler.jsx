@@ -254,6 +254,10 @@ export default function Dialler({
   const [formLinks, setFormLinks] = useState({});
   const [linkStatus, setLinkStatus] = useState(null);
   const activeLeadId = activeLead?.id ?? null;
+  // The channel buttons below keep their short labels, but their accessible names carry the lead:
+  // the same three words come round with every lead dialled, so "Email Prospect" alone does not
+  // say who is being written to.
+  const activeLeadLabel = activeLead?.name || activeLead?.company || 'this lead';
   const activeLeadEmail = activeLead?.email || '';
   useEffect(() => {
     setFormLinks({});
@@ -1055,6 +1059,7 @@ export default function Dialler({
                     <button
                       onClick={handleWhatsAppCall}
                       disabled={!activeLead || !activePhoneDigits}
+                      aria-label={`Message ${activeLeadLabel} on WhatsApp`}
                       className="px-6 py-3.5 bg-gradient-to-br from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:opacity-50 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/30 transition-all flex items-center space-x-2 text-sm"
                     >
                       <MessageSquare className="w-5 h-5" />
@@ -1064,6 +1069,7 @@ export default function Dialler({
                     <button
                       onClick={handleStartCall}
                       disabled={!activeLead || !activePhoneDigits}
+                      aria-label={`Call ${activeLeadLabel} from this device`}
                       className="px-6 py-3.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold rounded-xl shadow-lg transition-all flex items-center space-x-2 text-sm"
                     >
                       <PhoneCall className="w-5 h-5" />
@@ -1073,6 +1079,7 @@ export default function Dialler({
                     <button
                       onClick={handleOpenEmailCompose}
                       disabled={!activeLead}
+                      aria-label={`Email ${activeLeadLabel}`}
                       className="px-6 py-3.5 bg-gradient-to-br from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 disabled:opacity-50 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition-all flex items-center space-x-2 text-sm"
                     >
                       <Mail className="w-5 h-5" />
@@ -1085,6 +1092,11 @@ export default function Dialler({
                       <button
                         onClick={handleResendEmail}
                         disabled={resendingEmail}
+                        aria-label={
+                          resendingEmail
+                            ? `Resending the last email to ${activeLeadLabel}`
+                            : `Resend the last email to ${activeLeadLabel}`
+                        }
                         title={`Last sent ${new Date(activeLastDraft.sentAt).toLocaleString()} — “${activeLastDraft.subject}”`}
                         className="px-6 py-3.5 rounded-xl border border-amber-400/40 bg-amber-400/10 hover:bg-amber-400/20 disabled:opacity-50 text-amber-600 dark:text-amber-300 font-bold transition-all flex items-center space-x-2 text-sm"
                       >
