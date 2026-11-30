@@ -17,8 +17,11 @@ kv.read = async (key, fallback) => (row.value === undefined || row.value === nul
 // The real update is a locked transaction, so calls are run one after another here as well: that
 // serialisation is what makes simultaneous attempts take consecutive slots
 let updates = Promise.resolve();
+// How many transactions a request has made, so a test can hold the route to one per wrong password
+let updatesSeen = 0;
 kv.update = (key, fallback, mutator) => {
   const run = async () => {
+    updatesSeen += 1;
     const current = row.value === undefined || row.value === null ? fallback : row.value;
     const next = await mutator(current, { read: async (otherKey, otherFallback = null) => otherFallback });
     if (next !== null && next !== undefined) row.value = next;
@@ -36,11 +39,9 @@ const newInstance = () => {
 
 const emails = (count) => Array.from({ length: count }, (_, index) => `spray.${index}@example.com`);
 
-// What a request does: take a place before the password is checked, then record the failure
-const fail = async (instance, key, email) => {
-  await instance.reserveAttemptShared(key);
-  return instance.recordFailureShared(key, email);
-};
+// What a wrong password costs: taking its place, before the password is checked, is the whole
+// attempt - there is no second write afterwards
+const fail = (instance, key, email) => instance.reserveAttemptShared(key, email);
 
 test('attempts recorded on one instance throttle a second instance', async () => {
   row.value = {};
@@ -135,13 +136,13 @@ test('a burst takes its places before any password is checked, and the allowance
   const instance = newInstance();
 
   // Eight places are the window's whole allowance: the ninth arrival is refused before its password
-  // is checked. Nothing has failed yet, so a separate in-flight ceiling would be the only thing
-  // between a parallel spray and more than eight password checks.
+  // is checked. Nothing has failed yet, so the count of admitted attempts is the only thing between
+  // a parallel spray and more than eight password checks.
   const places = await Promise.all(
     Array.from({ length: 9 }, () => instance.reserveAttemptShared('198.51.100.251'))
   );
   assert.equal(places.filter((place) => place.blocked).length, 1, 'the ninth place is refused');
-  assert.equal(row.value['198.51.100.251'].pending, 8, 'the places are in the shared row');
+  assert.equal(row.value['198.51.100.251'].count, 8, 'the places are counted as attempts');
 
   for (let index = 0; index < 8; index += 1) await instance.releaseAttemptShared('198.51.100.251');
   assert.equal(row.value['198.51.100.251'], undefined, 'every place is given back');
@@ -155,13 +156,30 @@ test('a success gives back its own place, not the failures before it', async () 
   for (const email of emails(7)) await fail(instance, '198.51.100.252', email);
   assert.equal(row.value['198.51.100.252'].count, 7);
 
-  await instance.reserveAttemptShared('198.51.100.252');
-  await instance.releaseAttemptShared('198.51.100.252');
+  await instance.reserveAttemptShared('198.51.100.252', 'agent@example.com');
+  await instance.releaseAttemptShared('198.51.100.252', 'agent@example.com');
 
   assert.equal(row.value['198.51.100.252'].count, 7, 'the seven failures are still there');
-  assert.equal(row.value['198.51.100.252'].pending, 0);
   assert.equal(await instance.throttledShared('198.51.100.252'), false, 'still under the allowance');
 
   const eighth = await fail(instance, '198.51.100.252', 'last@example.com');
   assert.equal(eighth.tripped, true, 'the eighth failure trips it as before');
+});
+
+test('a wrong password costs one transaction, a correct one two', async () => {
+  row.value = {};
+  const instance = newInstance();
+  const key = '198.51.100.253';
+
+  updatesSeen = 0;
+  await instance.reserveAttemptShared(key, 'spray@example.com');
+  assert.equal(updatesSeen, 1, 'the admission is the whole failure path');
+
+  updatesSeen = 0;
+  await instance.reserveAttemptShared(key, 'agent@example.com');
+  await instance.releaseAttemptShared(key, 'agent@example.com');
+  assert.equal(updatesSeen, 2, 'a correct password also refunds its own attempt');
+
+  assert.equal(row.value[key].count, 1, 'only the wrong password is still counted');
+  assert.deepEqual(row.value[key].emails, ['spray@example.com'], 'the refund takes its own address with it');
 });

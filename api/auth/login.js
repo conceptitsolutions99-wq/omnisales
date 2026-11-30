@@ -33,11 +33,13 @@ const routeHandler = async (req, res) => {
     return res.status(400).json({ error: 'Email and password are required.' });
   }
 
-  // A place is taken before the password is checked, so a burst cannot all read the same failure
-  // count. The place is one of the window's eight rather than an extra, so a parallel spray cannot
-  // verify more passwords than a sequential one. A success puts its place back; a source that sends
-  // more than eight sign-ins at once has the extras answered with 429, even when they are correct.
-  const slot = await auth.reserveAttemptShared(ip);
+  // Taking a place *is* the attempt: it is incremented before the password is checked, so a burst
+  // cannot all read the same count and a parallel spray cannot verify more passwords than a
+  // sequential one. It also keeps a wrong password to one shared-store transaction for the whole
+  // request, which is the case a spray repeats. A correct password refunds its own attempt
+  // afterwards; a source sending more than eight sign-ins at once has the extras answered with
+  // 429, even when they are correct.
+  const slot = await auth.reserveAttemptShared(ip, email);
   if (slot.blocked) {
     return res.status(429).json({ error: 'Too many sign-in attempts. Wait a few minutes and try again.' });
   }
@@ -59,7 +61,9 @@ const routeHandler = async (req, res) => {
 
   // Same answer for an unknown account and a wrong password
   if (!account || suspended || !passwordOk) {
-    const attempt = await auth.recordFailureShared(ip, email);
+    // The attempt was already counted when its place was taken, so a wrong password writes nothing
+    // more here: this answer is what the admission transaction returned
+    const attempt = slot;
 
     // A run of wrong passwords for a single account is the per-account alert's business. This one
     // covers the other shape: one source trying many addresses, which that alert cannot see. The
@@ -102,7 +106,7 @@ const routeHandler = async (req, res) => {
     return res.status(401).json({ error: 'Email or password is incorrect.' });
   }
 
-  await auth.releaseAttemptShared(ip);
+  await auth.releaseAttemptShared(ip, email);
   await signinFailures.clearFailures(account.email);
   // The admin is told when a staff account signs in. The note is best effort: its own failures
   // are swallowed so a mail problem can never keep someone out of the workspace.

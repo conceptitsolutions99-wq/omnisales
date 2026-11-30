@@ -8,11 +8,9 @@ const notify = require('../lib/signin-notify');
 
 const NOW = Date.parse('2026-11-20T10:00:00.000Z');
 
-// What a request does: take a place before the password is checked, then record the failure
-const fail = async (ip, email) => {
-  await auth.reserveAttemptShared(ip);
-  return auth.recordFailureShared(ip, email);
-};
+// What a wrong password costs: taking its place, before the password is checked, is the whole
+// attempt - there is no second write afterwards
+const fail = (ip, email) => auth.reserveAttemptShared(ip, email);
 
 // No database is configured here, so the shared calls take the memory fallback they use in
 // production when the store is missing. A route can only reach the shared entry points.
@@ -39,8 +37,8 @@ test('the alert fires once per window, not on every later attempt', async () => 
   assert.equal(last.tripped, true);
 
   const later = await fail(ip, 'later@example.com');
-  assert.equal(later.tripped, false, 'the IP has already been reported');
-  assert.equal(later.count, 9);
+  assert.equal(later.blocked, true, 'the window is closed, so the later attempt is not checked');
+  assert.equal(later.count, 8, 'a refused attempt is not counted again');
 });
 
 test('a repeat of the same address is listed once and counts as one account', async () => {
@@ -99,7 +97,6 @@ test('the module exposes the shared throttle calls and not the per-instance coun
 
   assert.deepEqual(throttleExports, [
     'clearFailuresShared',
-    'recordFailureShared',
     'releaseAttemptShared',
     'reserveAttemptShared',
     'throttledShared'
