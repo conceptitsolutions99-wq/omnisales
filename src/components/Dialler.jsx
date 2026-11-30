@@ -23,6 +23,7 @@ import { markLeadContacted } from '../lib/lead-status';
 import { OFFER_CATALOGUE, SOLUTION_OPTIONS, offerFor, solutionOf, tagSolution } from '../lib/lead-solutions.mjs';
 import { whatsappNumberFor } from '../lib/contact-channels';
 import { whatsappLinkFor } from '../lib/whatsapp-link.mjs';
+import { whatsAppOpeningMessage } from '../lib/whatsapp-message.mjs';
 import { buildSignature, SIGNATURE_SERVICE_LINE, COMPANY_SITE } from '../lib/signature';
 import { createRequirementLink, listRequirementLinksForLead } from '../lib/requirements';
 import WhatsAppProofModal from './WhatsAppProofModal';
@@ -348,21 +349,13 @@ export default function Dialler({
     setLeads((prev) => prev.map((item) => (String(item.id) === String(tagged.id) ? tagged : item)));
   };
 
-  const buildWhatsAppMessage = (lead) => {
-    const firstName = String(lead.name || '').split(' ')[0] || 'there';
-    const offer = offerFor(lead).plural;
-    const pitch = lead.website
-      ? `I had a quick look at ${lead.company}'s website and have two ideas that could bring in more enquiries — is now a good time for two minutes?`
-      : `I noticed ${lead.company} doesn't have a website yet. We build ${offer} for businesses in ${lead.region || lead.country || 'your area'} — can I send you two examples?`;
-    return `Hi ${firstName}, this is ${currentUser.name} from Concept IT Solutions. ${pitch}`;
-  };
-
   const handleWhatsAppCall = () => {
     if (!activeLead) return;
     // A WhatsApp or mobile number on file wins over the switchboard, because that is the
     // number the chat actually exists on
     const number = whatsappNumberFor(activeLead);
-    const links = whatsappLinkFor(number, buildWhatsAppMessage(activeLead));
+    // The opening line is shared with the leads table, so the words do not change with the place
+    const links = whatsappLinkFor(number, whatsAppOpeningMessage(activeLead, currentUser?.name));
 
     if (!links) {
       setWhatsAppIssue(

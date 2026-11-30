@@ -4,6 +4,7 @@ import { searchLeadsAcrossMarkets } from '../lib/leads';
 import { LEAD_COUNTRIES, areasFor, mixLeads, planAreaSearch, planEmptyMarketNextArea } from '../lib/lead-markets.mjs';
 import { isWhatsAppLead, leadChannels, whatsappNumberFor } from '../lib/contact-channels';
 import { whatsappLinkFor } from '../lib/whatsapp-link.mjs';
+import { whatsAppOpeningMessage } from '../lib/whatsapp-message.mjs';
 import { leadKey } from '../lib/lead-key.mjs';
 import { strictInstitutionReason } from '../lib/lead-filters.mjs';
 import { deleteSharedLeads, restoreSharedLeads } from '../lib/leads-api';
@@ -1452,7 +1453,12 @@ export default function LeadsGenerator({
                       </div>
                       {isWhatsAppLead(lead) &&
                         (() => {
-                          const link = whatsappLinkFor(whatsappNumberFor(lead));
+                          // The same opening line the dialler sends, so outreach reads the same
+                          // wherever the conversation is started from
+                          const link = whatsappLinkFor(
+                            whatsappNumberFor(lead),
+                            whatsAppOpeningMessage(lead, currentUser?.name)
+                          );
                           const title = `This number was published as a mobile or WhatsApp line — message it on WhatsApp${lead.whatsapp ? ` (${lead.whatsapp})` : ''}`;
                           const badge =
                             'mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30';
