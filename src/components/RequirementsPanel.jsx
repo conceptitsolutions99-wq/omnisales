@@ -323,6 +323,7 @@ export default function RequirementsPanel({
                   onChange={(e) =>
                     setSelected(e.target.checked ? new Set(requests.map((item) => item.token)) : new Set())
                   }
+                  aria-label="Select all forms"
                   className="w-3.5 h-3.5 accent-rose-500"
                 />
                 Select all
@@ -332,6 +333,7 @@ export default function RequirementsPanel({
                 disabled={deleting || selected.size === 0}
                 className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-white bg-rose-600 hover:bg-rose-500 disabled:opacity-40 inline-flex items-center gap-1.5"
                 title="Delete the chosen forms; their links stop working"
+                aria-label={`Delete selected${selected.size ? ` (${selected.size})` : ''}`}
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {deleting ? 'Deleting…' : `Delete selected${selected.size ? ` (${selected.size})` : ''}`}
