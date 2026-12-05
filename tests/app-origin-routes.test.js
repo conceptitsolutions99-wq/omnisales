@@ -16,6 +16,13 @@ delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
+// The outreach send touches SMTP, which must never reach the network in a test. The handler builds
+// its transport when it loads, so the mock has to be in place before it is required.
+const nodemailer = require('nodemailer');
+nodemailer.createTransport = () => ({
+  sendMail: async () => ({ messageId: 'msg-origin-ok' })
+});
+
 const emailsHandler = require('../api/emails');
 const requirementsHandler = require('../api/requirements');
 const requirementsStore = require('../lib/requirements-store');
@@ -152,5 +159,78 @@ test('a customer submission on a foreign Host still saves, and skips the note', 
   } finally {
     notify.notifySubmission = original;
     await requirementsStore.deleteRequests([opened.token]);
+  }
+});
+
+test('with a trusted origin an outreach send and a minted link succeed, and a submission notifies', async () => {
+  const previousOrigin = process.env.APP_ORIGIN;
+  process.env.APP_ORIGIN = 'https://omnisales.test';
+  const who = await signIn();
+  try {
+    // 1. an outreach send is not refused by the origin guard
+    const { res, result } = response();
+    await emailsHandler(
+      {
+        method: 'POST',
+        url: '/api/emails',
+        headers: { host: 'attacker.example', cookie: who.cookie },
+        body: { to: 'lead@example.com', subject: 'Your website', body: 'Hello from Concept IT.' }
+      },
+      res
+    );
+
+    assert.equal(result.status, 200, 'the outreach send succeeds when the origin is trusted');
+    assert.equal(result.body.ok, true);
+
+    // 2. minting a requirements link succeeds and returns a link
+    const { res: res2, result: result2 } = response();
+    await requirementsHandler(
+      {
+        method: 'POST',
+        url: '/api/requirements',
+        headers: { host: 'attacker.example', cookie: who.cookie },
+        body: { action: 'link', type: 'website', leadName: 'Aitken Legal' }
+      },
+      res2
+    );
+
+    assert.equal(result2.status, 200, 'minting a link succeeds when the origin is trusted');
+    assert.ok(result2.body.link?.url, 'a link is handed back');
+    const token = result2.body.link.token;
+
+    // 3. the submitted form still notifies when the origin is trusted
+    const calls = [];
+    const original = notify.notifySubmission;
+    notify.notifySubmission = async (args) => {
+      calls.push(args);
+      return { sent: true };
+    };
+    try {
+      const { res: res3, result: result3 } = response();
+      await requirementsHandler(
+        {
+          method: 'POST',
+          url: '/api/requirements',
+          headers: { host: 'attacker.example' },
+          body: {
+            token,
+            details: { fullName: 'Aitken Legal', phone: '+1 416 555 0100' },
+            answers: { features: ['Contact form'] }
+          }
+        },
+        res3
+      );
+
+      assert.equal(result3.status, 200);
+      assert.equal(result3.body.notified, true, 'the note goes out when the origin is trusted');
+      assert.equal(calls.length, 1, 'notifySubmission was called');
+    } finally {
+      notify.notifySubmission = original;
+      await requirementsStore.deleteRequests([token]);
+    }
+  } finally {
+    await users.deleteUser(who.email);
+    if (previousOrigin === undefined) delete process.env.APP_ORIGIN;
+    else process.env.APP_ORIGIN = previousOrigin;
   }
 });
