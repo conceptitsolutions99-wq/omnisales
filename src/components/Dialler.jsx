@@ -1059,7 +1059,7 @@ export default function Dialler({
                     <button
                       onClick={handleWhatsAppCall}
                       disabled={!activeLead || !activePhoneDigits}
-                      aria-label={`Message ${activeLeadLabel} on WhatsApp`}
+                      aria-label={`WhatsApp First — ${activeLeadLabel}`}
                       className="px-6 py-3.5 bg-gradient-to-br from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:opacity-50 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/30 transition-all flex items-center space-x-2 text-sm"
                     >
                       <MessageSquare className="w-5 h-5" />
@@ -1069,7 +1069,7 @@ export default function Dialler({
                     <button
                       onClick={handleStartCall}
                       disabled={!activeLead || !activePhoneDigits}
-                      aria-label={`Call ${activeLeadLabel} from this device`}
+                      aria-label={`Device / Phone Link Call — ${activeLeadLabel}`}
                       className="px-6 py-3.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold rounded-xl shadow-lg transition-all flex items-center space-x-2 text-sm"
                     >
                       <PhoneCall className="w-5 h-5" />
@@ -1079,7 +1079,7 @@ export default function Dialler({
                     <button
                       onClick={handleOpenEmailCompose}
                       disabled={!activeLead}
-                      aria-label={`Email ${activeLeadLabel}`}
+                      aria-label={`Email Prospect — ${activeLeadLabel}`}
                       className="px-6 py-3.5 bg-gradient-to-br from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 disabled:opacity-50 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition-all flex items-center space-x-2 text-sm"
                     >
                       <Mail className="w-5 h-5" />
@@ -1094,8 +1094,8 @@ export default function Dialler({
                         disabled={resendingEmail}
                         aria-label={
                           resendingEmail
-                            ? `Resending the last email to ${activeLeadLabel}`
-                            : `Resend the last email to ${activeLeadLabel}`
+                            ? `Resending… — ${activeLeadLabel}`
+                            : `Resend Last Email — ${activeLeadLabel}`
                         }
                         title={`Last sent ${new Date(activeLastDraft.sentAt).toLocaleString()} — “${activeLastDraft.subject}”`}
                         className="px-6 py-3.5 rounded-xl border border-amber-400/40 bg-amber-400/10 hover:bg-amber-400/20 disabled:opacity-50 text-amber-600 dark:text-amber-300 font-bold transition-all flex items-center space-x-2 text-sm"
@@ -1225,6 +1225,7 @@ export default function Dialler({
                             type="button"
                             onClick={() => copyRequirementLink(option.value)}
                             disabled={!activeLead || working}
+                            aria-label={`${working ? 'Creating…' : copied ? 'Copied' : 'Copy link'} — ${activeLeadLabel}`}
                             className="px-2 py-1 rounded-lg border border-indigo-400/40 bg-indigo-400/10 hover:bg-indigo-400/20 disabled:opacity-50 text-indigo-700 dark:text-indigo-300 font-semibold text-[11px] inline-flex items-center gap-1 transition-all"
                           >
                             {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}

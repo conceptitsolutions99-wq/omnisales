@@ -1404,7 +1404,7 @@ export default function LeadsGenerator({
                           type="checkbox"
                           checked={selectedLeadIds.includes(String(lead.id))}
                           onChange={() => toggleLeadSelection(lead.id)}
-                          aria-label={`Select ${lead.name}`}
+                          aria-label={`Select — ${lead.name}`}
                           className="mt-1 h-4 w-4 rounded accent-blue-600 cursor-pointer"
                         />
                       </td>
@@ -1433,7 +1433,7 @@ export default function LeadsGenerator({
                           onClick={() => handleFindEmail(lead)}
                           disabled={Boolean(emailBusy[lead.id])}
                           title={`Read the contact address published on ${lead.website}`}
-                          aria-label={`Find the email address for ${lead.name || lead.company || 'this lead'}`}
+                          aria-label={`Find email — ${lead.name || lead.company || 'this lead'}`}
                           className="mt-1 px-1.5 py-0.5 rounded text-[10px] font-bold border border-amber-400/30 bg-amber-400/15 text-amber-300 inline-flex items-center disabled:opacity-60"
                         >
                           <AtSign className="w-3 h-3 mr-1" />
@@ -1454,7 +1454,7 @@ export default function LeadsGenerator({
                               target="_blank"
                               rel="noreferrer"
                               title="Open the Facebook page — its About tab shows contact details"
-                              aria-label={`Open ${lead.name || lead.company || 'this lead'}'s Facebook page — its About tab shows contact details`}
+                              aria-label={`Facebook — ${lead.name || lead.company || 'this lead'}, its About tab shows contact details`}
                               className="text-blue-500 hover:underline inline-flex items-center"
                             >
                               <ExternalLink className="w-3 h-3 mr-0.5" /> Facebook
@@ -1466,7 +1466,7 @@ export default function LeadsGenerator({
                               target="_blank"
                               rel="noreferrer"
                               title="Open the Instagram profile — the bio often lists an email"
-                              aria-label={`Open ${lead.name || lead.company || 'this lead'}'s Instagram profile — the bio often lists an email`}
+                              aria-label={`Instagram — ${lead.name || lead.company || 'this lead'}, the bio often lists an email`}
                               className="text-pink-500 hover:underline inline-flex items-center"
                             >
                               <ExternalLink className="w-3 h-3 mr-0.5" /> Instagram
@@ -1478,7 +1478,7 @@ export default function LeadsGenerator({
                               target="_blank"
                               rel="noreferrer"
                               title="Open the LinkedIn page — decision makers can be reached there"
-                              aria-label={`Open ${lead.name || lead.company || 'this lead'}'s LinkedIn page — decision makers can be reached there`}
+                              aria-label={`LinkedIn — ${lead.name || lead.company || 'this lead'}, decision makers can be reached there`}
                               className="text-sky-500 hover:underline inline-flex items-center"
                             >
                               <ExternalLink className="w-3 h-3 mr-0.5" /> LinkedIn
@@ -1511,7 +1511,7 @@ export default function LeadsGenerator({
                               type="button"
                               onClick={() => openWhatsAppChat(link.webLink)}
                               title={title}
-                              aria-label={`Message ${lead.name || lead.company || 'this lead'} on WhatsApp`}
+                              aria-label={`WhatsApp — message ${lead.name || lead.company || 'this lead'}`}
                               className={`${badge} cursor-pointer transition-colors hover:bg-emerald-400/25 hover:text-emerald-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60`}
                             >
                               <MessageCircle className="w-3 h-3" /> WhatsApp
@@ -1568,7 +1568,7 @@ export default function LeadsGenerator({
                           href={lead.website.startsWith('http') ? lead.website : `https://${lead.website}`}
                           target="_blank"
                           rel="noreferrer"
-                          aria-label={`Open ${lead.name || lead.company || 'this lead'}'s website (${lead.website}) in a new tab`}
+                          aria-label={`website on file — ${lead.name || lead.company || 'this lead'} (${lead.website})`}
                           className="text-[10px] text-muted hover:text-[var(--text-primary)] underline underline-offset-2"
                         >
                           website on file
@@ -1611,7 +1611,7 @@ export default function LeadsGenerator({
                                 ? `Requirements submitted ${new Date(event.submittedAt).toLocaleString()} — open to price a quote`
                                 : 'Requirements form sent, waiting for answers'
                             }
-                            aria-label={`${event.submittedAt ? 'Requirements submitted' : 'Requirements form sent'} for ${lead.name || lead.company || 'this lead'} — open the Requirements panel`}
+                            aria-label={`${event.submittedAt ? 'Requirements in' : 'Form sent'} — ${lead.name || lead.company || 'this lead'}, open the Requirements panel`}
                             className={`mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 border ${
                               event.submittedAt
                                 ? 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30'
@@ -1630,7 +1630,7 @@ export default function LeadsGenerator({
                           onSelectLeadForCall(lead);
                           setActiveTab('dialler');
                         }}
-                        aria-label={`Call ${lead.name || lead.company || 'this lead'} now`}
+                        aria-label={`Call Now — ${lead.name || lead.company || 'this lead'}`}
                         className="px-3 py-1.5 glass-soft hover:bg-white/15 text-[var(--text-primary)]/80 rounded-lg text-xs font-medium transition-all inline-flex items-center space-x-1.5"
                       >
                         <PhoneCall className="w-3.5 h-3.5" />

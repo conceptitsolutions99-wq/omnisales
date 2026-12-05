@@ -391,6 +391,7 @@ export default function RequirementsPanel({
                       onClick={() => copy(request.token)}
                       className="w-8 h-8 rounded-lg glass-soft flex items-center justify-center text-muted hover:text-[var(--text-primary)]"
                       title="Copy the form link"
+                      aria-label={`Copy link — ${request.leadName || request.leadEmail || 'customer'}`}
                     >
                       <Link2 className="w-3.5 h-3.5" />
                     </button>
@@ -398,6 +399,7 @@ export default function RequirementsPanel({
                       onClick={() => setExpanded(open ? '' : request.token)}
                       className="w-8 h-8 rounded-lg glass-soft flex items-center justify-center text-muted hover:text-[var(--text-primary)]"
                       title={open ? 'Hide' : 'Show answers'}
+                      aria-label={`${open ? 'Hide' : 'Show'} answers — ${request.leadName || request.leadEmail || 'customer'}`}
                     >
                       <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
                     </button>

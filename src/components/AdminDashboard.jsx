@@ -376,6 +376,7 @@ export default function AdminDashboard({
                             : 'glass-soft text-muted hover:bg-white/15'
                         }`}
                         title={`Toggle ${permKey} permission`}
+                        aria-label={`Toggle ${permKey} permission for ${user.name}`}
                       >
                         {user.permissions[permKey] ? (
                           <Check className="w-4 h-4 mx-auto" />
@@ -396,6 +397,7 @@ export default function AdminDashboard({
                       }}
                       className="px-2.5 py-1.5 accent-pill text-blue-600 dark:text-blue-400 hover:bg-blue-100 rounded-lg text-xs font-medium transition-all inline-flex items-center space-x-1"
                       title="Edit Name / Username"
+                      aria-label={`Edit — ${user.name}`}
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Edit</span>
@@ -405,6 +407,7 @@ export default function AdminDashboard({
                       disabled={busyEmail === user.email}
                       className="px-2.5 py-1.5 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 rounded-lg text-xs font-medium transition-all inline-flex items-center space-x-1 disabled:opacity-50"
                       title="Issue a new temporary password"
+                      aria-label={`Temp Password — ${user.name}`}
                     >
                       <KeyRound className="w-3.5 h-3.5" />
                       <span>Temp Password</span>
@@ -417,6 +420,7 @@ export default function AdminDashboard({
                           : 'bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-950/50 dark:text-red-400'
                       }`}
                       title={user.status === 'Suspended' ? 'Unsuspend Account' : 'Suspend Account'}
+                      aria-label={`${user.status === 'Suspended' ? 'Unsuspend' : 'Suspend'} — ${user.name}`}
                     >
                       {user.status === 'Suspended' ? (
                         <UserCheck className="w-3.5 h-3.5" />
@@ -432,6 +436,7 @@ export default function AdminDashboard({
                       title={
                         user.email === currentUser?.email ? 'You cannot delete your own account' : 'Delete Account'
                       }
+                      aria-label={`Delete — ${user.name}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Delete</span>
